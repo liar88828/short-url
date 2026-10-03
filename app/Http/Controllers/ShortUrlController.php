@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreShortUrlRequest;
-use App\Http\Requests\UpdateShortUrlRequest;
+use App\Data\StoreShortUrlData;
+use App\Data\UpdateShortUrlData;
 use App\Models\ShortUrl;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -34,7 +34,7 @@ class ShortUrlController extends Controller
     /**
      * Store a newly created short URL in storage.
      */
-    public function store(\App\Data\StoreShortUrlData $data): RedirectResponse
+    public function store(StoreShortUrlData $data): RedirectResponse
     {
         ShortUrl::create($data->toArray());
 
@@ -55,7 +55,7 @@ class ShortUrlController extends Controller
     /**
      * Update the specified short URL in storage.
      */
-    public function update(\App\Data\UpdateShortUrlData $data, ShortUrl $shortUrl): RedirectResponse
+    public function update(UpdateShortUrlData $data, ShortUrl $shortUrl): RedirectResponse
     {
         $shortUrl->update($data->toArray());
 

@@ -249,4 +249,3 @@ class SchemaPayloadTest extends TestCase
         $this->assertSame('Updated Label', $existing->label);
     }
 }
-

@@ -347,6 +347,10 @@ export function GenerateSchemaModal ( {
                                 setMockResponseJson( mockJson );
                                 setSchemaTab( 'faker' );
                             } }
+                            itemShortId={ itemShort.id }
+                            subPath={ schemaSubPath }
+                            httpMethod={ schemaMethod }
+                            label={ schemaLabel }
                         />
                     ) }
 

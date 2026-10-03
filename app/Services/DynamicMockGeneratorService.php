@@ -6,6 +6,7 @@ use App\Models\FakerDefinition;
 use App\Models\SchemaPayload;
 use Faker\Factory as FakerFactory;
 use Faker\Generator as FakerGenerator;
+use Illuminate\Support\Str;
 
 class DynamicMockGeneratorService
 {
@@ -115,8 +116,54 @@ class DynamicMockGeneratorService
     public function evaluateFakerMethod(string $methodStr, string $fallbackKey = '', int $index = 0): mixed
     {
         $clean = trim($methodStr);
+
+        if ($clean === '(string) Str::uuid()' || str_contains($clean, 'Str::uuid()') || $clean === 'fake()->uuid()') {
+            return (string) Str::uuid();
+        }
+
+        if ($clean === 'null' || $clean === 'NULL') {
+            return null;
+        }
+
+        if ($clean === "'success'" || $clean === '"success"' || $clean === 'success') {
+            return 'success';
+        }
+
+        if (str_contains($clean, 'dateTimeBetween') || str_contains($clean, 'dateTime') || str_contains($clean, 'toIso8601String')) {
+            if (str_contains($clean, '-2 years')) {
+                return now()->subDays(rand(30, 700))->subHours(rand(1, 23))->subMinutes(rand(1, 59))->toIso8601String();
+            }
+
+            return now()->subDays(rand(1, 30))->subHours(rand(1, 23))->subMinutes(rand(1, 59))->toIso8601String();
+        }
+
+        if (str_contains($clean, 'numerify')) {
+            if (preg_match("/numerify\(['\"](.*?)['\"]\)/", $clean, $m)) {
+                return $this->faker->numerify($m[1]);
+            }
+        }
+
+        if (str_contains($clean, 'sentence(3)')) {
+            return $this->faker->sentence(3);
+        }
+
+        if (str_contains($clean, 'sentence')) {
+            if (preg_match("/sentence\((\d+)\)/", $clean, $m)) {
+                return $this->faker->sentence((int) $m[1]);
+            }
+        }
+
+        if (str_contains($clean, 'word()') || $clean === 'fake()->word()') {
+            if ($fallbackKey === 'jenis_tagihan' || str_contains($fallbackKey, 'jenis')) {
+                return $this->faker->randomElement(['voluptas', 'spp', 'tagihan', 'ukt']);
+            }
+
+            return $this->faker->word();
+        }
+
         $clean = preg_replace('/^fake\(\)\s*->\s*/i', '', $clean);
         $clean = preg_replace('/^\$faker\s*->\s*/i', '', (string) $clean);
+        $clean = preg_replace('/^unique\(\)\s*->\s*/i', '', (string) $clean);
 
         // Parse method name and arguments, e.g. "numberBetween(1, 100)" or "words(3, true)"
         if (preg_match('/^([a-zA-Z0-9_]+)(?:\((.*)\))?$/s', (string) $clean, $matches)) {
@@ -125,7 +172,7 @@ class DynamicMockGeneratorService
 
             $args = [];
             if (trim($argsRaw) !== '') {
-                $parsed = @json_decode('[' . $argsRaw . ']', true);
+                $parsed = @json_decode('['.$argsRaw.']', true);
                 if (is_array($parsed)) {
                     $args = $parsed;
                 }
@@ -145,6 +192,131 @@ class DynamicMockGeneratorService
     }
 
     /**
+     * Generate dynamic mock from a nested structure or JSON Schema, mapped with field rules.
+     *
+     * @param  array<string, string>  $fieldMap
+     */
+    public function generateNestedFromStructure(mixed $structure, array $fieldMap = [], int $arrayCount = 1): mixed
+    {
+        if ($structure === null) {
+            return null;
+        }
+
+        if (is_string($structure)) {
+            $decoded = json_decode($structure, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return $this->generateNestedFromStructure($decoded, $fieldMap, $arrayCount);
+            }
+
+            return $structure;
+        }
+
+        // Check if JSON Schema draft-07
+        if (is_array($structure) && (isset($structure['$schema']) || isset($structure['properties']) || (isset($structure['type']) && in_array($structure['type'], ['object', 'array'])))) {
+            $type = $structure['type'] ?? 'object';
+            if (is_array($type)) {
+                $type = $type[0] ?? 'string';
+            }
+
+            if ($type === 'object' || isset($structure['properties'])) {
+                $props = is_array($structure['properties'] ?? null) ? $structure['properties'] : [];
+                $result = [];
+                foreach ($props as $propKey => $propSchema) {
+                    $p = is_array($propSchema) ? $propSchema : [];
+                    $pType = $p['type'] ?? 'string';
+                    if (is_array($pType)) {
+                        $pType = $pType[0] ?? 'string';
+                    }
+
+                    if ($pType === 'array' || isset($p['items'])) {
+                        $items = is_array($p['items'] ?? null) ? $p['items'] : [];
+                        $count = $arrayCount;
+                        if (isset($p['description']) && preg_match('/Array of (\d+) items/i', (string) $p['description'], $m)) {
+                            $count = max(1, min((int) $m[1], 50));
+                        }
+                        $list = [];
+                        for ($i = 0; $i < $count; $i++) {
+                            $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
+                        }
+                        $result[$propKey] = $list;
+                    } elseif ($pType === 'object' || isset($p['properties'])) {
+                        $result[$propKey] = $this->generateNestedFromStructure($p, $fieldMap, $arrayCount);
+                    } else {
+                        $rule = $fieldMap[$propKey] ?? null;
+                        if ($rule !== null) {
+                            $result[$propKey] = $this->evaluateFakerMethod($rule, (string) $propKey);
+                        } else {
+                            $result[$propKey] = $this->generateFromSchema($p, (string) $propKey, $arrayCount);
+                        }
+                    }
+                }
+
+                return $result;
+            }
+
+            if ($type === 'array' || isset($structure['items'])) {
+                $items = is_array($structure['items'] ?? null) ? $structure['items'] : [];
+                $count = $arrayCount;
+                if (isset($structure['description']) && preg_match('/Array of (\d+) items/i', (string) $structure['description'], $m)) {
+                    $count = max(1, min((int) $m[1], 50));
+                }
+                $list = [];
+                for ($i = 0; $i < $count; $i++) {
+                    $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
+                }
+
+                return $list;
+            }
+        }
+
+        if (is_array($structure)) {
+            // Sequential array
+            if (array_is_list($structure)) {
+                if (empty($structure)) {
+                    return [];
+                }
+                $template = $structure[0];
+                $count = max(1, min(count($structure) ?: $arrayCount, 50));
+                $list = [];
+                for ($i = 0; $i < $count; $i++) {
+                    $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
+                }
+
+                return $list;
+            }
+
+            // Associative object
+            $result = [];
+            foreach ($structure as $k => $v) {
+                if (is_array($v)) {
+                    if (array_is_list($v)) {
+                        $template = ! empty($v) ? $v[0] : [];
+                        $count = max(1, min(count($v) ?: $arrayCount, 50));
+                        $list = [];
+                        for ($i = 0; $i < $count; $i++) {
+                            $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
+                        }
+                        $result[$k] = $list;
+                    } else {
+                        $result[$k] = $this->generateNestedFromStructure($v, $fieldMap, $arrayCount);
+                    }
+                } else {
+                    $rule = $fieldMap[$k] ?? null;
+                    if ($rule !== null) {
+                        $result[$k] = $this->evaluateFakerMethod($rule, (string) $k);
+                    } else {
+                        $result[$k] = $this->randomizeValue($v, (string) $k);
+                    }
+                }
+            }
+
+            return $result;
+        }
+
+        return $this->generateSmartFallback((string) $structure);
+    }
+
+    /**
      * Generate dynamic mock from a JSON Schema draft-07.
      *
      * @param  array<string, mixed>  $schema
@@ -158,9 +330,13 @@ class DynamicMockGeneratorService
         }
 
         if ($type === 'array') {
+            $count = $arrayCount;
+            if (isset($schema['description']) && preg_match('/Array of (\d+) items/i', (string) $schema['description'], $m)) {
+                $count = min((int) $m[1], 50);
+            }
             $itemsSchema = is_array($schema['items'] ?? null) ? $schema['items'] : ['type' => 'string'];
             $result = [];
-            for ($i = 0; $i < $arrayCount; $i++) {
+            for ($i = 0; $i < $count; $i++) {
                 $result[] = $this->generateFromSchema($itemsSchema, $key, $arrayCount);
             }
 

@@ -9,6 +9,7 @@ export interface SchemaPayload {
     mock_status_code: number;
     is_mock_enabled: boolean;
     use_faker?: boolean;
+    is_cache?: boolean;
     faker_definition_id?: number | null;
     validated_by?: number | null;
     validated_at: string | null;

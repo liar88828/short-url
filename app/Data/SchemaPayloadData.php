@@ -43,6 +43,9 @@ class SchemaPayloadData extends Data
         #[Nullable, BooleanType]
         public ?bool $use_faker = false,
 
+        #[Nullable, BooleanType]
+        public ?bool $is_cache = false,
+
         #[Nullable]
         public mixed $mock_faker = null,
 

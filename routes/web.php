@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('schema-payloads/{schemaPayload}', [SchemaPayloadController::class, 'destroy'])->name('schema-payloads.destroy');
 
     Route::post('faker-definitions', [FakerDefinitionController::class, 'store'])->name('faker-definitions.store');
+    Route::post('faker-definitions/generate', [FakerDefinitionController::class, 'generate'])->name('faker-definitions.generate');
     Route::delete('faker-definitions/{fakerDefinition}', [FakerDefinitionController::class, 'destroy'])->name('faker-definitions.destroy');
 
     Route::get('sandbox', [SandboxController::class, 'index'])->name('sandbox');
@@ -35,5 +36,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('short-urls', '/master-urls')->name('short-urls.index');
 });
 
-require __DIR__ . '/settings.php';
-require __DIR__ . '/gateway.php';
+require __DIR__.'/settings.php';
+require __DIR__.'/gateway.php';

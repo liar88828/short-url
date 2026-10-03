@@ -21,17 +21,17 @@ class SchemaPayloadFactory extends Factory
     public function definition(): array
     {
         return [
-            'item_short_id'   => ItemShort::factory(),
-            'sub_path'        => fake()->slug(2),
-            'http_method'     => 'GET',
+            'item_short_id' => ItemShort::factory(),
+            'sub_path' => fake()->slug(2),
+            'http_method' => 'GET',
             'response_schema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
-            'mock_response'   => ['id' => 1, 'name' => fake()->word()],
+            'mock_response' => ['id' => 1, 'name' => fake()->word()],
             'mock_status_code' => 200,
             'is_mock_enabled' => false,
-            'validated_by'    => null,
-            'validated_at'    => null,
-            'label'           => fake()->words(3, true),
-            'notes'           => null,
+            'validated_by' => null,
+            'validated_at' => null,
+            'label' => fake()->words(3, true),
+            'notes' => null,
         ];
     }
 
@@ -42,7 +42,7 @@ class SchemaPayloadFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_mock_enabled' => true,
-            'validated_at'    => now(),
+            'validated_at' => now(),
         ]);
     }
 
@@ -53,7 +53,7 @@ class SchemaPayloadFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'is_mock_enabled' => false,
-            'validated_at'    => null,
+            'validated_at' => null,
         ]);
     }
 }

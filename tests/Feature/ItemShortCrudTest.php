@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
+use App\Models\UrlAccessLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -154,7 +155,7 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        \App\Models\UrlAccessLog::create([
+        UrlAccessLog::create([
             'item_short_id' => $item->id,
             'short_url' => $item->short_url,
             'sub_path' => 'users/profile',
@@ -185,7 +186,7 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        \App\Models\UrlAccessLog::create([
+        UrlAccessLog::create([
             'item_short_id' => $item->id,
             'short_url' => $item->short_url,
             'sub_path' => 'orders/list',
@@ -196,7 +197,7 @@ class ItemShortCrudTest extends TestCase
             'accessed_at' => now(),
         ]);
 
-        \App\Models\UrlAccessLog::create([
+        UrlAccessLog::create([
             'item_short_id' => $item->id,
             'short_url' => $item->short_url,
             'sub_path' => 'orders/create',
@@ -232,7 +233,7 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        $log = \App\Models\UrlAccessLog::create([
+        $log = UrlAccessLog::create([
             'item_short_id' => $item->id,
             'short_url' => $item->short_url,
             'sub_path' => 'orders/delete-test',
@@ -255,7 +256,7 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        $log = \App\Models\UrlAccessLog::create([
+        $log = UrlAccessLog::create([
             'item_short_id' => $item->id,
             'short_url' => $item->short_url,
             'sub_path' => 'orders/json-delete-test',
@@ -281,7 +282,7 @@ class ItemShortCrudTest extends TestCase
         $item1 = ItemShort::factory()->create(['short_url' => 'short-1']);
         $item2 = ItemShort::factory()->create(['short_url' => 'short-2']);
 
-        $log = \App\Models\UrlAccessLog::create([
+        $log = UrlAccessLog::create([
             'item_short_id' => $item1->id,
             'short_url' => $item1->short_url,
             'sub_path' => 'orders/unauthorized-delete',

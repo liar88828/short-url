@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
+use App\Models\SchemaPayload;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -243,7 +244,7 @@ class GatewayForwardTest extends TestCase
             'short_token' => 'valid-token',
         ]);
 
-        \App\Models\SchemaPayload::create([
+        SchemaPayload::create([
             'item_short_id' => $item->id,
             'sub_path' => 'users',
             'http_method' => 'GET',
@@ -279,7 +280,7 @@ class GatewayForwardTest extends TestCase
             'short_token' => 'valid-token',
         ]);
 
-        \App\Models\SchemaPayload::create([
+        SchemaPayload::create([
             'item_short_id' => $item->id,
             'sub_path' => 'products',
             'http_method' => 'GET',
@@ -319,7 +320,7 @@ class GatewayForwardTest extends TestCase
             'short_token' => 'valid-token',
         ]);
 
-        \App\Models\SchemaPayload::create([
+        SchemaPayload::create([
             'item_short_id' => $item->id,
             'sub_path' => 'users',
             'http_method' => 'GET',
@@ -352,5 +353,46 @@ class GatewayForwardTest extends TestCase
         $data2 = $response2->json();
         $this->assertNotEmpty($data2);
     }
-}
 
+    public function test_cache_enabled_endpoint_caches_responses(): void
+    {
+        $master = MasterUrl::factory()->create([
+            'original_url' => 'https://api.example.com',
+            'original_token' => 'master-secret',
+        ]);
+
+        $item = ItemShort::factory()->create([
+            'master_url_id' => $master->id,
+            'short_url' => 'cached-api',
+            'short_token' => 'valid-token',
+        ]);
+
+        SchemaPayload::create([
+            'item_short_id' => $item->id,
+            'sub_path' => 'cached-data',
+            'http_method' => 'GET',
+            'mock_response' => ['message' => 'cached mock result'],
+            'mock_status_code' => 200,
+            'is_mock_enabled' => true,
+            'use_faker' => false,
+            'is_cache' => true,
+            'validated_at' => now(),
+        ]);
+
+        // First request should be MISS
+        $response1 = $this->withToken('valid-token')
+            ->getJson('/cached-api/cached-data');
+
+        $response1->assertStatus(200);
+        $response1->assertHeader('X-Gateway-Cache', 'MISS');
+        $response1->assertJson(['message' => 'cached mock result']);
+
+        // Second request should be HIT
+        $response2 = $this->withToken('valid-token')
+            ->getJson('/cached-api/cached-data');
+
+        $response2->assertStatus(200);
+        $response2->assertHeader('X-Gateway-Cache', 'HIT');
+        $response2->assertJson(['message' => 'cached mock result']);
+    }
+}

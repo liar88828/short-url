@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Data\SchemaPayloadData;
+use App\Data\ToggleMockData;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -79,7 +81,7 @@ class SchemaPayloadService
     /**
      * Store or update a schema payload / mock response and associate unlinked access logs.
      *
-     * @param  \App\Data\SchemaPayloadData|array{
+     * @param  SchemaPayloadData|array{
      *     id?: ?int,
      *     item_short_id: int|string,
      *     sub_path?: ?string,
@@ -94,10 +96,10 @@ class SchemaPayloadService
      *     notes?: ?string
      * }  $data
      */
-    public function storeOrUpdate(\App\Data\SchemaPayloadData|array $data, ?int $userId = null): SchemaPayload
+    public function storeOrUpdate(SchemaPayloadData|array $data, ?int $userId = null): SchemaPayload
     {
         if (is_array($data)) {
-            $data = \App\Data\SchemaPayloadData::from($data);
+            $data = SchemaPayloadData::from($data);
         }
 
         $subPath = ltrim((string) ($data->sub_path ?? ''), '/');
@@ -129,6 +131,7 @@ class SchemaPayloadService
                     'mock_status_code' => (int) ($data->mock_status_code ?? $existing->mock_status_code),
                     'is_mock_enabled' => $data->is_mock_enabled ?? $existing->is_mock_enabled,
                     'use_faker' => $data->use_faker ?? $existing->use_faker,
+                    'is_cache' => $data->is_cache ?? $existing->is_cache,
                     'faker_definition_id' => $data->faker_definition_id ?? $existing->faker_definition_id,
                     'validated_by' => $isValidated ? $userId : $existing->validated_by,
                     'validated_at' => $isValidated ? now() : $existing->validated_at,
@@ -150,6 +153,7 @@ class SchemaPayloadService
                 'mock_status_code' => (int) ($data->mock_status_code ?? 200),
                 'is_mock_enabled' => (bool) $data->is_mock_enabled,
                 'use_faker' => (bool) ($data->use_faker ?? false),
+                'is_cache' => (bool) ($data->is_cache ?? false),
                 'faker_definition_id' => $data->faker_definition_id,
                 'validated_by' => $isValidated ? $userId : null,
                 'validated_at' => $isValidated ? now() : null,
@@ -176,11 +180,11 @@ class SchemaPayloadService
      */
     public function toggleMock(
         SchemaPayload $schemaPayload,
-        \App\Data\ToggleMockData|bool $data,
+        ToggleMockData|bool $data,
         mixed $mockResponse = null,
         ?int $userId = null
     ): SchemaPayload {
-        if ($data instanceof \App\Data\ToggleMockData) {
+        if ($data instanceof ToggleMockData) {
             $isMockEnabled = $data->is_mock_enabled;
             $mockResponse = $data->mock_response ?? $mockResponse;
         } else {
@@ -191,8 +195,12 @@ class SchemaPayloadService
             'is_mock_enabled' => $isMockEnabled,
         ];
 
-        if ($data instanceof \App\Data\ToggleMockData && $data->use_faker !== null) {
+        if ($data instanceof ToggleMockData && $data->use_faker !== null) {
             $updates['use_faker'] = $data->use_faker;
+        }
+
+        if ($data instanceof ToggleMockData && $data->is_cache !== null) {
+            $updates['is_cache'] = $data->is_cache;
         }
 
         if ($isMockEnabled && $schemaPayload->validated_at === null) {

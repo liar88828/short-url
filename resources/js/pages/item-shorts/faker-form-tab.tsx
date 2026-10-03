@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
-import {
+import
+{
     CodeIcon,
     PlusIcon,
     Trash2Icon,
@@ -15,10 +16,15 @@ import {
     ChevronDownIcon,
     ChevronUpIcon,
     FileCode2Icon,
+    ArrowLeftIcon,
+    ArrowRightIcon,
+    SaveIcon,
+    DatabaseIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
+import
+{
     type FakerFieldRule,
     FAKER_METHOD_OPTIONS,
     suggestFakerMethod,
@@ -28,10 +34,13 @@ import {
     generateMockFromFields,
     inferPhpFakerCode,
     extractFieldsFromSample,
+    extractAllLeafFields,
+    generateNestedMockFromJson,
 } from '@/lib/faker-options';
 
 export type { FakerFieldRule };
-export {
+export
+{
     FAKER_METHOD_OPTIONS,
     suggestFakerMethod,
     suggestFakerMethodForValue,
@@ -40,12 +49,23 @@ export {
     generateMockFromFields,
     inferPhpFakerCode,
     extractFieldsFromSample,
+    extractAllLeafFields,
+    generateNestedMockFromJson,
 };
 
-export interface FakerFormTabProps {
+export interface FakerFormTabProps
+{
     generatedSchemaJson: string;
-    onApplyMockJson: (mockJsonString: string) => void;
+    onApplyMockJson: ( mockJsonString: string ) => void;
+    onBackToSchema?: () => void;
     className?: string;
+    itemShortId?: number;
+    schemaPayloadId?: number;
+    subPath?: string;
+    httpMethod?: string;
+    label?: string;
+    fakerDefinitionId?: number;
+    onSavedFakerDefinition?: ( fakerDef: any ) => void;
 }
 
 const DEFAULT_SAMPLE_JSON = JSON.stringify(
@@ -69,177 +89,413 @@ const DEFAULT_SAMPLE_JSON = JSON.stringify(
     2
 );
 
-export function FakerFormTab({
+export function FakerFormTab ( {
     generatedSchemaJson,
     onApplyMockJson,
+    onBackToSchema,
     className = '',
-}: FakerFormTabProps) {
-    const [fields, setFields] = useState<FakerFieldRule[]>([
-        { key: 'name', fakerMethod: 'fake()->name()' },
-        { key: 'email', fakerMethod: 'fake()->unique()->safeEmail()' },
-        { key: 'phone', fakerMethod: 'fake()->phoneNumber()' },
-        { key: 'address', fakerMethod: 'fake()->address()' },
-        { key: 'bio', fakerMethod: 'fake()->paragraph()' },
-        { key: 'age', fakerMethod: 'fake()->numberBetween(18, 30)' },
-    ]);
+    itemShortId,
+    schemaPayloadId,
+    subPath,
+    httpMethod = 'GET',
+    label,
+    fakerDefinitionId,
+    onSavedFakerDefinition,
+}: FakerFormTabProps )
+{
+    const [ isSavingDb, setIsSavingDb ] = useState<boolean>( false );
+    const [ fields, setFields ] = useState<FakerFieldRule[]>( () =>
+    {
+        if ( generatedSchemaJson?.trim() )
+        {
+            try
+            {
+                const parsed = JSON.parse( generatedSchemaJson );
+                const extracted = extractAllLeafFields( parsed );
+                if ( extracted.length > 0 ) return extracted;
+            } catch
+            {
+                // ignore
+            }
+        }
+        return [
+            { key: 'name', fakerMethod: 'fake()->name()' },
+            { key: 'email', fakerMethod: 'fake()->unique()->safeEmail()' },
+            { key: 'phone', fakerMethod: 'fake()->phoneNumber()' },
+            { key: 'address', fakerMethod: 'fake()->address()' },
+            { key: 'bio', fakerMethod: 'fake()->paragraph()' },
+            { key: 'age', fakerMethod: 'fake()->numberBetween(18, 30)' },
+        ];
+    } );
 
-    const [isArrayWrapper, setIsArrayWrapper] = useState<boolean>(true);
-    const [arrayCount, setArrayCount] = useState<number>(3);
-    const [newFieldKey, setNewFieldKey] = useState<string>('');
+    const [ isArrayWrapper, setIsArrayWrapper ] = useState<boolean>( true );
+    const [ arrayCount, setArrayCount ] = useState<number>( 3 );
+    const [ newFieldKey, setNewFieldKey ] = useState<string>( '' );
+
+    // State for individual array counts per parent container (e.g. data: 48)
+    const [ arrayCounts, setArrayCounts ] = useState<Record<string, number>>( () =>
+    {
+        if ( generatedSchemaJson?.trim() )
+        {
+            try
+            {
+                const parsed = JSON.parse( generatedSchemaJson );
+                const counts: Record<string, number> = {};
+                if ( parsed.properties )
+                {
+                    for ( const [ k, v ] of Object.entries( parsed.properties as Record<string, any> ) )
+                    {
+                        if ( v.type === 'array' || v.items )
+                        {
+                            const match = ( v.description || '' ).match( /Array of (\d+) items/i );
+                            counts[ k ] = match ? parseInt( match[ 1 ], 10 ) : 48;
+                        }
+                    }
+                }
+                return Object.keys( counts ).length > 0 ? counts : { data: 48 };
+            } catch
+            {
+                // ignore
+            }
+        }
+        return { data: 48 };
+    } );
+
+    function handleArrayCountChange ( parentName: string, count: number )
+    {
+        setArrayCounts( ( prev ) => ( { ...prev, [ parentName ]: count } ) );
+    }
 
     // Sync & Nested PHP Faker Generator State
-    const [showSyncPanel, setShowSyncPanel] = useState<boolean>(true);
-    const [sampleJsonInput, setSampleJsonInput] = useState<string>(DEFAULT_SAMPLE_JSON);
-    const [nestedPhpCode, setNestedPhpCode] = useState<string>('');
-    const [previewTab, setPreviewTab] = useState<'nested' | 'flat'>('nested');
+    const [ showSyncPanel, setShowSyncPanel ] = useState<boolean>( true );
+    const [ sampleJsonInput, setSampleJsonInput ] = useState<string>( () =>
+    {
+        if ( generatedSchemaJson?.trim() )
+        {
+            try
+            {
+                const parsed = JSON.parse( generatedSchemaJson );
+                return JSON.stringify( parsed, null, 2 );
+            } catch
+            {
+                return generatedSchemaJson;
+            }
+        }
+        return DEFAULT_SAMPLE_JSON;
+    } );
+    const [ nestedPhpCode, setNestedPhpCode ] = useState<string>( '' );
+    const [ previewTab, setPreviewTab ] = useState<'nested' | 'flat'>( 'nested' );
 
     // Build field mapping lookup from the field table
     const fieldMap: Record<string, string> = {};
-    for (const f of fields) {
-        fieldMap[f.key] = f.fakerMethod;
+    for ( const f of fields )
+    {
+        fieldMap[ f.key ] = f.fakerMethod;
     }
 
-    // Automatically recompute nested PHP code when fields or sample changes
-    useEffect(() => {
-        try {
-            const parsed = JSON.parse(sampleJsonInput);
-            setNestedPhpCode(inferPhpFakerCode(parsed, 0, fieldMap));
-        } catch {
+    // Automatically recompute nested PHP code when fields, sample, or array counts change
+    useEffect( () =>
+    {
+        try
+        {
+            const parsed = JSON.parse( sampleJsonInput );
+            setNestedPhpCode( inferPhpFakerCode( parsed, 0, fieldMap, arrayCounts ) );
+        } catch
+        {
             // ignore
         }
-    }, [fields, sampleJsonInput]);
+    }, [ fields, sampleJsonInput, arrayCounts ] );
 
     // Extract initial properties when schema changes or is provided
-    useEffect(() => {
-        if (!generatedSchemaJson.trim()) return;
+    useEffect( () =>
+    {
+        if ( !generatedSchemaJson?.trim() ) return;
 
-        try {
-            const schema = JSON.parse(generatedSchemaJson);
-            const synced = extractAllLeafFields(schema);
-            if (synced.length > 0) {
-                setFields(synced);
+        try
+        {
+            const schema = JSON.parse( generatedSchemaJson );
+            const formatted = JSON.stringify( schema, null, 2 );
+            setSampleJsonInput( formatted );
+
+            // Extract array counts from schema description
+            const extractedCounts: Record<string, number> = {};
+            if ( schema.properties )
+            {
+                for ( const [ k, v ] of Object.entries( schema.properties as Record<string, any> ) )
+                {
+                    if ( v.type === 'array' || v.items )
+                    {
+                        const match = ( v.description || '' ).match( /Array of (\d+) items/i );
+                        extractedCounts[ k ] = match ? parseInt( match[ 1 ], 10 ) : 48;
+                    }
+                }
             }
-        } catch {
+            if ( Object.keys( extractedCounts ).length > 0 )
+            {
+                setArrayCounts( extractedCounts );
+            }
+
+            const { fields: syncedFields, isArray, arrayCount: extractedCount, nestedPhpCode: code } = extractFieldsFromSample( schema, extractedCounts );
+            if ( syncedFields.length > 0 )
+            {
+                setFields( syncedFields );
+            }
+            setIsArrayWrapper( isArray );
+            setArrayCount( extractedCount );
+            setNestedPhpCode( code );
+        } catch
+        {
             // keep fallback defaults
         }
-    }, [generatedSchemaJson]);
+    }, [ generatedSchemaJson ] );
 
     // Generate PHP array code string for flat fields
-    const generatedFlatPhpCode = generatePhpArrayCode(fields);
+    const generatedFlatPhpCode = generatePhpArrayCode( fields );
 
-    function handleFieldChange(index: number, newFakerMethod: string) {
-        setFields((prev) => {
-            const next = [...prev];
-            next[index] = { ...next[index], fakerMethod: newFakerMethod };
+    function handleFieldChange ( index: number, newFakerMethod: string )
+    {
+        setFields( ( prev ) =>
+        {
+            const next = [ ...prev ];
+            next[ index ] = { ...next[ index ], fakerMethod: newFakerMethod };
             return next;
-        });
+        } );
     }
 
-    function handleFieldNameChange(index: number, newKey: string) {
-        setFields((prev) => {
-            const next = [...prev];
-            next[index] = { ...next[index], key: newKey };
+    function handleFieldNameChange ( index: number, newKey: string )
+    {
+        setFields( ( prev ) =>
+        {
+            const next = [ ...prev ];
+            next[ index ] = { ...next[ index ], key: newKey };
             return next;
-        });
+        } );
     }
 
-    function handleRemoveField(index: number) {
-        setFields((prev) => prev.filter((_, i) => i !== index));
+    function handleRemoveField ( index: number )
+    {
+        setFields( ( prev ) => prev.filter( ( _, i ) => i !== index ) );
     }
 
-    function handleAddField() {
-        if (!newFieldKey.trim()) {
-            toast.error('Masukkan nama field terlebih dahulu.');
+    function handleAddField ()
+    {
+        if ( !newFieldKey.trim() )
+        {
+            toast.error( 'Masukkan nama field terlebih dahulu.' );
             return;
         }
 
         const cleanKey = newFieldKey.trim();
-        if (fields.some((f) => f.key === cleanKey)) {
-            toast.error(`Field '${cleanKey}' sudah ada.`);
+        if ( fields.some( ( f ) => f.key === cleanKey ) )
+        {
+            toast.error( `Field '${ cleanKey }' sudah ada.` );
             return;
         }
 
-        setFields((prev) => [
+        setFields( ( prev ) => [
             ...prev,
-            { key: cleanKey, fakerMethod: suggestFakerMethod(cleanKey) },
-        ]);
-        setNewFieldKey('');
-        toast.success(`Field '${cleanKey}' berhasil ditambahkan.`);
+            { key: cleanKey, fakerMethod: suggestFakerMethod( cleanKey ) },
+        ] );
+        setNewFieldKey( '' );
+        toast.success( `Field '${ cleanKey }' berhasil ditambahkan.` );
     }
 
-    function handleGenerateNestedFromSample() {
-        if (!sampleJsonInput.trim()) {
-            toast.error('Masukkan data JSON terlebih dahulu.');
+    function handleGenerateNestedFromSample ()
+    {
+        if ( !sampleJsonInput.trim() )
+        {
+            toast.error( 'Masukkan data JSON terlebih dahulu.' );
             return;
         }
 
-        try {
-            const parsed = JSON.parse(sampleJsonInput);
-            const { fields: syncedFields, isArray, arrayCount: extractedCount, nestedPhpCode: generatedCode } = extractFieldsFromSample(parsed);
+        try
+        {
+            const parsed = JSON.parse( sampleJsonInput );
+            const { fields: syncedFields, isArray, arrayCount: extractedCount, nestedPhpCode: generatedCode } = extractFieldsFromSample( parsed, arrayCounts );
 
-            setFields(syncedFields);
-            setIsArrayWrapper(isArray);
-            setArrayCount(extractedCount);
-            setNestedPhpCode(generatedCode);
-            setPreviewTab('nested');
+            setFields( syncedFields );
+            setIsArrayWrapper( isArray );
+            setArrayCount( extractedCount );
+            setNestedPhpCode( generatedCode );
+            setPreviewTab( 'nested' );
 
-            toast.success(`Berhasil mengekstrak ${syncedFields.length} field ke tabel dan generate PHP Faker Nested Array!`);
-        } catch (err: unknown) {
+            toast.success( `Berhasil mengekstrak ${ syncedFields.length } field ke tabel dan generate PHP Faker Nested Array!` );
+        } catch ( err: unknown )
+        {
             const msg = err instanceof Error ? err.message : 'Format JSON tidak valid';
-            toast.error(`Gagal parsing JSON: ${msg}`);
+            toast.error( `Gagal parsing JSON: ${ msg }` );
         }
     }
 
-    function handleSyncFromSchemaJson() {
-        if (!generatedSchemaJson.trim()) {
-            toast.error('JSON Schema kosong.');
+    function handleSyncFromSchemaJson ()
+    {
+        if ( !generatedSchemaJson.trim() )
+        {
+            toast.error( 'JSON Schema kosong.' );
             return;
         }
 
-        try {
-            const schema = JSON.parse(generatedSchemaJson);
-            const formatted = JSON.stringify(schema, null, 2);
-            setSampleJsonInput(formatted);
-            const synced = extractAllLeafFields(schema);
-            if (synced.length > 0) {
-                setFields(synced);
+        try
+        {
+            const schema = JSON.parse( generatedSchemaJson );
+            const formatted = JSON.stringify( schema, null, 2 );
+            setSampleJsonInput( formatted );
+
+            const extractedCounts: Record<string, number> = {};
+            if ( schema.properties )
+            {
+                for ( const [ k, v ] of Object.entries( schema.properties as Record<string, any> ) )
+                {
+                    if ( v.type === 'array' || v.items )
+                    {
+                        const match = ( v.description || '' ).match( /Array of (\d+) items/i );
+                        extractedCounts[ k ] = match ? parseInt( match[ 1 ], 10 ) : 48;
+                    }
+                }
             }
-            setPreviewTab('nested');
-            toast.success(`Berhasil sinkronkan field dari JSON Schema ke tabel dan preview!`);
-        } catch {
-            toast.error('Gagal parsing JSON Schema.');
+            if ( Object.keys( extractedCounts ).length > 0 )
+            {
+                setArrayCounts( extractedCounts );
+            }
+
+            const { fields: syncedFields, isArray, arrayCount: extractedCount, nestedPhpCode: code } = extractFieldsFromSample( schema, extractedCounts );
+            if ( syncedFields.length > 0 )
+            {
+                setFields( syncedFields );
+            }
+            setIsArrayWrapper( isArray );
+            setArrayCount( extractedCount );
+            setNestedPhpCode( code );
+            setPreviewTab( 'nested' );
+            toast.success( `Berhasil sinkronkan field dari JSON Schema ke tabel dan preview!` );
+        } catch
+        {
+            toast.error( 'Gagal parsing JSON Schema.' );
         }
     }
 
-    function handleGenerateAndApply() {
-        try {
-            if (previewTab === 'nested' && sampleJsonInput.trim()) {
-                const parsed = JSON.parse(sampleJsonInput);
-                const mockData = generateNestedMockFromJson(parsed, fieldMap);
-                const jsonStr = JSON.stringify(mockData, null, 2);
-                onApplyMockJson(jsonStr);
-                toast.success('Mock JSON berstruktur Nested berhasil digenerate dan diterapkan!');
+    function handleGenerateAndApply ()
+    {
+        try
+        {
+            if ( previewTab === 'nested' && sampleJsonInput.trim() )
+            {
+                const parsed = JSON.parse( sampleJsonInput );
+                const mockData = generateNestedMockFromJson( parsed, fieldMap, 0, arrayCounts );
+                const jsonStr = JSON.stringify( mockData, null, 2 );
+                onApplyMockJson( jsonStr );
+                toast.success( 'Mock JSON berstruktur Nested berhasil digenerate dan diterapkan!' );
                 return;
             }
-        } catch {
+        } catch
+        {
             // fallback to flat mock
         }
 
-        if (fields.length === 0) {
-            toast.error('Tambahkan minimal 1 field faker.');
+        if ( fields.length === 0 )
+        {
+            toast.error( 'Tambahkan minimal 1 field faker.' );
             return;
         }
 
-        const mockData = generateMockFromFields(fields, isArrayWrapper, arrayCount);
-        const jsonStr = JSON.stringify(mockData, null, 2);
-        onApplyMockJson(jsonStr);
+        const mockData = generateMockFromFields( fields, isArrayWrapper, arrayCount );
+        const jsonStr = JSON.stringify( mockData, null, 2 );
+        onApplyMockJson( jsonStr );
 
-        toast.success('Mock JSON berhasil digenerate dari Faker Form dan diterapkan!');
+        toast.success( 'Mock JSON berhasil digenerate dari Faker Form dan diterapkan!' );
+    }
+
+    async function handleSaveToFakerDefinitions ()
+    {
+        if ( !fields || fields.length === 0 )
+        {
+            toast.error( 'Minimal harus ada 1 field Faker untuk disimpan.' );
+            return;
+        }
+
+        if ( !itemShortId )
+        {
+            toast.error( 'Item Short ID tidak ditemukan. Pastikan item short telah dipilih.' );
+            return;
+        }
+
+        setIsSavingDb( true );
+
+        let sampleOutput: any = null;
+        try
+        {
+            if ( sampleJsonInput.trim() )
+            {
+                sampleOutput = JSON.parse( sampleJsonInput );
+            } else if ( generatedSchemaJson.trim() )
+            {
+                sampleOutput = JSON.parse( generatedSchemaJson );
+            }
+        } catch
+        {
+            // ignore
+        }
+
+        try
+        {
+            const csrfToken = ( document.querySelector( 'meta[name="csrf-token"]' ) as HTMLMetaElement )?.content || '';
+            const rawCount = Object.values( arrayCounts )[ 0 ] ?? arrayCount ?? 3;
+            const validCount = Math.min( 100, Math.max( 1, Number( rawCount ) || 3 ) );
+
+            const payload = {
+                id: fakerDefinitionId || undefined,
+                item_short_id: itemShortId,
+                schema_payload_id: schemaPayloadId || undefined,
+                label: label || ( subPath ? `Faker /${ subPath }` : 'Faker Definition' ),
+                sub_path: subPath ? subPath.replace( /^\/+/, '' ) : undefined,
+                http_method: ( httpMethod || 'GET' ).toUpperCase(),
+                faker_fields: fields.map( ( f ) => ( {
+                    key: f.key,
+                    faker_method: f.fakerMethod,
+                } ) ),
+                php_code: previewTab === 'nested' ? ( nestedPhpCode || generatedFlatPhpCode ) : generatedFlatPhpCode,
+                sample_output: sampleOutput,
+                item_count: validCount,
+                is_array: isArrayWrapper,
+            };
+
+            const response = await fetch( '/faker-definitions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify( payload ),
+            } );
+
+            const resData = await response.json();
+
+            if ( response.ok )
+            {
+                toast.success( resData.message || 'Faker definition berhasil disimpan ke database!' );
+                if ( onSavedFakerDefinition && resData.faker_definition )
+                {
+                    onSavedFakerDefinition( resData.faker_definition );
+                }
+            } else
+            {
+                const errorMsg = resData.message || ( resData.errors ? Object.values( resData.errors ).flat().join( ', ' ) : 'Gagal menyimpan faker definition.' );
+                toast.error( errorMsg );
+            }
+        } catch ( err: any )
+        {
+            toast.error( err?.message || 'Terjadi kesalahan saat menyimpan faker definition.' );
+        } finally
+        {
+            setIsSavingDb( false );
+        }
     }
 
     return (
-        <div className={`flex flex-col gap-4 ${className}`}>
-            {/* Top Toolbar */}
+        <div className={ `flex flex-col gap-4 ${ className }` }>
+            {/* Top Toolbar */ }
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border bg-gradient-to-r from-primary/5 via-primary/10 to-indigo-500/5 border-primary/20">
                 <div className="flex items-center gap-2">
                     <div className="p-1.5 rounded-md bg-primary/10 text-primary">
@@ -258,210 +514,337 @@ export function FakerFormTab({
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => setShowSyncPanel((v) => !v)}
+                        onClick={ () => setShowSyncPanel( ( v ) => !v ) }
                         className="h-7 text-xs border-primary/30 text-primary hover:bg-primary/10"
                     >
                         <RefreshCwIcon className="mr-1 h-3 w-3" />
                         Sync from JSON Sample
-                        {showSyncPanel ? <ChevronUpIcon className="ml-1 h-3 w-3" /> : <ChevronDownIcon className="ml-1 h-3 w-3" />}
+                        { showSyncPanel ? <ChevronUpIcon className="ml-1 h-3 w-3" /> : <ChevronDownIcon className="ml-1 h-3 w-3" /> }
                     </Button>
 
                     <div className="flex items-center gap-1.5 text-xs bg-background/80 px-2.5 py-1 rounded-md border">
                         <label className="text-muted-foreground text-[11px]">Format Data:</label>
                         <button
                             type="button"
-                            onClick={() => setIsArrayWrapper(true)}
-                            className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                                isArrayWrapper ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                            onClick={ () => setIsArrayWrapper( true ) }
+                            className={ `px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${ isArrayWrapper ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                                }` }
                         >
-                            Array ({arrayCount} item)
+                            Array ({ arrayCount } item)
                         </button>
                         <button
                             type="button"
-                            onClick={() => setIsArrayWrapper(false)}
-                            className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                                !isArrayWrapper ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                            onClick={ () => setIsArrayWrapper( false ) }
+                            className={ `px-2 py-0.5 rounded text-[11px] font-medium transition-colors ${ !isArrayWrapper ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                                }` }
                         >
                             Single Object
                         </button>
                     </div>
 
-                    {isArrayWrapper && (
+                    { isArrayWrapper && (
                         <div className="flex items-center gap-1 bg-background/80 px-2 py-1 rounded-md border text-xs">
                             <span className="text-[11px] text-muted-foreground">Jumlah:</span>
-                            {[1, 3, 5, 10].map((n) => (
+                            { [ 1, 3, 5, 10 ].map( ( n ) => (
                                 <button
-                                    key={n}
+                                    key={ n }
                                     type="button"
-                                    onClick={() => setArrayCount(n)}
-                                    className={`px-1.5 py-0.5 rounded text-[11px] font-mono ${
-                                        arrayCount === n ? 'bg-primary/20 text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
-                                    }`}
+                                    onClick={ () => setArrayCount( n ) }
+                                    className={ `px-1.5 py-0.5 rounded text-[11px] font-mono ${ arrayCount === n ? 'bg-primary/20 text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
+                                        }` }
                                 >
-                                    {n}
+                                    { n }
                                 </button>
-                            ))}
+                            ) ) }
                         </div>
-                    )}
+                    ) }
                 </div>
             </div>
 
-            {/* Sync from JSON Sample & Generate Nested PHP Faker Panel */}
-            {showSyncPanel && (
-                <div className="p-3.5 rounded-lg border bg-card/60 shadow-xs flex flex-col gap-3 border-indigo-500/20">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <FileJsonIcon className="h-4 w-4 text-indigo-500" />
-                            <span className="text-xs font-semibold text-foreground">
-                                Generate Nested PHP Faker Array dari Struktur JSON Response
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={handleSyncFromSchemaJson}
-                                className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground"
-                            >
-                                <LayersIcon className="mr-1 h-3 w-3" />
-                                Sync dari Tab JSON Schema
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-                        <div className="md:col-span-8 flex flex-col gap-1.5">
-                            <div className="flex items-center justify-between">
-                                <Label className="text-[11px] text-muted-foreground font-medium">
-                                    Sample Response JSON (Paste struktur JSON di sini):
-                                </Label>
-                                <span className="text-[10px] text-muted-foreground font-mono">JSON</span>
+            {/* Sync from JSON Sample & Generate Nested PHP Faker Panel */ }
+            {/* { showSyncPanel && (
+                <div className="grid grid-cols-1 ">
+                    <div className="p-3.5 rounded-lg border bg-card/60 shadow-xs flex flex-col gap-3 border-indigo-500/20">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <FileJsonIcon className="h-4 w-4 text-indigo-500" />
+                                <span className="text-xs font-semibold text-foreground">
+                                    Generate Nested PHP Faker Array dari Struktur JSON Response
+                                </span>
                             </div>
-                            <textarea
-                                value={sampleJsonInput}
-                                onChange={(e) => {
-                                    setSampleJsonInput(e.target.value);
-                                    try {
-                                        const p = JSON.parse(e.target.value);
-                                        setNestedPhpCode(inferPhpFakerCode(p));
-                                    } catch {
-                                        // ignore
-                                    }
-                                }}
-                                rows={7}
-                                placeholder="Paste response JSON di sini..."
-                                className="w-full font-mono text-[11px] p-2.5 rounded-md border bg-muted/20 text-foreground resize-y focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
-                            />
-                        </div>
-
-                        <div className="md:col-span-4 flex flex-col gap-2.5 justify-between h-full pt-6 md:pt-0">
-                            <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-2">
                                 <Button
                                     type="button"
-                                    onClick={handleGenerateNestedFromSample}
-                                    className="w-full h-9 text-xs bg-indigo-600 hover:bg-indigo-600/90 text-white font-semibold shadow-xs flex items-center justify-center gap-1.5"
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={ handleSyncFromSchemaJson }
+                                    className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground"
                                 >
-                                    <SparklesIcon className="h-3.5 w-3.5" />
-                                    Generate Nested PHP Faker
+                                    <LayersIcon className="mr-1 h-3 w-3" />
+                                    Sync dari Tab JSON Schema
                                 </Button>
                             </div>
+                        </div>
 
-                            <div className="p-2.5 rounded-md border bg-muted/30 text-[11px] text-muted-foreground space-y-1">
-                                <p className="font-semibold text-foreground flex items-center gap-1">
-                                    <CodeIcon className="h-3 w-3 text-indigo-500" />
-                                    Otomatis Memetakan:
-                                </p>
-                                <ul className="list-disc list-inside space-y-0.5 text-[10.5px]">
-                                    <li><code className="font-mono text-primary">id</code> &rarr; <code className="font-mono">fake()-&gt;uuid()</code></li>
-                                    <li><code className="font-mono">kode</code> &rarr; <code className="font-mono">fake()-&gt;bothify('KD-#####')</code></li>
-                                    <li><code className="font-mono">is_active</code> &rarr; <code className="font-mono">fake()-&gt;randomElement([0, 1])</code></li>
-                                    <li>Array &amp; Nested Object berulang</li>
-                                </ul>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                            <div className="md:col-span-8 flex flex-col gap-1.5">
+                                <div className="flex items-center justify-between">
+                                    <Label className="text-[11px] text-muted-foreground font-medium">
+                                        Sample Response JSON (Paste struktur JSON di sini):
+                                    </Label>
+                                    <span className="text-[10px] text-muted-foreground font-mono">JSON</span>
+                                </div>
+                                <textarea
+                                    value={ sampleJsonInput }
+                                    onChange={ ( e ) =>
+                                    {
+                                        setSampleJsonInput( e.target.value );
+                                        try
+                                        {
+                                            const p = JSON.parse( e.target.value );
+                                            setNestedPhpCode( inferPhpFakerCode( p ) );
+                                        } catch
+                                        {
+                                            // ignore
+                                        }
+                                    } }
+                                    rows={ 7 }
+                                    placeholder="Paste response JSON di sini..."
+                                    className="w-full font-mono text-[11px] p-2.5 rounded-md border bg-muted/20 text-foreground resize-y focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
+                                />
+                            </div>
+
+                            <div className="md:col-span-4 flex flex-col gap-2.5 justify-between h-full pt-6 md:pt-0">
+                                <div className="flex flex-col gap-2">
+                                    <Button
+                                        type="button"
+                                        onClick={ handleGenerateNestedFromSample }
+                                        className="w-full h-9 text-xs bg-indigo-600 hover:bg-indigo-600/90 text-white font-semibold shadow-xs flex items-center justify-center gap-1.5"
+                                    >
+                                        <SparklesIcon className="h-3.5 w-3.5" />
+                                        Generate Nested PHP Faker
+                                    </Button>
+                                </div>
+
+                                <div className="p-2.5 rounded-md border bg-muted/30 text-[11px] text-muted-foreground space-y-1">
+                                    <p className="font-semibold text-foreground flex items-center gap-1">
+                                        <CodeIcon className="h-3 w-3 text-indigo-500" />
+                                        Otomatis Memetakan:
+                                    </p>
+                                    <ul className="list-disc list-inside space-y-0.5 text-[10.5px]">
+                                        <li><code className="font-mono text-primary">id</code> &rarr; <code className="font-mono">fake()-&gt;uuid()</code></li>
+                                        <li><code className="font-mono">kode</code> &rarr; <code className="font-mono">fake()-&gt;bothify('KD-#####')</code></li>
+                                        <li><code className="font-mono">is_active</code> &rarr; <code className="font-mono">fake()-&gt;randomElement([0, 1])</code></li>
+                                        <li>Array &amp; Nested Object berulang</li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            )}
+            ) } */}
 
-            {/* Field Table */}
+            {/* Field Table */ }
             <div className="rounded-lg border bg-card overflow-hidden">
                 <div className="p-3 bg-muted/40 border-b flex items-center justify-between">
                     <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                         <CodeIcon className="h-3.5 w-3.5 text-primary" />
-                        Pemetaan Field &amp; Faker Expression ({fields.length} field)
+                        Pemetaan Field &amp; Faker Expression ({ fields.length } field)
                     </span>
                     <span className="text-[11px] text-muted-foreground">
                         Pilih expression faker yang sesuai untuk tiap key
                     </span>
                 </div>
 
-                <div className="divide-y divide-border max-h-[260px] overflow-y-auto">
-                    {fields.length === 0 ? (
+                <div className="divide-y divide-border max-h-[320px] overflow-y-auto">
+                    { fields.length === 0 ? (
                         <div className="p-6 text-center text-muted-foreground text-xs">
                             Belum ada field yang didefinisikan. Tambahkan field baru di bawah atau klik tombol Sync.
                         </div>
                     ) : (
-                        fields.map((field, idx) => (
-                            <div key={idx} className="p-2.5 px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-muted/20 transition-colors">
-                                <div className="flex items-center gap-2 min-w-[160px] sm:w-[220px]">
-                                    <Input
-                                        value={field.key}
-                                        onChange={(e) => handleFieldNameChange(idx, e.target.value)}
-                                        className="h-8 font-mono text-xs font-semibold"
-                                        placeholder="nama_field"
-                                    />
-                                    <span className="text-muted-foreground font-mono text-xs hidden sm:inline">&rarr;</span>
-                                </div>
+                            <>
+                                {/* 1. Root Level Fields */ }
+                                { fields
+                                    .map( ( field, idx ) => ( { field, idx } ) )
+                                    .filter( ( item ) => !item.field.parentKey )
+                                    .map( ( { field, idx } ) => (
+                                        <div key={ idx } className="p-2.5 px-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-muted/20 transition-colors">
+                                            <div className="flex items-center gap-2 min-w-[160px] sm:w-[220px]">
+                                                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-muted text-muted-foreground uppercase font-semibold">
+                                                    Root
+                                                </span>
+                                                <Input
+                                                    value={ field.key }
+                                                    onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
+                                                    className="h-8 font-mono text-xs font-semibold"
+                                                    placeholder="nama_field"
+                                                />
+                                                <span className="text-muted-foreground font-mono text-xs hidden sm:inline">&rarr;</span>
+                                            </div>
 
-                                <div className="flex-1 min-w-[200px]">
-                                    <select
-                                        value={field.fakerMethod}
-                                        onChange={(e) => handleFieldChange(idx, e.target.value)}
-                                        className="w-full h-8 px-2.5 rounded-md border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                                    >
-                                        {FAKER_METHOD_OPTIONS.map((grp) => (
-                                            <optgroup key={grp.group} label={grp.group}>
-                                                {grp.options.map((opt) => (
-                                                    <option key={opt.value} value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
-                                            </optgroup>
-                                        ))}
-                                    </select>
-                                </div>
+                                            <div className="flex-1 min-w-[200px]">
+                                                <select
+                                                    value={ field.fakerMethod }
+                                                    onChange={ ( e ) => handleFieldChange( idx, e.target.value ) }
+                                                    className="w-full h-8 px-2.5 rounded-md border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                                >
+                                                    { FAKER_METHOD_OPTIONS.map( ( grp ) => (
+                                                        <optgroup key={ grp.group } label={ grp.group }>
+                                                            { grp.options.map( ( opt ) => (
+                                                                <option key={ opt.value } value={ opt.value }>
+                                                                    { opt.label }
+                                                                </option>
+                                                            ) ) }
+                                                        </optgroup>
+                                                    ) ) }
+                                                </select>
+                                            </div>
 
-                                <div className="flex items-center gap-1 shrink-0 justify-end">
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                        onClick={() => handleRemoveField(idx)}
-                                        title="Hapus field"
-                                    >
-                                        <Trash2Icon className="h-3.5 w-3.5" />
-                                    </Button>
-                                </div>
-                            </div>
-                        ))
-                    )}
+                                            <div className="flex items-center gap-1 shrink-0 justify-end">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                                    onClick={ () => handleRemoveField( idx ) }
+                                                    title="Hapus field"
+                                                >
+                                                    <Trash2Icon className="h-3.5 w-3.5" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ) ) }
+
+                                {/* 2. Grouped Nested / Array Child Fields */ }
+                                { Object.entries(
+                                    fields
+                                        .map( ( field, idx ) => ( { field, idx } ) )
+                                        .filter( ( item ) => Boolean( item.field.parentKey ) )
+                                        .reduce<Record<string, Array<{ field: FakerFieldRule; idx: number }>>>(
+                                            ( acc, item ) =>
+                                            {
+                                                const pk = item.field.parentKey!;
+                                                if ( !acc[ pk ] ) acc[ pk ] = [];
+                                                acc[ pk ].push( item );
+                                                return acc;
+                                            },
+                                            {}
+                                        )
+                                ).map( ( [ parentName, childItems ] ) => (
+                                    <div key={ parentName } className="p-3 bg-muted/15 border-t border-border">
+                                        {/* Array Header Label & Max Data Input */ }
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2 bg-muted/40 p-2 rounded-md border border-border/70">
+                                            <div className="flex items-center gap-2">
+                                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary/15 text-primary border border-primary/20">
+                                                    ARRAY [ ]
+                                                </span>
+                                                <span className="font-mono text-xs font-bold text-foreground">
+                                                    "{ parentName }":
+                                                </span>
+                                                <span className="text-[11px] text-muted-foreground hidden sm:inline">
+                                                    (Nested Items Generator)
+                                                </span>
+                                            </div>
+
+                                            {/* Max Data Input Control */ }
+                                            <div className="flex items-center gap-2">
+                                                <label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap flex items-center gap-1">
+                                                    <span>Max Data:</span>
+                                                </label>
+                                                <div className="flex items-center gap-1 bg-background rounded-md border border-border px-1.5 py-0.5 shadow-xs">
+                                                    <span className="text-[10px] font-mono text-muted-foreground">range(1,</span>
+                                                    <Input
+                                                        type="number"
+                                                        min={ 1 }
+                                                        max={ 500 }
+                                                        value={ arrayCounts[ parentName ] ?? 48 }
+                                                        onChange={ ( e ) =>
+                                                        {
+                                                            const val = parseInt( e.target.value, 10 );
+                                                            handleArrayCountChange( parentName, isNaN( val ) ? 1 : Math.max( 1, val ) );
+                                                        } }
+                                                        className="h-6 w-14 px-1 py-0 text-xs font-mono font-bold text-center border-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                                    />
+                                                    <span className="text-[10px] font-mono text-muted-foreground">)</span>
+                                                </div>
+                                                <span className="text-[10px] text-muted-foreground font-mono">
+                                                    { childItems.length } props
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Children Container with ml-3 and square border */ }
+                                        <div className="ml-3 p-2.5 space-y-2 rounded-md border border-border bg-card/80 shadow-xs">
+                                            { childItems.map( ( { field, idx } ) => (
+                                                <div
+                                                    key={ idx }
+                                                    className="p-2 rounded-md border border-border/70 bg-background/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-primary/40 transition-colors"
+                                                >
+                                                    <div className="flex items-center gap-2 min-w-[160px] sm:w-[220px]">
+                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-primary/10 text-primary font-semibold">
+                                                            { parentName }.
+                                                        </span>
+                                                        <Input
+                                                            value={ field.key }
+                                                            onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
+                                                            className="h-7 font-mono text-xs font-semibold"
+                                                            placeholder="nama_field"
+                                                        />
+                                                        <span className="text-muted-foreground font-mono text-xs hidden sm:inline">&rarr;</span>
+                                                    </div>
+
+                                                    <div className="flex-1 min-w-[200px]">
+                                                        <select
+                                                            value={ field.fakerMethod }
+                                                            onChange={ ( e ) => handleFieldChange( idx, e.target.value ) }
+                                                            className="w-full h-7 px-2.5 rounded-md border bg-background text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                                        >
+                                                            { FAKER_METHOD_OPTIONS.map( ( grp ) => (
+                                                                <optgroup key={ grp.group } label={ grp.group }>
+                                                                    { grp.options.map( ( opt ) => (
+                                                                        <option key={ opt.value } value={ opt.value }>
+                                                                            { opt.label }
+                                                                        </option>
+                                                                    ) ) }
+                                                                </optgroup>
+                                                            ) ) }
+                                                        </select>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-1 shrink-0 justify-end">
+                                                        <Button
+                                                            type="button"
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                                                            onClick={ () => handleRemoveField( idx ) }
+                                                            title="Hapus field"
+                                                        >
+                                                            <Trash2Icon className="h-3.5 w-3.5" />
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            ) ) }
+                                        </div>
+                                    </div>
+                                ) ) }
+                        </>
+                    ) }
                 </div>
 
-                {/* Add new field row */}
+                {/* Add new field row */ }
                 <div className="p-2.5 px-3 bg-muted/20 border-t flex items-center gap-2">
                     <Input
-                        value={newFieldKey}
-                        onChange={(e) => setNewFieldKey(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
+                        value={ newFieldKey }
+                        onChange={ ( e ) => setNewFieldKey( e.target.value ) }
+                        onKeyDown={ ( e ) =>
+                        {
+                            if ( e.key === 'Enter' )
+                            {
                                 e.preventDefault();
                                 handleAddField();
                             }
-                        }}
+                        } }
                         placeholder="Tambah field baru (misal: bio, status, age)..."
                         className="h-8 text-xs flex-1"
                     />
@@ -469,7 +852,7 @@ export function FakerFormTab({
                         type="button"
                         size="sm"
                         variant="secondary"
-                        onClick={handleAddField}
+                        onClick={ handleAddField }
                         className="h-8 text-xs shrink-0"
                     >
                         <PlusIcon className="mr-1 h-3 w-3" />
@@ -478,30 +861,28 @@ export function FakerFormTab({
                 </div>
             </div>
 
-            {/* Generated Code Previews: Nested PHP Faker Array vs Flat PHP Faker */}
+            {/* Generated Code Previews: Nested PHP Faker Array vs Flat PHP Faker */ }
             <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 border rounded-lg p-0.5 bg-muted/30">
                         <button
                             type="button"
-                            onClick={() => setPreviewTab('nested')}
-                            className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                                previewTab === 'nested'
+                            onClick={ () => setPreviewTab( 'nested' ) }
+                            className={ `px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${ previewTab === 'nested'
                                     ? 'bg-background shadow-xs text-foreground font-semibold'
                                     : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                                }` }
                         >
                             <CodeIcon className="h-3.5 w-3.5 text-emerald-500" />
                             Nested PHP Faker Array (Struktur JSON)
                         </button>
                         <button
                             type="button"
-                            onClick={() => setPreviewTab('flat')}
-                            className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                                previewTab === 'flat'
+                            onClick={ () => setPreviewTab( 'flat' ) }
+                            className={ `px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${ previewTab === 'flat'
                                     ? 'bg-background shadow-xs text-foreground font-semibold'
                                     : 'text-muted-foreground hover:text-foreground'
-                            }`}
+                                }` }
                         >
                             <FileCode2Icon className="h-3.5 w-3.5 text-indigo-500" />
                             Flat Fields Array
@@ -509,33 +890,50 @@ export function FakerFormTab({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        {previewTab === 'nested' ? (
-                            <CopyButton text={nestedPhpCode || generatedFlatPhpCode} label="Salin Kode Nested PHP Faker" />
+                        { previewTab === 'nested' ? (
+                            <CopyButton text={ nestedPhpCode || generatedFlatPhpCode } label="Salin Kode Nested PHP Faker" />
                         ) : (
-                            <CopyButton text={generatedFlatPhpCode} label="Salin Kode Flat PHP Faker" />
-                        )}
+                            <CopyButton text={ generatedFlatPhpCode } label="Salin Kode Flat PHP Faker" />
+                        ) }
                         <Button
                             type="button"
                             size="sm"
-                            onClick={handleGenerateAndApply}
+                            disabled={ isSavingDb }
+                            onClick={ handleSaveToFakerDefinitions }
+                            variant="outline"
+                            className="h-7 text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 shadow-xs"
+                        >
+                            { isSavingDb ? (
+                                <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                                <SaveIcon className="mr-1.5 h-3.5 w-3.5 text-indigo-500" />
+                            ) }
+                            Simpan ke Faker Definitions
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={ handleGenerateAndApply }
                             className="h-7 text-xs bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-600/90 hover:to-teal-600/90 text-white shadow-xs"
                         >
                             <SparklesIcon className="mr-1.5 h-3.5 w-3.5" />
-                            Generate &amp; Terapkan ke Mock JSON
+                            Generate &amp; Terapkan ke Mock Payload
                         </Button>
                     </div>
                 </div>
 
-                {previewTab === 'nested' ? (
+                { previewTab === 'nested' ? (
                     <pre className="bg-zinc-950 text-emerald-400 dark:bg-zinc-900 overflow-x-auto rounded-lg p-3 font-mono text-xs leading-relaxed border border-zinc-800 max-h-[220px]">
-                        {nestedPhpCode || generatedFlatPhpCode}
+                        { nestedPhpCode || generatedFlatPhpCode }
                     </pre>
                 ) : (
                     <pre className="bg-zinc-950 text-indigo-300 dark:bg-zinc-900 overflow-x-auto rounded-lg p-3 font-mono text-xs leading-relaxed border border-zinc-800 max-h-[220px]">
-                        {generatedFlatPhpCode}
+                            { generatedFlatPhpCode }
                     </pre>
-                )}
+                ) }
             </div>
+
+
         </div>
     );
 }

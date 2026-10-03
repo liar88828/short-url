@@ -181,4 +181,3 @@ class ItemShortController extends Controller
         return back()->with('success', 'Log akses berhasil dihapus.');
     }
 }
-

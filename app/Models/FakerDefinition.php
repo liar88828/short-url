@@ -22,8 +22,8 @@ use Illuminate\Support\Carbon;
  * @property bool $is_array
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\ItemShort $itemShort
- * @property-read \App\Models\SchemaPayload|null $schemaPayload
+ * @property-read ItemShort $itemShort
+ * @property-read SchemaPayload|null $schemaPayload
  */
 #[Fillable([
     'item_short_id',

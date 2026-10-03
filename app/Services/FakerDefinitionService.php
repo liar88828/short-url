@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Data\FakerDefinitionData;
 use App\Models\FakerDefinition;
+use App\Models\SchemaPayload;
 use Illuminate\Database\Eloquent\Collection;
 
 class FakerDefinitionService
@@ -22,7 +24,7 @@ class FakerDefinitionService
     /**
      * Store or update a faker definition.
      *
-     * @param  \App\Data\FakerDefinitionData|array{
+     * @param  FakerDefinitionData|array{
      *     id?: ?int,
      *     item_short_id: int|string,
      *     schema_payload_id?: ?int,
@@ -36,10 +38,10 @@ class FakerDefinitionService
      *     is_array?: ?bool
      * }  $data
      */
-    public function storeOrUpdate(\App\Data\FakerDefinitionData|array $data): FakerDefinition
+    public function storeOrUpdate(FakerDefinitionData|array $data): FakerDefinition
     {
         if (is_array($data)) {
-            $data = \App\Data\FakerDefinitionData::from($data);
+            $data = FakerDefinitionData::from($data);
         }
 
         $subPath = ltrim((string) ($data->sub_path ?? ''), '/');
@@ -98,13 +100,13 @@ class FakerDefinitionService
             return "    '{$field['key']}' => {$field['faker_method']},";
         }, $fields);
 
-        return "[\n" . implode("\n", $lines) . "\n]";
+        return "[\n".implode("\n", $lines)."\n]";
     }
 
     /**
      * Automatically sync or create a FakerDefinition record from a SchemaPayload.
      */
-    public function syncFromSchemaPayload(\App\Models\SchemaPayload $schemaPayload): ?FakerDefinition
+    public function syncFromSchemaPayload(SchemaPayload $schemaPayload): ?FakerDefinition
     {
         $fields = [];
         $isArray = true;

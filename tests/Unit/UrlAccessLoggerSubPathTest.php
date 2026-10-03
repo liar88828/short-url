@@ -4,10 +4,10 @@ namespace Tests\Unit;
 
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
-use App\Models\UrlAccessLog;
 use App\Services\UrlAccessLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Tests\TestCase;
 
 /**
@@ -38,7 +38,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
         // Simulate the route parameter that middleware sets
         $request->setRouteResolver(function () use ($path) {
             $shortCode = explode('/', $path)[0];
-            $route = new \Illuminate\Routing\Route([$shortCode], "/{$path}", []);
+            $route = new Route([$shortCode], "/{$path}", []);
             $route->bind(Request::create("/{$path}"));
             $route->setParameter('shortCode', $shortCode);
 
@@ -54,8 +54,8 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         return ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => $shortUrl,
-            'short_token'   => 'token',
+            'short_url' => $shortUrl,
+            'short_token' => 'token',
         ]);
     }
 
@@ -72,7 +72,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path'  => 'users',
+            'sub_path' => 'users',
         ]);
     }
 
@@ -85,7 +85,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path'  => 'orders/5/items',
+            'sub_path' => 'orders/5/items',
         ]);
     }
 
@@ -98,7 +98,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path'  => null,
+            'sub_path' => null,
         ]);
     }
 
@@ -122,8 +122,8 @@ class UrlAccessLoggerSubPathTest extends TestCase
         $this->logger->logAuthFailure($request, 'invalid_token', 401);
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'      => 'myapi',
-            'sub_path'       => 'profile',
+            'short_url' => 'myapi',
+            'sub_path' => 'profile',
             'failure_reason' => 'invalid_token',
         ]);
     }
@@ -135,8 +135,8 @@ class UrlAccessLoggerSubPathTest extends TestCase
         $this->logger->logAuthFailure($request, 'missing_token', 401);
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'      => 'myapi',
-            'sub_path'       => null,
+            'short_url' => 'myapi',
+            'sub_path' => null,
             'failure_reason' => 'missing_token',
         ]);
     }

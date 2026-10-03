@@ -6,11 +6,13 @@ use Database\Factories\ItemShortFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -23,9 +25,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $expired_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\MasterUrl $masterUrl
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UrlAccessLog> $urlAccessLogs
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SchemaPayload> $schemaPayloads
+ * @property-read MasterUrl $masterUrl
+ * @property-read Collection<int, UrlAccessLog> $urlAccessLogs
+ * @property-read Collection<int, SchemaPayload> $schemaPayloads
  */
 #[Fillable(['master_url_id', 'short_name', 'short_url', 'short_token', 'allow_method', 'allow_endpoints', 'expired_at'])]
 #[Hidden(['short_token'])]
@@ -116,6 +118,7 @@ class ItemShort extends Model
                 if ($checkPath === '/' || $cleanPath === '') {
                     return true;
                 }
+
                 continue;
             }
 
@@ -125,7 +128,7 @@ class ItemShort extends Model
                 return true;
             }
 
-            if (\Illuminate\Support\Str::is($cleanPattern, $cleanPath) || \Illuminate\Support\Str::is($cleanPattern, $checkPath)) {
+            if (Str::is($cleanPattern, $cleanPath) || Str::is($cleanPattern, $checkPath)) {
                 return true;
             }
 

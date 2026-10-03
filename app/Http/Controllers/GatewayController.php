@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
+use App\Services\DynamicMockGeneratorService;
 use App\Services\UrlAccessLogger;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -54,7 +56,7 @@ class GatewayController extends Controller
 
     public function __construct(
         private readonly UrlAccessLogger $logger,
-        private readonly \App\Services\DynamicMockGeneratorService $mockGenerator,
+        private readonly DynamicMockGeneratorService $mockGenerator,
     ) {}
 
     /**
@@ -120,6 +122,31 @@ class GatewayController extends Controller
                 ->first();
         }
 
+        $isBypassCache = $request->header('X-No-Cache') === 'true'
+            || $request->header('X-Bypass-Cache') === 'true'
+            || $request->query('no_cache') === '1'
+            || $request->query('no_cache') === 'true';
+
+        $isCacheEnabled = ! $isBypassCache && (bool) ($schemaPayload?->is_cache && in_array($method, ['GET', 'HEAD'], true));
+        $cacheKey = $isCacheEnabled
+            ? "gateway_cache:{$itemShort->id}:{$method}:".md5($cleanSubPath.'?'.(string) $request->getQueryString().($request->header('X-Use-Faker') === 'true' ? ':faker' : ''))
+            : null;
+
+        if ($isCacheEnabled && $cacheKey && Cache::has($cacheKey)) {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                $cachedBody = (string) ($cached['body'] ?? '');
+                $cachedStatus = (int) ($cached['status'] ?? 200);
+                $cachedHeaders = (array) ($cached['headers'] ?? ['Content-Type' => 'application/json']);
+
+                $this->logger->logSuccess($request, $itemShort, $targetUrl, $cachedStatus, $startMs, $cachedBody);
+
+                return response($cachedBody, $cachedStatus)
+                    ->withHeaders($cachedHeaders)
+                    ->header('X-Gateway-Cache', 'HIT');
+            }
+        }
+
         if ($schemaPayload && ($schemaPayload->isMockReady() || ($isExplicitFake && $schemaPayload->mock_response !== null))) {
             $mockStatus = $schemaPayload->mock_status_code ?: 200;
 
@@ -143,12 +170,26 @@ class GatewayController extends Controller
                 $mockType = 'static';
             }
 
+            if ($isCacheEnabled && $cacheKey && $mockStatus >= 200 && $mockStatus < 300) {
+                Cache::put($cacheKey, [
+                    'body' => $mockBody,
+                    'status' => $mockStatus,
+                    'headers' => ['Content-Type' => 'application/json'],
+                ], now()->addMinutes(10));
+            }
+
             $this->logger->logSuccess($request, $itemShort, $targetUrl, $mockStatus, $startMs, $mockBody);
 
-            return response($mockBody, $mockStatus)
+            $resp = response($mockBody, $mockStatus)
                 ->header('Content-Type', 'application/json')
                 ->header('X-Mock-Response', 'true')
                 ->header('X-Mock-Type', $mockType);
+
+            if ($isCacheEnabled) {
+                $resp->header('X-Gateway-Cache', 'MISS');
+            }
+
+            return $resp;
         }
 
         try {
@@ -166,13 +207,27 @@ class GatewayController extends Controller
 
             $responseHeaders = collect($response->headers())
                 ->except(self::EXCLUDED_RESPONSE_HEADERS)
-                ->map(fn(array $values) => $values[0])
+                ->map(fn (array $values) => $values[0])
                 ->all();
+
+            if ($isCacheEnabled && $cacheKey && $response->successful()) {
+                Cache::put($cacheKey, [
+                    'body' => $response->body(),
+                    'status' => $response->status(),
+                    'headers' => $responseHeaders,
+                ], now()->addMinutes(10));
+            }
 
             $this->logger->logSuccess($request, $itemShort, $targetUrl, $response->status(), $startMs, $response->body());
 
-            return response($response->body(), $response->status())
+            $resp = response($response->body(), $response->status())
                 ->withHeaders($responseHeaders);
+
+            if ($isCacheEnabled) {
+                $resp->header('X-Gateway-Cache', 'MISS');
+            }
+
+            return $resp;
         } catch (ConnectionException $e) {
             $this->logger->logSuccess($request, $itemShort, $targetUrl, 502, $startMs);
 
@@ -191,11 +246,11 @@ class GatewayController extends Controller
         $targetUrl = rtrim($masterUrl->original_url, '/');
 
         if ($subPath !== '') {
-            $targetUrl .= '/' . ltrim($subPath, '/');
+            $targetUrl .= '/'.ltrim($subPath, '/');
         }
 
         if ($request->getQueryString()) {
-            $targetUrl .= '?' . $request->getQueryString();
+            $targetUrl .= '?'.$request->getQueryString();
         }
 
         return $targetUrl;
@@ -211,12 +266,12 @@ class GatewayController extends Controller
     {
         $headers = collect($request->headers->all())
             ->except(self::EXCLUDED_REQUEST_HEADERS)
-            ->map(fn(array $values) => $values[0])
+            ->map(fn (array $values) => $values[0])
             ->all();
 
         $accept = $request->header('Accept');
 
-        $headers['Authorization'] = 'Bearer ' . $masterUrl->original_token;
+        $headers['Authorization'] = 'Bearer '.$masterUrl->original_token;
         $headers['Accept'] = (! $accept || $accept === '*/*') ? 'application/json' : $accept;
 
         return $headers;

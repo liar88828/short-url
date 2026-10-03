@@ -1,12 +1,40 @@
 export interface FakerFieldRule {
     key: string;
     fakerMethod: string;
+    parentKey?: string;
+    isArrayItem?: boolean;
+    depth?: number;
 }
 
 export const FAKER_METHOD_OPTIONS: Array<{
     group: string;
     options: Array<{ value: string; label: string }>;
 }> = [
+    {
+        group: 'Identity / Identitas & ID',
+        options: [
+            { value: '(string) Str::uuid()', label: '(string) Str::uuid() - UUID String' },
+            { value: "fake()->unique()->numerify('###')", label: "fake()->unique()->numerify('###') - Kode Unik 3 Digit" },
+            { value: "fake()->numerify('4.1.##.###')", label: "fake()->numerify('4.1.##.###') - Format Akun / Rekening" },
+            { value: 'fake()->uuid()', label: 'fake()->uuid() - UUID v4' },
+            { value: 'fake()->name()', label: 'fake()->name() - Nama Lengkap' },
+            { value: 'fake()->firstName()', label: 'fake()->firstName() - Nama Depan' },
+            { value: 'fake()->lastName()', label: 'fake()->lastName() - Nama Belakang' },
+            { value: 'fake()->userName()', label: 'fake()->userName() - Username' },
+            { value: 'fake()->nik()', label: 'fake()->nik() - NIK KTP (16 Digit id_ID)' },
+        ],
+    },
+    {
+        group: 'Custom & Common Gateway Values',
+        options: [
+            { value: "'success'", label: "'success' - Status Sukses" },
+            { value: 'null', label: 'null - Nilai Kosong / Null' },
+            { value: "$created = fake()->dateTimeBetween('-2 years', '-1 month')", label: "$created = fake()->dateTimeBetween('-2 years', '-1 month') - Waktu Dibuat" },
+            { value: "fake()->dateTimeBetween($created, 'now')", label: "fake()->dateTimeBetween($created, 'now') - Waktu Diperbarui" },
+            { value: 'fake()->sentence(3)', label: 'fake()->sentence(3) - Keterangan 3 Kata' },
+            { value: 'fake()->word()', label: 'fake()->word() - Satu Kata / Jenis' },
+        ],
+    },
     {
         group: 'Person / Identitas',
         options: [
@@ -312,6 +340,50 @@ export function evaluateFakerRule(rule: string, itemIndex = 0): unknown {
         if (Math.random() < 0.5) return 'N/A';
     }
 
+    // Direct Constants & Nulls
+    if (rule === 'null' || rule === 'NULL') return null;
+    if (rule === "'success'" || rule === '"success"' || rule === 'success') return 'success';
+
+    // UUIDs
+    if (rule.includes('Str::uuid()') || rule.includes('uuid()')) {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            const v = c === 'x' ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+        });
+    }
+
+    // Numerify with custom pattern (e.g. '###' -> '482', '4.1.##.###' -> '4.1.37.215')
+    if (rule.includes('numerify')) {
+        const m = rule.match(/numerify\(['"](.*?)['"]\)/);
+        const pattern = m ? m[1] : '###';
+        return pattern.replace(/#/g, () => Math.floor(Math.random() * 10).toString());
+    }
+
+    // Sentences
+    if (rule.includes('sentence(3)')) return ['Quia voluptatem et.', 'Keterangan tagihan semester.', 'Informasi tagihan aktif.'][itemIndex % 3];
+    if (rule.includes('sentences(3)')) return ['Request dialihkan ke mock gateway.', 'Response schema divalidasi sesuai standar JSON Schema Draft-07.', 'Data dummy digenerate menggunakan Laravel Faker.'];
+    if (rule.includes('sentence()') || rule.includes('sentence(')) return `Pemberitahuan informasi log dan payload mock API ke-${itemIndex + 1}.`;
+
+    // Words & Text
+    if (rule.includes('words(3, true)')) return 'gateway fast mock';
+    if (rule.includes('word()')) return ['voluptas', 'spp', 'tagihan', 'ukt'][itemIndex % 4];
+
+function formatIsoWithTz(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}+00:00`;
+}
+
+    // Dates with ISO-8601 string formatting
+    if (rule.includes('$created = fake()->dateTimeBetween') || (rule.includes('dateTimeBetween') && rule.includes('-2 years'))) {
+        const pastDate = new Date(Date.now() - (itemIndex * 86400000 + 200 * 86400000 + 3600000 * 5));
+        return formatIsoWithTz(pastDate);
+    }
+    if (rule.includes('dateTimeBetween($created') || (rule.includes('dateTimeBetween') && rule.includes("'now'"))) {
+        const recentDate = new Date(Date.now() - (itemIndex * 86400000 + 30 * 86400000 + 3600000 * 2));
+        return formatIsoWithTz(recentDate);
+    }
+
     // Person
     if (rule.includes('firstNameMale()')) return maleFirstNames[(itemIndex + Math.floor(Math.random() * maleFirstNames.length)) % maleFirstNames.length];
     if (rule.includes('firstNameFemale()')) return femaleFirstNames[(itemIndex + Math.floor(Math.random() * femaleFirstNames.length)) % femaleFirstNames.length];
@@ -522,24 +594,53 @@ export function generateMockFromFields(
 }
 
 /**
- * Suggest best Faker rule based on field key and sample value
+ * Suggest best Faker rule based on field key and sample value / JSON schema property
  */
-export function suggestFakerMethodForValue(fieldName: string, sampleValue?: unknown): string {
+export function suggestFakerMethodForValue(
+    fieldName: string,
+    sampleValue?: unknown,
+    propSchema?: unknown
+): string {
     const key = fieldName.toLowerCase();
+    const schemaObj = (typeof propSchema === 'object' && propSchema !== null) ? (propSchema as Record<string, unknown>) : null;
 
-    if (key === 'id' || key === 'uuid' || key.endsWith('_uuid')) return 'fake()->uuid()';
-    if (typeof sampleValue === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sampleValue)) return 'fake()->uuid()';
+    // Direct Schema format / type checks
+    if (schemaObj?.format === 'uuid') return '(string) Str::uuid()';
+    if (schemaObj?.type === 'null') return 'null';
+    if (schemaObj?.format === 'date-time' || schemaObj?.format === 'date') {
+        if (key.includes('update') || key.includes('modified') || key.includes('edit')) {
+            return "fake()->dateTimeBetween($created, 'now')";
+        }
+        return "$created = fake()->dateTimeBetween('-2 years', '-1 month')";
+    }
+
+    // Explicit Key rules
+    if (key === 'status') return "'success'";
+    if (key === 'id') return '(string) Str::uuid()';
+    if (key === 'uuid' || key.endsWith('_uuid')) return '(string) Str::uuid()';
+    if (typeof sampleValue === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sampleValue)) {
+        return '(string) Str::uuid()';
+    }
+
+    if (key === 'kode' || key === 'code') return "fake()->unique()->numerify('###')";
+    if (key.includes('kode_') || key.includes('code_')) return "fake()->bothify('KD-#####')";
+
+    if (key === 'keterangan' || key === 'keterangan_tagihan' || key === 'description_short') return 'fake()->sentence(3)';
+    if (key.includes('deleted_at') || sampleValue === null) return 'null';
+    if (key.includes('created_at') || key.includes('created_date')) return "$created = fake()->dateTimeBetween('-2 years', '-1 month')";
+    if (key.includes('updated_at') || key.includes('modified_at')) return "fake()->dateTimeBetween($created, 'now')";
+
+    if (key === 'jenis_tagihan' || key === 'jenis' || key.includes('jenis_tagihan')) return 'fake()->word()';
+    if (key === 'account_id' || key === 'no_rekening' || key === 'nomor_rekening' || key.includes('account_id')) return "fake()->numerify('4.1.##.###')";
 
     if (key === 'is_active' || key === 'is_enabled' || key === 'flag' || key === 'active_flag') return "fake()->randomElement([0, 1])";
     if (sampleValue === 0 || sampleValue === 1) return "fake()->randomElement([0, 1])";
     if (typeof sampleValue === 'boolean') return "fake()->boolean(70)";
 
-    if (key === 'kode' || key.includes('kode') || key === 'code' || key.includes('code')) return "fake()->bothify('KD-#####')";
     if (key === 'nama_program_studi' || key === 'nama_program_studi_inggris') return 'fake()->words(3, true)';
     if (key === 'nama_fakultas') return 'fake()->word()';
     if (key === 'nama_jenjang_pendidikan' || key === 'jenjang') return "'S1'";
     if (key === 'idkejuruan') return 'fake()->sentence()';
-    if (key === 'status') return 'fake()->word()';
 
     if (key === 'email' || key.includes('email')) return 'fake()->unique()->safeEmail()';
     if (key === 'name' || key === 'nama' || key === 'full_name') return 'fake()->name()';
@@ -562,27 +663,84 @@ export function suggestFakerMethodForValue(fieldName: string, sampleValue?: unkn
 }
 
 /**
- * Recursively extract all unique primitive leaf fields from any nested JSON structure
+ * Check if the given object is a JSON Schema
+ */
+export function isJsonSchema(data: unknown): boolean {
+    if (typeof data !== 'object' || data === null) return false;
+    const obj = data as Record<string, unknown>;
+    return (
+        '$schema' in obj ||
+        'properties' in obj ||
+        ('type' in obj && (obj.type === 'object' || obj.type === 'array' || obj.type === 'string' || obj.type === 'integer' || obj.type === 'number' || obj.type === 'boolean' || obj.type === 'null'))
+    );
+}
+
+/**
+ * Recursively extract all unique primitive leaf fields from any nested JSON structure or JSON Schema
  */
 export function extractAllLeafFields(
     data: unknown,
-    results: Map<string, FakerFieldRule> = new Map()
+    results: Map<string, FakerFieldRule> = new Map(),
+    parentKey = '',
+    depth = 0
 ): FakerFieldRule[] {
     if (data === null || data === undefined) return Array.from(results.values());
 
+    if (isJsonSchema(data)) {
+        const schema = data as Record<string, unknown>;
+        if (schema.type === 'object' || schema.properties) {
+            const props = (schema.properties as Record<string, unknown>) || {};
+            for (const [key, propVal] of Object.entries(props)) {
+                const p = (propVal as Record<string, unknown>) || {};
+                if (p.type === 'object' || p.properties) {
+                    extractAllLeafFields(p, results, parentKey ? `${parentKey}.${key}` : key, depth + 1);
+                } else if (p.type === 'array' || p.items) {
+                    extractAllLeafFields(p.items, results, key, depth + 1);
+                } else {
+                    const uniqueKey = parentKey ? `${parentKey}.${key}` : key;
+                    if (!results.has(uniqueKey)) {
+                        results.set(uniqueKey, {
+                            key,
+                            fakerMethod: suggestFakerMethodForValue(key, undefined, p),
+                            parentKey: parentKey || undefined,
+                            isArrayItem: parentKey !== '',
+                            depth,
+                        });
+                    }
+                }
+            }
+            return Array.from(results.values());
+        }
+
+        if (schema.type === 'array' || schema.items) {
+            extractAllLeafFields(schema.items, results, parentKey, depth);
+            return Array.from(results.values());
+        }
+    }
+
     if (Array.isArray(data)) {
         for (const item of data) {
-            extractAllLeafFields(item, results);
+            extractAllLeafFields(item, results, parentKey, depth);
         }
     } else if (typeof data === 'object') {
         for (const [key, val] of Object.entries(data as Record<string, unknown>)) {
-            if (typeof val === 'object' && val !== null) {
-                extractAllLeafFields(val, results);
-            } else if (!results.has(key)) {
-                results.set(key, {
-                    key,
-                    fakerMethod: suggestFakerMethodForValue(key, val),
-                });
+            if (Array.isArray(val)) {
+                if (val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
+                    extractAllLeafFields(val[0], results, key, depth + 1);
+                }
+            } else if (typeof val === 'object' && val !== null) {
+                extractAllLeafFields(val, results, parentKey ? `${parentKey}.${key}` : key, depth + 1);
+            } else {
+                const uniqueKey = parentKey ? `${parentKey}.${key}` : key;
+                if (!results.has(uniqueKey)) {
+                    results.set(uniqueKey, {
+                        key,
+                        fakerMethod: suggestFakerMethodForValue(key, val),
+                        parentKey: parentKey || undefined,
+                        isArrayItem: parentKey !== '',
+                        depth,
+                    });
+                }
             }
         }
     }
@@ -591,33 +749,130 @@ export function extractAllLeafFields(
 }
 
 /**
- * Recursively convert any JSON / JavaScript structure into a formatted nested PHP Laravel Faker array,
- * taking into account custom overrides from the user's field mapping table.
+ * Helper to parse array count from JSON Schema description or properties
+ */
+function parseSchemaArrayCount(schema: Record<string, unknown>, fallback = 48): number {
+    if (typeof schema.description === 'string') {
+        const match = schema.description.match(/Array of (\d+) items/i) || schema.description.match(/(\d+)\s*(?:items|rows|data)/i);
+        if (match) return parseInt(match[1], 10);
+    }
+    if (typeof schema.maxItems === 'number') return schema.maxItems;
+    if (typeof schema.minItems === 'number') return schema.minItems;
+    return fallback;
+}
+
+/**
+ * Recursively convert any JSON Schema or JSON structure into a formatted nested PHP Laravel Faker array,
+ * using collect(range(1, N))->map(fn () => [ ... ])->all() for arrays.
  */
 export function inferPhpFakerCode(
     value: unknown,
     indent = 0,
-    fieldMap: Record<string, string> = {}
+    fieldMap: Record<string, string> = {},
+    arrayCounts: Record<string, number> = {}
 ): string {
     const pad = '    '.repeat(indent);
     const innerPad = '    '.repeat(indent + 1);
 
     if (value === null || value === undefined) return 'null';
 
+    // 1. JSON Schema handling
+    if (isJsonSchema(value)) {
+        const schema = value as Record<string, unknown>;
+
+        if (schema.type === 'object' || schema.properties) {
+            const props = (schema.properties as Record<string, unknown>) || {};
+            const entries = Object.entries(props);
+            if (entries.length === 0) return '[]';
+
+            const lines = entries.map(([k, propVal]) => {
+                const p = (propVal as Record<string, unknown>) || {};
+
+                if (p.type === 'array' || p.items) {
+                    const count = arrayCounts[k] !== undefined ? arrayCounts[k] : parseSchemaArrayCount(p, 48);
+                    const items = (p.items as Record<string, unknown>) || {};
+
+                    if (items.type === 'object' || items.properties) {
+                        const itemProps = (items.properties as Record<string, unknown>) || {};
+                        const innerLines = Object.entries(itemProps).map(([ik, iv]) => {
+                            const method = fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
+                            return `${innerPad}    '${ik}' => ${method},`;
+                        });
+
+                        return `${innerPad}'${k}' => collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${innerPad}])->all(),`;
+                    }
+
+                    return `${innerPad}'${k}' => collect(range(1, ${count}))->map(fn () => ${inferPhpFakerCode(items, indent + 2, fieldMap, arrayCounts)})->all(),`;
+                }
+
+                if (p.type === 'object' || p.properties) {
+                    return `${innerPad}'${k}' => ${inferPhpFakerCode(p, indent + 1, fieldMap, arrayCounts)},`;
+                }
+
+                const method = fieldMap[k] || suggestFakerMethodForValue(k, undefined, p);
+                return `${innerPad}'${k}' => ${method},`;
+            });
+
+            return `[\n${lines.join('\n')}\n${pad}]`;
+        }
+
+        if (schema.type === 'array' || schema.items) {
+            const count = arrayCounts['__root__'] ?? arrayCounts['data'] ?? parseSchemaArrayCount(schema, 48);
+            const items = (schema.items as Record<string, unknown>) || {};
+
+            if (items.type === 'object' || items.properties) {
+                const itemProps = (items.properties as Record<string, unknown>) || {};
+                const innerLines = Object.entries(itemProps).map(([ik, iv]) => {
+                    const method = fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
+                    return `${innerPad}'${ik}' => ${method},`;
+                });
+
+                return `collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${pad}])->all()`;
+            }
+
+            return `collect(range(1, ${count}))->map(fn () => ${inferPhpFakerCode(items, indent + 1, fieldMap, arrayCounts)})->all()`;
+        }
+    }
+
+    // 2. Raw JSON Array handling
     if (Array.isArray(value)) {
         if (value.length === 0) return '[]';
-        const lines = value.map((item) => `${innerPad}${inferPhpFakerCode(item, indent + 1, fieldMap)},`);
+        const first = value[0];
+        if (typeof first === 'object' && first !== null) {
+            const count = arrayCounts['__root__'] ?? arrayCounts['data'] ?? (value.length > 1 ? value.length : 48);
+            const innerLines = Object.entries(first as Record<string, unknown>).map(([ik, iv]) => {
+                const method = fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
+                return `${innerPad}'${ik}' => ${method},`;
+            });
+            return `collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${pad}])->all()`;
+        }
+
+        const lines = value.map((item) => `${innerPad}${inferPhpFakerCode(item, indent + 1, fieldMap, arrayCounts)},`);
         return `[\n${lines.join('\n')}\n${pad}]`;
     }
 
+    // 3. Raw JSON Object handling
     if (typeof value === 'object') {
         const entries = Object.entries(value as Record<string, unknown>);
         if (entries.length === 0) return '[]';
 
         const lines = entries.map(([k, v]) => {
-            if (typeof v === 'object' && v !== null) {
-                return `${innerPad}'${k}' => ${inferPhpFakerCode(v, indent + 1, fieldMap)},`;
+            if (Array.isArray(v)) {
+                if (v.length > 0 && typeof v[0] === 'object' && v[0] !== null) {
+                    const count = arrayCounts[k] !== undefined ? arrayCounts[k] : (v.length > 1 ? v.length : 48);
+                    const innerLines = Object.entries(v[0] as Record<string, unknown>).map(([ik, iv]) => {
+                        const method = fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
+                        return `${innerPad}    '${ik}' => ${method},`;
+                    });
+                    return `${innerPad}'${k}' => collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${innerPad}])->all(),`;
+                }
+                return `${innerPad}'${k}' => ${inferPhpFakerCode(v, indent + 1, fieldMap, arrayCounts)},`;
             }
+
+            if (typeof v === 'object' && v !== null) {
+                return `${innerPad}'${k}' => ${inferPhpFakerCode(v, indent + 1, fieldMap, arrayCounts)},`;
+            }
+
             const method = fieldMap[k] || suggestFakerMethodForValue(k, v);
             return `${innerPad}'${k}' => ${method},`;
         });
@@ -629,23 +884,61 @@ export function inferPhpFakerCode(
 }
 
 /**
- * Recursively generate synthetic Mock response data from nested JSON structure
+ * Recursively generate synthetic Mock response data from nested JSON structure or JSON Schema
  * evaluating faker expressions mapped in the field table.
  */
 export function generateNestedMockFromJson(
     sampleStructure: unknown,
     fieldMap: Record<string, string> = {},
-    itemIndex = 0
+    itemIndex = 0,
+    arrayCounts: Record<string, number> = {}
 ): unknown {
     if (sampleStructure === null || sampleStructure === undefined) return null;
+
+    if (isJsonSchema(sampleStructure)) {
+        const schema = sampleStructure as Record<string, unknown>;
+
+        if (schema.type === 'object' || schema.properties) {
+            const props = (schema.properties as Record<string, unknown>) || {};
+            const result: Record<string, unknown> = {};
+            for (const [k, pVal] of Object.entries(props)) {
+                const p = (pVal as Record<string, unknown>) || {};
+                if (p.type === 'array' || p.items) {
+                    const items = (p.items as Record<string, unknown>) || {};
+                    const count = arrayCounts[k] !== undefined ? arrayCounts[k] : Math.min(parseSchemaArrayCount(p, 1), 5);
+                    const list: unknown[] = [];
+                    for (let i = 0; i < count; i++) {
+                        list.push(generateNestedMockFromJson(items, fieldMap, i, arrayCounts));
+                    }
+                    result[k] = list;
+                } else if (p.type === 'object' || p.properties) {
+                    result[k] = generateNestedMockFromJson(p, fieldMap, itemIndex, arrayCounts);
+                } else {
+                    const rule = fieldMap[k] || suggestFakerMethodForValue(k, undefined, p);
+                    result[k] = evaluateFakerRule(rule, itemIndex);
+                }
+            }
+            return result;
+        }
+
+        if (schema.type === 'array' || schema.items) {
+            const items = (schema.items as Record<string, unknown>) || {};
+            const count = arrayCounts['__root__'] ?? arrayCounts['data'] ?? Math.min(parseSchemaArrayCount(schema, 1), 5);
+            const list: unknown[] = [];
+            for (let i = 0; i < count; i++) {
+                list.push(generateNestedMockFromJson(items, fieldMap, i, arrayCounts));
+            }
+            return list;
+        }
+    }
 
     if (Array.isArray(sampleStructure)) {
         if (sampleStructure.length === 0) return [];
         const template = sampleStructure[0];
-        const count = Math.min(Math.max(sampleStructure.length, 1), 5);
+        const count = arrayCounts['__root__'] ?? arrayCounts['data'] ?? Math.min(Math.max(sampleStructure.length, 1), 5);
         const result: unknown[] = [];
         for (let i = 0; i < count; i++) {
-            result.push(generateNestedMockFromJson(template, fieldMap, i));
+            result.push(generateNestedMockFromJson(template, fieldMap, i, arrayCounts));
         }
         return result;
     }
@@ -654,8 +947,19 @@ export function generateNestedMockFromJson(
         const obj = sampleStructure as Record<string, unknown>;
         const result: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(obj)) {
-            if (typeof v === 'object' && v !== null) {
-                result[k] = generateNestedMockFromJson(v, fieldMap, itemIndex);
+            if (Array.isArray(v)) {
+                if (v.length > 0 && typeof v[0] === 'object' && v[0] !== null) {
+                    const count = arrayCounts[k] !== undefined ? arrayCounts[k] : Math.min(Math.max(v.length, 1), 5);
+                    const list: unknown[] = [];
+                    for (let i = 0; i < count; i++) {
+                        list.push(generateNestedMockFromJson(v[0], fieldMap, i, arrayCounts));
+                    }
+                    result[k] = list;
+                } else {
+                    result[k] = generateNestedMockFromJson(v, fieldMap, itemIndex, arrayCounts);
+                }
+            } else if (typeof v === 'object' && v !== null) {
+                result[k] = generateNestedMockFromJson(v, fieldMap, itemIndex, arrayCounts);
             } else {
                 const rule = fieldMap[k] || suggestFakerMethodForValue(k, v);
                 if (rule === "'S1'" || rule === '"S1"') {
@@ -674,20 +978,23 @@ export function generateNestedMockFromJson(
 /**
  * Extract nested field rules from a sample response (e.g. root object, array, or .data array)
  */
-export function extractFieldsFromSample(data: unknown): {
+export function extractFieldsFromSample(
+    data: unknown,
+    arrayCounts: Record<string, number> = {}
+): {
     fields: FakerFieldRule[];
     isArray: boolean;
     arrayCount: number;
     nestedPhpCode: string;
 } {
     const fields = extractAllLeafFields(data);
-    const isArray = Array.isArray(data);
-    const arrayCount = isArray ? Math.min(Math.max(data.length, 1), 10) : 3;
+    const isArray = Array.isArray(data) || (isJsonSchema(data) && (data as any).type === 'array');
+    const arrayCount = isArray ? (isJsonSchema(data) ? parseSchemaArrayCount(data as any, 48) : Math.min(Math.max((data as any[]).length, 1), 10)) : 3;
     const fieldMap: Record<string, string> = {};
     for (const f of fields) {
         fieldMap[f.key] = f.fakerMethod;
     }
-    const nestedPhpCode = inferPhpFakerCode(data, 0, fieldMap);
+    const nestedPhpCode = inferPhpFakerCode(data, 0, fieldMap, arrayCounts);
 
     return {
         fields: fields.length > 0 ? fields : [

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\SchemaPayloadData;
+use App\Data\ToggleMockData;
 use App\Models\ItemShort;
 use App\Models\SchemaPayload;
 use App\Services\SchemaPayloadService;
@@ -48,7 +50,7 @@ class SchemaPayloadController extends Controller
     /**
      * Store or update a schema payload / mock response for an item short URL.
      */
-    public function store(\App\Data\SchemaPayloadData $data, Request $request): RedirectResponse|JsonResponse
+    public function store(SchemaPayloadData $data, Request $request): RedirectResponse|JsonResponse
     {
         $schemaPayload = $this->schemaPayloadService->storeOrUpdate(
             $data,
@@ -68,7 +70,7 @@ class SchemaPayloadController extends Controller
     /**
      * Toggle the mock mode (Real Target Source vs Fake Mock Data) for the schema payload.
      */
-    public function toggleMock(\App\Data\ToggleMockData $data, SchemaPayload $schemaPayload, Request $request): RedirectResponse|JsonResponse
+    public function toggleMock(ToggleMockData $data, SchemaPayload $schemaPayload, Request $request): RedirectResponse|JsonResponse
     {
         $updatedSchema = $this->schemaPayloadService->toggleMock(
             $schemaPayload,
@@ -101,4 +103,3 @@ class SchemaPayloadController extends Controller
         return back()->with('success', 'Schema Payload berhasil dihapus.');
     }
 }
-

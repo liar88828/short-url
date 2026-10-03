@@ -130,6 +130,42 @@ class FakerDefinitionTest extends TestCase
         ]);
     }
 
+    public function test_authenticated_user_can_generate_mock_from_faker_definitions(): void
+    {
+        $fakerDef = FakerDefinition::create([
+            'item_short_id' => $this->itemShort->id,
+            'sub_path' => 'billing',
+            'http_method' => 'GET',
+            'label' => 'Billing Schema',
+            'faker_fields' => [
+                ['key' => 'id', 'faker_method' => '(string) Str::uuid()'],
+                ['key' => 'kode', 'faker_method' => "fake()->unique()->numerify('###')"],
+                ['key' => 'status', 'faker_method' => "'success'"],
+            ],
+            'item_count' => 2,
+            'is_array' => true,
+        ]);
+
+        $response = $this->actingAs($this->user)
+            ->postJson(route('faker-definitions.generate'), [
+                'faker_definition_id' => $fakerDef->id,
+            ]);
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'success',
+            'source',
+            'data',
+        ]);
+        $data = $response->json('data');
+        $this->assertIsArray($data);
+        $this->assertSame('success', $data['status']);
+        $this->assertIsArray($data['data']);
+        $this->assertCount(2, $data['data']);
+        $this->assertArrayHasKey('id', $data['data'][0]);
+        $this->assertArrayHasKey('kode', $data['data'][0]);
+    }
+
     public function test_guest_cannot_store_faker_definition(): void
     {
         $response = $this->post(route('faker-definitions.store'), [

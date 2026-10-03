@@ -8,12 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CopyButton } from '@/components/copy-button';
-import { SandboxResponseInspector, type ResponseState } from '@/pages/sandbox/sandbox-response-inspector';
+import { SandboxResponseInspector } from '@/pages/sandbox/sandbox-response-inspector';
 import { SandboxGenerateSchemaModal } from '@/pages/sandbox/sandbox-generate-schema-modal';
 import { SandboxRequestTabs, type SandboxTabType } from '@/pages/sandbox/sandbox-request-tabs';
+import { SandboxEndpointToolbar } from '@/pages/sandbox/sandbox-endpoint-toolbar';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
 import
@@ -35,6 +35,7 @@ import
     FileCodeIcon,
     Settings2Icon,
     CheckIcon,
+    ZapIcon,
 } from 'lucide-react';
 
 type MasterUrl = {
@@ -54,6 +55,8 @@ type SchemaPayload = {
     mock_status_code: number;
     is_mock_enabled: boolean;
     use_faker?: boolean;
+    is_cache?: boolean;
+    faker_definition_id?: number | null;
     label: string | null;
     notes: string | null;
     created_at?: string;
@@ -129,6 +132,8 @@ export default function Sandbox ( { itemShorts }: Props )
             hasSchema?: boolean;
             is_mock_enabled?: boolean;
             use_faker?: boolean;
+            is_cache?: boolean;
+            faker_definition_id?: number | null;
             mock_faker?: unknown;
             mock_response?: unknown;
             response_schema?: Record<string, unknown> | null;
@@ -147,6 +152,8 @@ export default function Sandbox ( { itemShorts }: Props )
                     hasSchema: Boolean( sp.response_schema ),
                     is_mock_enabled: Boolean( sp.is_mock_enabled ),
                     use_faker: Boolean( sp.use_faker ),
+                    is_cache: Boolean( sp.is_cache ),
+                    faker_definition_id: sp.faker_definition_id ?? null,
                     mock_faker: sp.mock_faker,
                     mock_response: sp.mock_response,
                     response_schema: sp.response_schema,
@@ -246,6 +253,7 @@ export default function Sandbox ( { itemShorts }: Props )
             {
                 is_mock_enabled: checked,
                 use_faker: activeEndpointSchema.use_faker ?? false,
+                is_cache: activeEndpointSchema.is_cache ?? false,
             } as never,
             {
                 preserveScroll: true,
@@ -254,8 +262,8 @@ export default function Sandbox ( { itemShorts }: Props )
                     setIsTogglingMock( false );
                     toast.success(
                         checked
-                            ? `Mock diaktifkan untuk /${ activeEndpointSchema.sub_path || '(root)' }`
-                            : `Mock dinonaktifkan (Mode Real Server) untuk /${ activeEndpointSchema.sub_path || '(root)' }`
+                            ? `Mock diaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
+                            : `Mock dinonaktifkan (Mode Real Server) untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
                     );
                 },
                 onError: () =>
@@ -274,12 +282,27 @@ export default function Sandbox ( { itemShorts }: Props )
             toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
             return;
         }
+
+        // Guard: when trying to enable Use Faker, check that a faker_definition exists
+        if ( useFaker && !activeEndpointSchema.faker_definition_id )
+        {
+            toast.error(
+                'Faker Definition belum ditemukan untuk endpoint ini.',
+                {
+                    description: 'Buka tab "Faker Form" di dialog Schema dan klik "Simpan ke Faker Definitions" terlebih dahulu.',
+                    duration: 6000,
+                }
+            );
+            return;
+        }
+
         setIsTogglingMock( true );
         router.patch(
             toggleSchemaMock( activeEndpointSchema.id ).url,
             {
                 is_mock_enabled: activeEndpointSchema.is_mock_enabled,
                 use_faker: useFaker,
+                is_cache: activeEndpointSchema.is_cache ?? false,
             } as never,
             {
                 preserveScroll: true,
@@ -288,14 +311,49 @@ export default function Sandbox ( { itemShorts }: Props )
                     setIsTogglingMock( false );
                     toast.success(
                         useFaker
-                            ? `Mode Faker Mock Generator aktif untuk /${ activeEndpointSchema.sub_path || '(root)' }`
-                            : `Mode Static Mock Response aktif untuk /${ activeEndpointSchema.sub_path || '(root)' }`
+                            ? `Mode Faker Mock Generator aktif untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
+                            : `Mode Static Mock Response aktif untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
                     );
                 },
                 onError: () =>
                 {
                     setIsTogglingMock( false );
                     toast.error( 'Gagal memperbarui mode Faker generator.' );
+                },
+            }
+        );
+    };
+
+    const handleToggleActiveCache = ( isCache: boolean ) =>
+    {
+        if ( !activeEndpointSchema )
+        {
+            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
+            return;
+        }
+        setIsTogglingMock( true );
+        router.patch(
+            toggleSchemaMock( activeEndpointSchema.id ).url,
+            {
+                is_mock_enabled: activeEndpointSchema.is_mock_enabled,
+                use_faker: activeEndpointSchema.use_faker ?? false,
+                is_cache: isCache,
+            } as never,
+            {
+                preserveScroll: true,
+                onSuccess: () =>
+                {
+                    setIsTogglingMock( false );
+                    toast.success(
+                        isCache
+                            ? `Caching diaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
+                            : `Caching dinonaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
+                    );
+                },
+                onError: () =>
+                {
+                    setIsTogglingMock( false );
+                    toast.error( 'Gagal memperbarui status cache.' );
                 },
             }
         );
@@ -318,7 +376,7 @@ export default function Sandbox ( { itemShorts }: Props )
         }
     };
 
-    const handleSendRequest = async () =>
+    const handleSendRequest = async ( bypassCache: boolean = false ) =>
     {
         if ( !shortCode )
         {
@@ -339,6 +397,11 @@ export default function Sandbox ( { itemShorts }: Props )
             if ( token )
             {
                 headers[ 'Authorization' ] = `Bearer ${ token }`;
+            }
+
+            if ( bypassCache )
+            {
+                headers[ 'X-No-Cache' ] = 'true';
             }
 
             if ( [ 'POST', 'PUT', 'PATCH' ].includes( method ) )
@@ -683,134 +746,88 @@ export default function Sandbox ( { itemShorts }: Props )
                                     ) }
 
 
-                                    {/* Send Button */ }
-                                    <Button
-                                        type="button"
-                                        onClick={ handleSendRequest }
-                                        disabled={ loading }
-                                        className="sm:w-auto w-full font-semibold shadow-xs shrink-0"
-                                    >
-                                        { loading ? (
-                                            <>
-                                                <RefreshCwIcon className="mr-2 h-4 w-4 animate-spin" />
-                                                Mengirim...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <SendIcon className="mr-2 h-4 w-4" />
-                                                Kirim
-                                            </>
-                                        ) }
-                                    </Button>
+                                    {/* Send Buttons */ }
+                                    { activeEndpointSchema?.is_cache ? (
+                                        <div className="flex items-center gap-1.5 shrink-0 sm:w-auto w-full">
+                                            {/* Normal Send (Bypass / Tidak di-cache database) */}
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={ () => handleSendRequest( true ) }
+                                                disabled={ loading }
+                                                className="font-semibold shadow-xs flex-1 sm:flex-initial text-xs h-9"
+                                                title="Kirim request langsung ke backend (tanpa membaca / menyimpan ke cache database)"
+                                            >
+                                                { loading ? (
+                                                    <>
+                                                        <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                                        Mengirim...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <SendIcon className="mr-1.5 h-3.5 w-3.5" />
+                                                        Kirim (No Cache)
+                                                    </>
+                                                ) }
+                                            </Button>
+
+                                            {/* Orange Send (Otomatis disimpan di Cache Database) */}
+                                            <Button
+                                                type="button"
+                                                onClick={ () => handleSendRequest( false ) }
+                                                disabled={ loading }
+                                                className="font-semibold shadow-xs flex-1 sm:flex-initial text-xs h-9 bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-700 text-white"
+                                                title="Kirim request dengan fitur Cache aktif (respon otomatis disimpan dan disajikan dari database cache server)"
+                                            >
+                                                { loading ? (
+                                                    <>
+                                                        <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                                                        Mengirim...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <ZapIcon className="mr-1.5 h-3.5 w-3.5 fill-amber-200 text-amber-100" />
+                                                        Kirim (Cache DB)
+                                                    </>
+                                                ) }
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <Button
+                                            type="button"
+                                            onClick={ () => handleSendRequest( false ) }
+                                            disabled={ loading }
+                                            className="sm:w-auto w-full font-semibold shadow-xs shrink-0"
+                                            title="Kirim request langsung ke endpoint API"
+                                        >
+                                            { loading ? (
+                                                <>
+                                                    <RefreshCwIcon className="mr-2 h-4 w-4 animate-spin" />
+                                                    Mengirim...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <SendIcon className="mr-2 h-4 w-4" />
+                                                    Kirim
+                                                </>
+                                            ) }
+                                        </Button>
+                                    ) }
 
                                 </div>
 
                                 {/* Quick Endpoint Badges/Pills & Mock Controls */ }
-                                { availableEndpoints.length > 0 && (
-                                    <div className="flex flex-col gap-2 pt-1">
-                                        {/* Active Endpoint Mock & Use Faker Switches Toolbar */ }
-                                        { activeEndpointSchema && (
-                                            <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg border bg-muted/40 text-xs">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-semibold text-foreground flex items-center gap-1.5">
-                                                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-background border font-bold text-primary">
-                                                            [{ activeEndpointSchema.http_method }] /{ activeEndpointSchema.sub_path || '(root)' }
-                                                        </span>
-                                                        <span className="text-muted-foreground text-[11px]">Mock Configuration:</span>
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex flex-wrap items-center gap-4">
-                                                    {/* 1. Toggle Mock Switch */ }
-                                                    <div className="flex items-center gap-2">
-                                                        <Switch
-                                                            id="sandbox-toggle-mock"
-                                                            checked={ Boolean( activeEndpointSchema.is_mock_enabled ) }
-                                                            disabled={ isTogglingMock }
-                                                            onCheckedChange={ handleToggleActiveMock }
-                                                        />
-                                                        <label htmlFor="sandbox-toggle-mock" className="cursor-pointer select-none flex items-center gap-1 font-medium">
-                                                            { activeEndpointSchema.is_mock_enabled ? (
-                                                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                                                                    <SparklesIcon className="h-3 w-3" />
-                                                                    Mock Aktif
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-muted-foreground flex items-center gap-1">
-                                                                    <ServerIcon className="h-3 w-3" />
-                                                                    Real Server
-                                                                </span>
-                                                            ) }
-                                                        </label>
-                                                    </div>
-
-                                                    {/* 2. Toggle Use Faker Switch */ }
-                                                    <div className="flex items-center gap-2 border-l pl-4 border-border">
-                                                        <Switch
-                                                            id="sandbox-toggle-faker"
-                                                            checked={ Boolean( activeEndpointSchema.use_faker ) }
-                                                            disabled={ isTogglingMock || !activeEndpointSchema.is_mock_enabled }
-                                                            onCheckedChange={ handleToggleActiveFaker }
-                                                        />
-                                                        <label htmlFor="sandbox-toggle-faker" className="cursor-pointer select-none flex items-center gap-1 font-medium">
-                                                            { activeEndpointSchema.use_faker ? (
-                                                                <span className="text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1" title="Menggunakan Faker generator dinamis">
-                                                                    <SparklesIcon className="h-3 w-3" />
-                                                                    Use Faker
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1" title="Menggunakan static mock response JSON">
-                                                                    <FileCodeIcon className="h-3 w-3" />
-                                                                    Mock Response
-                                                                </span>
-                                                            ) }
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ) }
-
-                                        <div className="flex flex-wrap items-center gap-1.5">
-
-                                            <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                                                <LayersIcon className="h-3 w-3 text-primary" />
-                                                Endpoint Tersimpan:
-                                            </span>
-                                            { availableEndpoints.map( ( ep, idx ) =>
-                                            {
-                                                const isCurrent = cleanSubPath === ep.sub_path.replace( /^\/+/, '' ) && method === ep.method;
-                                                return (
-                                                    <button
-                                                        key={ `${ ep.method }-${ ep.sub_path }-${ idx }` }
-                                                        type="button"
-                                                        onClick={ () => handleSelectEndpoint( ep.sub_path, ep.method ) }
-                                                        className={ `font-mono text-[11px] px-2 py-0.5 rounded-md border transition-all flex items-center gap-1.5 cursor-pointer ${ isCurrent
-                                                            ? 'border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/40'
-                                                            : 'border-border bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground'
-                                                            }` }
-                                                        title={ ep.label || `Pilih ${ ep.method } /${ ep.sub_path }` }
-                                                    >
-                                                        <span className="font-semibold text-[10px]">{ ep.method }</span>
-                                                        <span>/{ ep.sub_path || '(root)' }</span>
-                                                        { ep.is_mock_enabled ? (
-                                                            ep.use_faker || Boolean( ep.mock_faker ) ? (
-                                                                <span className="inline-flex items-center gap-0.5 px-1 rounded text-[9px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20" title="Mock Faker Generator">
-                                                                    <SparklesIcon className="h-2.5 w-2.5" />
-                                                                    Mock Faker
-                                                                </span>
-                                                            ) : (
-                                                                <span className="inline-flex items-center gap-0.5 px-1 rounded text-[9px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20" title="Mock Response Body">
-                                                                    <FileCodeIcon className="h-2.5 w-2.5" />
-                                                                    Mock Response
-                                                                </span>
-                                                            )
-                                                        ) : null }
-                                                    </button>
-                                                );
-                                            } ) }
-                                        </div>
-                                    </div>
-                                ) }
+                                <SandboxEndpointToolbar
+                                    activeEndpointSchema={ activeEndpointSchema }
+                                    availableEndpoints={ availableEndpoints }
+                                    cleanSubPath={ cleanSubPath }
+                                    method={ method }
+                                    isTogglingMock={ isTogglingMock }
+                                    onToggleMock={ handleToggleActiveMock }
+                                    onToggleFaker={ handleToggleActiveFaker }
+                                    onToggleCache={ handleToggleActiveCache }
+                                    onSelectEndpoint={ handleSelectEndpoint }
+                                />
 
                                 {/* Auto-save Schema Toggle & Feedback */ }
                                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 px-1 text-xs">

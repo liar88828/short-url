@@ -18,5 +18,9 @@ class ToggleMockData extends Data
         #[Nullable]
         #[BooleanType]
         public ?bool $use_faker = null,
+
+        #[Nullable]
+        #[BooleanType]
+        public ?bool $is_cache = null,
     ) {}
 }

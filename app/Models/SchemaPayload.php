@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $mock_status_code
  * @property bool $is_mock_enabled
  * @property bool $use_faker
+ * @property bool $is_cache
  * @property int|null $faker_definition_id
  * @property int|null $validated_by
  * @property Carbon|null $validated_at
@@ -28,9 +29,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\ItemShort $itemShort
- * @property-read \App\Models\User|null $validator
- * @property-read \App\Models\FakerDefinition|null $fakerDefinition
+ * @property-read ItemShort $itemShort
+ * @property-read User|null $validator
+ * @property-read FakerDefinition|null $fakerDefinition
  */
 #[Fillable([
     'item_short_id',
@@ -42,6 +43,7 @@ use Illuminate\Support\Carbon;
     'mock_status_code',
     'is_mock_enabled',
     'use_faker',
+    'is_cache',
     'faker_definition_id',
     'validated_by',
     'validated_at',
@@ -52,19 +54,21 @@ class SchemaPayload extends Model
 {
     /** @use HasFactory<SchemaPayloadFactory> */
     use HasFactory;
+
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'response_schema'     => 'array',
-            'mock_response'       => 'array',
-            'mock_faker'          => 'array',
-            'is_mock_enabled'     => 'boolean',
-            'use_faker'           => 'boolean',
+            'response_schema' => 'array',
+            'mock_response' => 'array',
+            'mock_faker' => 'array',
+            'is_mock_enabled' => 'boolean',
+            'use_faker' => 'boolean',
+            'is_cache' => 'boolean',
             'faker_definition_id' => 'integer',
-            'validated_at'        => 'datetime',
+            'validated_at' => 'datetime',
         ];
     }
 

@@ -7,6 +7,7 @@ use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -29,11 +30,11 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'        => 'myapi',
-            'http_method'      => 'GET',
-            'response_status'  => 401,
-            'failure_reason'   => 'missing_token',
-            'item_short_id'    => null,
+            'short_url' => 'myapi',
+            'http_method' => 'GET',
+            'response_status' => 401,
+            'failure_reason' => 'missing_token',
+            'item_short_id' => null,
             'response_payload' => null,
         ]);
     }
@@ -41,15 +42,15 @@ class UrlAccessLogLoggingTest extends TestCase
     public function test_invalid_token_logs_auth_failure_with_reason(): void
     {
         ItemShort::factory()->create([
-            'short_url'   => 'myapi',
+            'short_url' => 'myapi',
             'short_token' => 'correct-token',
         ]);
 
         $this->withToken('wrong-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'myapi',
-            'failure_reason'  => 'invalid_token',
+            'short_url' => 'myapi',
+            'failure_reason' => 'invalid_token',
             'response_status' => 401,
         ]);
     }
@@ -57,15 +58,15 @@ class UrlAccessLogLoggingTest extends TestCase
     public function test_expired_token_logs_auth_failure_with_reason(): void
     {
         ItemShort::factory()->expired()->create([
-            'short_url'   => 'myapi',
+            'short_url' => 'myapi',
             'short_token' => 'expired-token',
         ]);
 
         $this->withToken('expired-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'myapi',
-            'failure_reason'  => 'expired',
+            'short_url' => 'myapi',
+            'failure_reason' => 'expired',
             'response_status' => 401,
         ]);
     }
@@ -73,16 +74,16 @@ class UrlAccessLogLoggingTest extends TestCase
     public function test_disallowed_method_logs_auth_failure_with_reason(): void
     {
         ItemShort::factory()->create([
-            'short_url'    => 'readonly-api',
-            'short_token'  => 'valid-token',
+            'short_url' => 'readonly-api',
+            'short_token' => 'valid-token',
             'allow_method' => ['GET'],
         ]);
 
         $this->withToken('valid-token')->postJson('/readonly-api', []);
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'readonly-api',
-            'failure_reason'  => 'method_not_allowed',
+            'short_url' => 'readonly-api',
+            'failure_reason' => 'method_not_allowed',
             'response_status' => 405,
         ]);
     }
@@ -99,8 +100,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com' => Http::response(['ok' => true], 200)]);
@@ -108,10 +109,10 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'myapi',
-            'http_method'     => 'GET',
+            'short_url' => 'myapi',
+            'http_method' => 'GET',
             'response_status' => 200,
-            'failure_reason'  => null,
+            'failure_reason' => null,
         ]);
     }
 
@@ -123,8 +124,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com' => Http::response(['user' => 'john'], 200)]);
@@ -145,8 +146,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com' => Http::response([], 200)]);
@@ -171,8 +172,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com/*' => Http::response([], 200)]);
@@ -181,8 +182,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'item_short_id' => $item->id,
-            'short_url'     => 'myapi',
-            'sub_path'      => 'users/42',
+            'short_url' => 'myapi',
+            'sub_path' => 'users/42',
         ]);
     }
 
@@ -194,8 +195,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com' => Http::response([], 200)]);
@@ -204,22 +205,22 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'item_short_id' => $item->id,
-            'sub_path'      => null,
+            'sub_path' => null,
         ]);
     }
 
     public function test_auth_failure_sub_path_is_recorded(): void
     {
         ItemShort::factory()->create([
-            'short_url'   => 'myapi',
+            'short_url' => 'myapi',
             'short_token' => 'correct',
         ]);
 
         $this->withToken('wrong')->getJson('/myapi/orders/5');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'      => 'myapi',
-            'sub_path'       => 'orders/5',
+            'short_url' => 'myapi',
+            'sub_path' => 'orders/5',
             'failure_reason' => 'invalid_token',
         ]);
     }
@@ -236,14 +237,14 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         $schema = SchemaPayload::factory()->mockEnabled()->create([
             'item_short_id' => $item->id,
-            'sub_path'      => 'bla_bla_bla',
-            'http_method'   => 'GET',
+            'sub_path' => 'bla_bla_bla',
+            'http_method' => 'GET',
         ]);
 
         Http::fake(['api.example.com/*' => Http::response(['data' => true], 200)]);
@@ -251,8 +252,8 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi/bla_bla_bla');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id'     => $item->id,
-            'sub_path'          => 'bla_bla_bla',
+            'item_short_id' => $item->id,
+            'sub_path' => 'bla_bla_bla',
             'schema_payload_id' => $schema->id,
         ]);
     }
@@ -265,8 +266,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com/*' => Http::response([], 200)]);
@@ -274,8 +275,8 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi/unknown_path');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id'     => $item->id,
-            'sub_path'          => 'unknown_path',
+            'item_short_id' => $item->id,
+            'sub_path' => 'unknown_path',
             'schema_payload_id' => null,
         ]);
     }
@@ -288,15 +289,15 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         // Schema exists for GET only, but we send POST
         SchemaPayload::factory()->create([
             'item_short_id' => $item->id,
-            'sub_path'      => 'resource',
-            'http_method'   => 'GET',
+            'sub_path' => 'resource',
+            'http_method' => 'GET',
         ]);
 
         Http::fake(['api.example.com/*' => Http::response([], 201)]);
@@ -304,9 +305,9 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->postJson('/myapi/resource');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id'     => $item->id,
-            'sub_path'          => 'resource',
-            'http_method'       => 'POST',
+            'item_short_id' => $item->id,
+            'sub_path' => 'resource',
+            'http_method' => 'POST',
             'schema_payload_id' => null,
         ]);
     }
@@ -323,22 +324,22 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake([
             'api.example.com' => function () {
-                throw new \Illuminate\Http\Client\ConnectionException('Connection refused');
+                throw new ConnectionException('Connection refused');
             },
         ]);
 
         $this->withToken('valid-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id'   => $item->id,
+            'item_short_id' => $item->id,
             'response_status' => 502,
-            'failure_reason'  => null,
+            'failure_reason' => null,
         ]);
     }
 
@@ -354,8 +355,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'myapi',
-            'short_token'   => 'valid-token',
+            'short_url' => 'myapi',
+            'short_token' => 'valid-token',
         ]);
 
         Http::fake(['api.example.com*' => Http::response([], 200)]);
@@ -379,20 +380,20 @@ class UrlAccessLogLoggingTest extends TestCase
     public function test_api_prefix_route_forwards_correctly(): void
     {
         $master = MasterUrl::factory()->create([
-            'original_url'   => 'https://sikadu2.unwahas.ac.id/api',
+            'original_url' => 'https://sikadu2.unwahas.ac.id/api',
             'original_token' => 'upstream-sikadu-token',
         ]);
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'sikadu-pmb',
-            'short_token'   => 'client-pmb-token',
+            'short_url' => 'sikadu-pmb',
+            'short_token' => 'client-pmb-token',
         ]);
 
         Http::fake([
             'https://sikadu2.unwahas.ac.id/api/master-program-studi*' => Http::response([
                 'status' => 'success',
-                'data'   => [['id' => '123', 'nama_program_studi' => 'Pendidikan Agama Islam']],
+                'data' => [['id' => '123', 'nama_program_studi' => 'Pendidikan Agama Islam']],
             ], 200),
         ]);
 
@@ -411,10 +412,10 @@ class UrlAccessLogLoggingTest extends TestCase
 
         // Verify log recorded
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'sikadu-pmb',
-            'sub_path'        => 'master-program-studi',
+            'short_url' => 'sikadu-pmb',
+            'sub_path' => 'master-program-studi',
             'response_status' => 200,
-            'item_short_id'   => $item->id,
+            'item_short_id' => $item->id,
         ]);
     }
 
@@ -430,18 +431,18 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $item = ItemShort::factory()->create([
             'master_url_id' => $master->id,
-            'short_url'     => 'sikadu-pmb',
-            'short_token'   => 'client-pmb-token',
+            'short_url' => 'sikadu-pmb',
+            'short_token' => 'client-pmb-token',
         ]);
 
         SchemaPayload::factory()->mockEnabled()->create([
-            'item_short_id'    => $item->id,
-            'sub_path'         => 'master-program-studi',
-            'http_method'      => 'GET',
+            'item_short_id' => $item->id,
+            'sub_path' => 'master-program-studi',
+            'http_method' => 'GET',
             'mock_status_code' => 200,
-            'mock_response'    => [
+            'mock_response' => [
                 'status' => 'success',
-                'data'   => [['id' => 'mock-id-1', 'nama_program_studi' => 'Teknik Informatika (Mocked)']],
+                'data' => [['id' => 'mock-id-1', 'nama_program_studi' => 'Teknik Informatika (Mocked)']],
             ],
         ]);
 
@@ -454,8 +455,8 @@ class UrlAccessLogLoggingTest extends TestCase
             ->assertJsonPath('data.0.nama_program_studi', 'Teknik Informatika (Mocked)');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'short_url'       => 'sikadu-pmb',
-            'sub_path'        => 'master-program-studi',
+            'short_url' => 'sikadu-pmb',
+            'sub_path' => 'master-program-studi',
             'response_status' => 200,
         ]);
     }

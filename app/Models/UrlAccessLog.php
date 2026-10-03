@@ -24,8 +24,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $duration_ms
  * @property int|null $schema_payload_id
  * @property Carbon $accessed_at
- * @property-read \App\Models\ItemShort|null $itemShort
- * @property-read \App\Models\SchemaPayload|null $schemaPayload
+ * @property-read ItemShort|null $itemShort
+ * @property-read SchemaPayload|null $schemaPayload
  */
 #[Fillable([
     'item_short_id',

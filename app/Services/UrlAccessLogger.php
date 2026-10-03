@@ -24,21 +24,21 @@ class UrlAccessLogger
         $shortCode = (string) $request->route('shortCode', '');
 
         UrlAccessLog::create([
-            'item_short_id'    => null,
-            'short_url'        => $shortCode,
-            'sub_path'         => $this->extractSubPath($request->path(), $shortCode),
-            'http_method'      => $request->method(),
-            'target_url'       => null,
-            'request_path'     => $request->path(),
-            'query_string'     => $request->getQueryString() ?: null,
-            'ip_address'       => $request->ip(),
-            'user_agent'       => $request->userAgent(),
-            'response_status'  => $status,
+            'item_short_id' => null,
+            'short_url' => $shortCode,
+            'sub_path' => $this->extractSubPath($request->path(), $shortCode),
+            'http_method' => $request->method(),
+            'target_url' => null,
+            'request_path' => $request->path(),
+            'query_string' => $request->getQueryString() ?: null,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'response_status' => $status,
             'response_payload' => null,
-            'failure_reason'   => $reason,
-            'duration_ms'      => null,
+            'failure_reason' => $reason,
+            'duration_ms' => null,
             'schema_payload_id' => null,
-            'accessed_at'      => now(),
+            'accessed_at' => now(),
         ]);
     }
 
@@ -48,7 +48,7 @@ class UrlAccessLogger
      * Captures the raw response body, resolves the matching SchemaPayload (if any),
      * and records the duration of the upstream call.
      *
-     * @param  int     $startMs       Value from hrtime(true) / 1_000_000 captured before the HTTP call
+     * @param  int  $startMs  Value from hrtime(true) / 1_000_000 captured before the HTTP call
      * @param  string  $responseBody  Raw body returned by the upstream server
      */
     public function logSuccess(
@@ -69,21 +69,21 @@ class UrlAccessLogger
             ->first();
 
         UrlAccessLog::create([
-            'item_short_id'    => $itemShort->id,
-            'short_url'        => $itemShort->short_url,
-            'sub_path'         => $subPath,
-            'http_method'      => $request->method(),
-            'target_url'       => $targetUrl,
-            'request_path'     => $request->path(),
-            'query_string'     => $request->getQueryString() ?: null,
-            'ip_address'       => $request->ip(),
-            'user_agent'       => $request->userAgent(),
-            'response_status'  => $responseStatus,
+            'item_short_id' => $itemShort->id,
+            'short_url' => $itemShort->short_url,
+            'sub_path' => $subPath,
+            'http_method' => $request->method(),
+            'target_url' => $targetUrl,
+            'request_path' => $request->path(),
+            'query_string' => $request->getQueryString() ?: null,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'response_status' => $responseStatus,
             'response_payload' => $responseBody ?: null,
-            'failure_reason'   => null,
-            'duration_ms'      => (int) (hrtime(true) / 1_000_000) - $startMs,
+            'failure_reason' => null,
+            'duration_ms' => (int) (hrtime(true) / 1_000_000) - $startMs,
             'schema_payload_id' => $schemaPayload?->id,
-            'accessed_at'      => now(),
+            'accessed_at' => now(),
         ]);
     }
 
