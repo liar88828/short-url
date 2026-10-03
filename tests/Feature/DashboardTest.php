@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\DashboardController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Response;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -23,5 +25,9 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
         $response->assertOk();
+
+        $controller = app(DashboardController::class);
+        $directResponse = $controller->index();
+        $this->assertInstanceOf(Response::class, $directResponse);
     }
 }

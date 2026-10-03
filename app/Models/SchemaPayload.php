@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,7 +23,6 @@ use Illuminate\Support\Carbon;
  * @property bool $is_mock_enabled
  * @property bool $use_faker
  * @property bool $is_cache
- * @property int|null $faker_definition_id
  * @property int|null $validated_by
  * @property Carbon|null $validated_at
  * @property string|null $label
@@ -32,6 +32,8 @@ use Illuminate\Support\Carbon;
  * @property-read ItemShort $itemShort
  * @property-read User|null $validator
  * @property-read FakerDefinition|null $fakerDefinition
+ * @property-read Collection<int, FakerDefinition> $fakerDefinitions
+ * @property-read Collection<int, UrlAccessLog> $accessLogs
  */
 #[Fillable([
     'item_short_id',
@@ -44,7 +46,6 @@ use Illuminate\Support\Carbon;
     'is_mock_enabled',
     'use_faker',
     'is_cache',
-    'faker_definition_id',
     'validated_by',
     'validated_at',
     'label',
@@ -67,7 +68,6 @@ class SchemaPayload extends Model
             'is_mock_enabled' => 'boolean',
             'use_faker' => 'boolean',
             'is_cache' => 'boolean',
-            'faker_definition_id' => 'integer',
             'validated_at' => 'datetime',
         ];
     }
@@ -93,11 +93,11 @@ class SchemaPayload extends Model
     /**
      * The primary faker definition associated with this schema.
      *
-     * @return BelongsTo<FakerDefinition, $this>
+     * @return HasOne<FakerDefinition, $this>
      */
-    public function fakerDefinition(): BelongsTo
+    public function fakerDefinition(): HasOne
     {
-        return $this->belongsTo(FakerDefinition::class, 'faker_definition_id');
+        return $this->hasOne(FakerDefinition::class)->latestOfMany();
     }
 
     /**

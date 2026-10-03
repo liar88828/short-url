@@ -8,24 +8,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, LinkIcon, RefreshCwIcon } from 'lucide-react';
+import { generateToken } from '@/lib/generateToken';
+import { ALL_METHODS } from '@/lib/constant';
+import { MasterUrlOption } from '@/types';
 
-type MasterUrlOption = {
-    id: number;
-    original_name: string;
-    original_url: string;
-};
+
 
 type Props = {
     masterUrls: MasterUrlOption[];
     selectedMasterUrlId: number | null;
 };
 
-const ALL_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
-
-function generateToken(length = 40): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
 
 export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Props) {
     const [allowedMethods, setAllowedMethods] = useState<string[]>(ALL_METHODS);

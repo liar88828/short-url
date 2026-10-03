@@ -75,14 +75,23 @@ class ItemShortService
      *
      * @param  array{method?: ?string, status?: ?string, search?: ?string}  $filters
      */
+    /**
+     * Get paginated access logs for an item short with filtering.
+     *
+     * @param  array{method?: ?string, status?: ?string, search?: ?string}  $filters
+     */
     public function getPaginatedLogs(ItemShort $itemShort, array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
-        $query = $itemShort->urlAccessLogs()
+        $query = UrlAccessLog::query()
+            ->where('short_url', $itemShort->short_url)
             ->with('schemaPayload')
             ->orderByDesc('accessed_at');
 
         if (! empty($filters['method'])) {
-            $query->where('http_method', strtoupper((string) $filters['method']));
+            $method = strtoupper((string) $filters['method']);
+            $query->whereHas('schemaPayload', function ($q) use ($method) {
+                $q->where('http_method', $method);
+            });
         }
 
         if (! empty($filters['status'])) {
@@ -100,10 +109,12 @@ class ItemShortService
         if (! empty($filters['search'])) {
             $search = (string) $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('sub_path', 'like', "%{$search}%")
-                    ->orWhere('request_path', 'like', "%{$search}%")
+                $q->where('request_path', 'like', "%{$search}%")
                     ->orWhere('ip_address', 'like', "%{$search}%")
-                    ->orWhere('failure_reason', 'like', "%{$search}%");
+                    ->orWhere('failure_reason', 'like', "%{$search}%")
+                    ->orWhereHas('schemaPayload', function ($qSchema) use ($search) {
+                        $qSchema->where('sub_path', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -117,12 +128,13 @@ class ItemShortService
      */
     public function getLogStats(ItemShort $itemShort): array
     {
-        $totalLogs = $itemShort->urlAccessLogs()->count();
-        $successfulLogs = $itemShort->urlAccessLogs()->whereBetween('response_status', [200, 399])->count();
-        $failedLogs = $itemShort->urlAccessLogs()->where(function ($q) {
+        $baseQuery = UrlAccessLog::where('short_url', $itemShort->short_url);
+        $totalLogs = (clone $baseQuery)->count();
+        $successfulLogs = (clone $baseQuery)->whereBetween('response_status', [200, 399])->count();
+        $failedLogs = (clone $baseQuery)->where(function ($q) {
             $q->whereNull('response_status')->orWhere('response_status', '>=', 400);
         })->count();
-        $avgDuration = (int) round($itemShort->urlAccessLogs()->whereNotNull('duration_ms')->avg('duration_ms') ?? 0);
+        $avgDuration = (int) round((clone $baseQuery)->whereNotNull('duration_ms')->avg('duration_ms') ?? 0);
 
         return [
             'total' => $totalLogs,
@@ -149,7 +161,7 @@ class ItemShortService
      */
     public function deleteLog(ItemShort $itemShort, UrlAccessLog $urlAccessLog): bool
     {
-        if ((int) $urlAccessLog->item_short_id !== (int) $itemShort->id && $urlAccessLog->short_url !== $itemShort->short_url) {
+        if ($urlAccessLog->short_url !== $itemShort->short_url && $urlAccessLog->schemaPayload?->item_short_id !== $itemShort->id) {
             abort(404);
         }
 

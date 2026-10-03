@@ -37,44 +37,45 @@ import
     CheckIcon,
     ZapIcon,
 } from 'lucide-react';
+import { ItemShort } from '@/types';
 
-type MasterUrl = {
-    id: number;
-    original_name: string;
-    original_url: string;
-};
+// type MasterUrl = {
+//     id: number;
+//     original_name: string;
+//     original_url: string;
+// };
 
-type SchemaPayload = {
-    id: number;
-    item_short_id: number;
-    sub_path: string;
-    http_method: string;
-    response_schema: Record<string, unknown> | null;
-    mock_response: unknown | null;
-    mock_faker?: unknown | null;
-    mock_status_code: number;
-    is_mock_enabled: boolean;
-    use_faker?: boolean;
-    is_cache?: boolean;
-    faker_definition_id?: number | null;
-    label: string | null;
-    notes: string | null;
-    created_at?: string;
-    updated_at?: string;
-};
+// type SchemaPayload = {
+//     id: number;
+//     item_short_id: number;
+//     sub_path: string;
+//     http_method: string;
+//     response_schema: Record<string, unknown> | null;
+//     mock_response: unknown | null;
+//     mock_faker?: unknown | null;
+//     mock_status_code: number;
+//     is_mock_enabled: boolean;
+//     use_faker?: boolean;
+//     is_cache?: boolean;
+//     faker_definition_id?: number | null;
+//     label: string | null;
+//     notes: string | null;
+//     created_at?: string;
+//     updated_at?: string;
+// };
 
-type ItemShort = {
-    id: number;
-    master_url_id: number;
-    short_name: string;
-    short_url: string;
-    short_token: string;
-    allow_method: string[] | null;
-    allow_endpoints?: string[] | null;
-    expired_at: string | null;
-    master_url?: MasterUrl;
-    schema_payloads?: SchemaPayload[];
-};
+// type ItemShort = {
+//     id: number;
+//     master_url_id: number;
+//     short_name: string;
+//     short_url: string;
+//     short_token: string;
+//     allow_method: string[] | null;
+//     allow_endpoints?: string[] | null;
+//     expired_at: string | null;
+//     master_url?: MasterUrl;
+//     schema_payloads?: SchemaPayload[];
+// };
 
 type Props = {
     itemShorts: ItemShort[];

@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SchemaPayloadController;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Inertia\Response;
 use Tests\TestCase;
 
 class SchemaPayloadTest extends TestCase
@@ -90,10 +93,7 @@ class SchemaPayloadTest extends TestCase
     public function test_storing_schema_links_matching_past_access_logs(): void
     {
         $log = UrlAccessLog::create([
-            'item_short_id' => $this->itemShort->id,
             'short_url' => $this->itemShort->short_url,
-            'sub_path' => 'master-data',
-            'http_method' => 'GET',
             'request_path' => 'my-test-svc/master-data',
             'target_url' => 'https://api.example.com/v1/master-data',
             'response_status' => 200,
@@ -160,6 +160,14 @@ class SchemaPayloadTest extends TestCase
             ]));
 
         $response->assertOk();
+
+        $controller = app(SchemaPayloadController::class);
+        $request = Request::create('/schemas', 'GET', [
+            'search' => 'products',
+            'method' => 'GET',
+        ]);
+        $directResponse = $controller->index($request);
+        $this->assertInstanceOf(Response::class, $directResponse);
     }
 
     public function test_authenticated_user_can_toggle_mock_mode_between_real_and_fake(): void

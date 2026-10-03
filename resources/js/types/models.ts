@@ -7,6 +7,7 @@ export interface SchemaPayload {
     mock_response: unknown | null;
     mock_faker?: unknown | null;
     mock_status_code: number;
+    mock_enabled: boolean;
     is_mock_enabled: boolean;
     use_faker?: boolean;
     is_cache?: boolean;
@@ -51,3 +52,48 @@ export interface MasterUrl {
     items_count?: number;
     item_shorts?: ItemShort[];
 }
+
+export interface UrlAccessLog {
+    id: number;
+    item_short_id: number | null;
+    short_url: string;
+    sub_path: string | null;
+    http_method: string;
+    target_url: string | null;
+    request_path: string;
+    query_string: string | null;
+    ip_address: string | null;
+    user_agent: string | null;
+    response_status: number | null;
+    response_payload: string | null;
+    failure_reason: string | null;
+    duration_ms: number | null;
+    schema_payload_id: number | null;
+    accessed_at: string;
+    schema_payload?: SchemaPayload | null;
+}
+// export interface UrlAccessLog {
+//     id: number;
+//     item_short_id: number | null;
+//     short_url: string;
+//     sub_path: string | null;
+//     http_method: string;
+//     target_url: string | null;
+//     request_path: string;
+//     query_string: string | null;
+//     ip_address: string | null;
+//     user_agent: string | null;
+//     response_status: number | null;
+//     response_payload: string | null;
+//     failure_reason: string | null;
+//     duration_ms: number | null;
+//     schema_payload_id: number | null;
+//     accessed_at: string;
+//     schema_payload?: SchemaPayload | null;
+// }
+export type MasterUrlOption = {
+    id: number;
+    original_name: string;
+    original_url: string;
+    original_token: string;
+};

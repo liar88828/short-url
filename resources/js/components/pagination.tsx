@@ -1,5 +1,8 @@
 import { Link } from '@inertiajs/react';
-import type { PaginatedData, PaginationLink } from '@/types';
+import { PaginatedData } from '@/types';
+
+
+
 
 export interface PaginationProps {
     data?: PaginatedData<unknown> | null;

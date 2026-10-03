@@ -36,25 +36,26 @@ import
         CheckCircle2Icon,
         ExternalLinkIcon,
     } from 'lucide-react';
-import type { ItemShort } from '@/types';
+import type { ItemShort, SchemaPayload, UrlAccessLog } from '@/types';
 
-export interface UrlAccessLog
-{
-    id: number;
-    item_short_id: number;
-    http_method: string;
-    sub_path: string | null;
-    request_ip: string;
-    request_user_agent: string | null;
-    request_headers: Record<string, string> | null;
-    request_payload: string | null;
-    response_status: number | null;
-    response_headers: Record<string, string> | null;
-    response_payload: string | null;
-    response_duration_ms: number | null;
-    failure_reason: string | null;
-    accessed_at: string;
-}
+// export interface UrlAccessLog {
+//     id: number;
+//     item_short_id: number;
+//     http_method: string;
+//     sub_path: string | null;
+//     request_ip: string;
+//     request_user_agent: string | null;
+//     request_headers: Record<string, string> | null;
+//     request_payload: string | null;
+//     response_status: number | null;
+//     response_headers: Record<string, string> | null;
+//     response_payload: string | null;
+//     response_duration_ms: number | null;
+//     failure_reason: string | null;
+//     accessed_at: string;
+//     schema_payload?: SchemaPayload | null;
+// }
+
 
 export interface GenerateSchemaModalProps
 {
@@ -66,7 +67,7 @@ export interface GenerateSchemaModalProps
     onSuccess?: () => void;
 }
 
-type sourceLogType = UrlAccessLog | null;
+export type sourceLogType = UrlAccessLog | null;
 
 function MethodBadge ( { method }: { method: string } )
 {

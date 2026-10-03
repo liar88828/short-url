@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SandboxController;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Response;
 use Tests\TestCase;
 
 class SandboxTest extends TestCase
@@ -27,5 +29,9 @@ class SandboxTest extends TestCase
         $this->actingAs($user)
             ->get('/sandbox')
             ->assertOk();
+
+        $controller = app(SandboxController::class);
+        $response = $controller->index();
+        $this->assertInstanceOf(Response::class, $response);
     }
 }

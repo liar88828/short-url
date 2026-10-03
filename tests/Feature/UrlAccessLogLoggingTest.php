@@ -31,10 +31,8 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'http_method' => 'GET',
             'response_status' => 401,
             'failure_reason' => 'missing_token',
-            'item_short_id' => null,
             'response_payload' => null,
         ]);
     }
@@ -110,7 +108,6 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'http_method' => 'GET',
             'response_status' => 200,
             'failure_reason' => null,
         ]);
@@ -132,7 +129,7 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->withToken('valid-token')->getJson('/myapi');
 
-        $log = UrlAccessLog::where('item_short_id', $item->id)->first();
+        $log = UrlAccessLog::where('short_url', $item->short_url)->first();
         $this->assertNotNull($log);
         $this->assertNotNull($log->response_payload);
         $this->assertStringContainsString('john', $log->response_payload);
@@ -154,7 +151,7 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->withToken('valid-token')->getJson('/myapi');
 
-        $log = UrlAccessLog::where('item_short_id', $item->id)->first();
+        $log = UrlAccessLog::where('short_url', $item->short_url)->first();
         $this->assertNotNull($log);
         $this->assertNotNull($log->duration_ms);
         $this->assertGreaterThanOrEqual(0, $log->duration_ms);
@@ -181,9 +178,8 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi/users/42');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
             'short_url' => 'myapi',
-            'sub_path' => 'users/42',
+            'request_path' => 'myapi/users/42',
         ]);
     }
 
@@ -204,8 +200,8 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
-            'sub_path' => null,
+            'short_url' => 'myapi',
+            'request_path' => 'myapi',
         ]);
     }
 
@@ -220,7 +216,7 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => 'orders/5',
+            'request_path' => 'myapi/orders/5',
             'failure_reason' => 'invalid_token',
         ]);
     }
@@ -252,8 +248,7 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi/bla_bla_bla');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
-            'sub_path' => 'bla_bla_bla',
+            'short_url' => 'myapi',
             'schema_payload_id' => $schema->id,
         ]);
     }
@@ -275,8 +270,7 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi/unknown_path');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
-            'sub_path' => 'unknown_path',
+            'short_url' => 'myapi',
             'schema_payload_id' => null,
         ]);
     }
@@ -305,9 +299,7 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->postJson('/myapi/resource');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
-            'sub_path' => 'resource',
-            'http_method' => 'POST',
+            'short_url' => 'myapi',
             'schema_payload_id' => null,
         ]);
     }
@@ -337,7 +329,7 @@ class UrlAccessLogLoggingTest extends TestCase
         $this->withToken('valid-token')->getJson('/myapi');
 
         $this->assertDatabaseHas('url_access_logs', [
-            'item_short_id' => $item->id,
+            'short_url' => 'myapi',
             'response_status' => 502,
             'failure_reason' => null,
         ]);
@@ -413,9 +405,8 @@ class UrlAccessLogLoggingTest extends TestCase
         // Verify log recorded
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'sikadu-pmb',
-            'sub_path' => 'master-program-studi',
+            'request_path' => 'api/sikadu-pmb/master-program-studi',
             'response_status' => 200,
-            'item_short_id' => $item->id,
         ]);
     }
 
@@ -456,7 +447,7 @@ class UrlAccessLogLoggingTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'sikadu-pmb',
-            'sub_path' => 'master-program-studi',
+            'request_path' => 'api/sikadu-pmb/master-program-studi',
             'response_status' => 200,
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\GatewayController;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
@@ -394,5 +395,32 @@ class GatewayForwardTest extends TestCase
         $response2->assertStatus(200);
         $response2->assertHeader('X-Gateway-Cache', 'HIT');
         $response2->assertJson(['message' => 'cached mock result']);
+    }
+
+    public function test_controller_forward_method_directly(): void
+    {
+        $master = MasterUrl::factory()->create([
+            'original_url' => 'https://api.example.com',
+            'original_token' => 'secret-master-token',
+        ]);
+
+        $item = ItemShort::factory()->create([
+            'master_url_id' => $master->id,
+            'short_url' => 'direct-forward-api',
+            'short_token' => 'valid-token',
+        ]);
+
+        Http::fake([
+            'api.example.com/*' => Http::response(['data' => 'success'], 200),
+        ]);
+
+        $request = \Illuminate\Http\Request::create('/direct-forward-api/users', 'GET');
+        $request->attributes->set('master_url', $master);
+        $request->attributes->set('item_short', $item);
+
+        $controller = app(GatewayController::class);
+        $response = $controller->forward($request, 'direct-forward-api', 'users');
+
+        $this->assertSame(200, $response->getStatusCode());
     }
 }

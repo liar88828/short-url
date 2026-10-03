@@ -22,8 +22,8 @@ class FakerDefinitionData extends Data
         #[Nullable, IntegerType, Exists('faker_definitions', 'id')]
         public ?int $id = null,
 
-        #[IntegerType, Exists('item_shorts', 'id')]
-        public int $item_short_id = 0,
+        #[Nullable, IntegerType]
+        public ?int $item_short_id = null,
 
         #[Nullable, IntegerType, Exists('schema_payloads', 'id')]
         public ?int $schema_payload_id = null,
@@ -34,8 +34,8 @@ class FakerDefinitionData extends Data
         #[Nullable, StringType, Max(255)]
         public ?string $sub_path = null,
 
-        #[StringType, In(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])]
-        public string $http_method = 'GET',
+        #[Nullable, StringType, In(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])]
+        public ?string $http_method = 'GET',
 
         #[ArrayType, Min(1)]
         public array $faker_fields = [],

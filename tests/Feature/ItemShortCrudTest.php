@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
+use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -155,11 +156,15 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        UrlAccessLog::create([
+        $schema = SchemaPayload::create([
             'item_short_id' => $item->id,
-            'short_url' => $item->short_url,
             'sub_path' => 'users/profile',
             'http_method' => 'GET',
+        ]);
+
+        UrlAccessLog::create([
+            'schema_payload_id' => $schema->id,
+            'short_url' => $item->short_url,
             'target_url' => 'https://api.example.com/users/profile',
             'request_path' => "api/{$item->short_url}/users/profile",
             'query_string' => 'limit=10',
@@ -186,11 +191,21 @@ class ItemShortCrudTest extends TestCase
     {
         $item = ItemShort::factory()->create();
 
-        UrlAccessLog::create([
+        $schema1 = SchemaPayload::create([
             'item_short_id' => $item->id,
-            'short_url' => $item->short_url,
             'sub_path' => 'orders/list',
             'http_method' => 'GET',
+        ]);
+
+        $schema2 = SchemaPayload::create([
+            'item_short_id' => $item->id,
+            'sub_path' => 'orders/create',
+            'http_method' => 'POST',
+        ]);
+
+        UrlAccessLog::create([
+            'schema_payload_id' => $schema1->id,
+            'short_url' => $item->short_url,
             'target_url' => 'https://api.example.com/orders/list',
             'request_path' => "api/{$item->short_url}/orders/list",
             'response_status' => 200,
@@ -198,10 +213,8 @@ class ItemShortCrudTest extends TestCase
         ]);
 
         UrlAccessLog::create([
-            'item_short_id' => $item->id,
+            'schema_payload_id' => $schema2->id,
             'short_url' => $item->short_url,
-            'sub_path' => 'orders/create',
-            'http_method' => 'POST',
             'target_url' => 'https://api.example.com/orders/create',
             'request_path' => "api/{$item->short_url}/orders/create",
             'response_status' => 201,
@@ -234,10 +247,7 @@ class ItemShortCrudTest extends TestCase
         $item = ItemShort::factory()->create();
 
         $log = UrlAccessLog::create([
-            'item_short_id' => $item->id,
             'short_url' => $item->short_url,
-            'sub_path' => 'orders/delete-test',
-            'http_method' => 'GET',
             'request_path' => "api/{$item->short_url}/orders/delete-test",
             'response_status' => 200,
             'accessed_at' => now(),
@@ -257,10 +267,7 @@ class ItemShortCrudTest extends TestCase
         $item = ItemShort::factory()->create();
 
         $log = UrlAccessLog::create([
-            'item_short_id' => $item->id,
             'short_url' => $item->short_url,
-            'sub_path' => 'orders/json-delete-test',
-            'http_method' => 'DELETE',
             'request_path' => "api/{$item->short_url}/orders/json-delete-test",
             'response_status' => 200,
             'accessed_at' => now(),
@@ -283,10 +290,7 @@ class ItemShortCrudTest extends TestCase
         $item2 = ItemShort::factory()->create(['short_url' => 'short-2']);
 
         $log = UrlAccessLog::create([
-            'item_short_id' => $item1->id,
             'short_url' => $item1->short_url,
-            'sub_path' => 'orders/unauthorized-delete',
-            'http_method' => 'GET',
             'request_path' => "api/{$item1->short_url}/orders/unauthorized-delete",
             'response_status' => 200,
             'accessed_at' => now(),

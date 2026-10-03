@@ -8,14 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, LinkIcon, RefreshCwIcon } from 'lucide-react';
+import { toDatetimeLocal } from '@/lib/formater';
+import { generateToken } from '@/lib/generateToken';
+import { ALL_METHODS } from '@/lib/constant';
+import { MasterUrlOption } from '@/types';
 
-type MasterUrlOption = {
-    id: number;
-    original_name: string;
-    original_url: string;
-};
 
-type ItemShort = {
+export type ItemShort = {
     id: number;
     master_url_id: number;
     short_name: string;
@@ -25,27 +24,14 @@ type ItemShort = {
     expired_at: string | null;
 };
 
-type Props = {
+type ItemShortEditProps = {
     itemShort: ItemShort;
     masterUrls: MasterUrlOption[];
 };
 
-const ALL_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
-function generateToken(length = 40): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
 
-function toDatetimeLocal(dateString: string | null): string {
-    if (!dateString) return '';
-    const d = new Date(dateString);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-}
-
-export default function ItemShortEdit({ itemShort, masterUrls }: Props) {
+export default function ItemShortEdit({ itemShort, masterUrls }: ItemShortEditProps) {
     const [allowedMethods, setAllowedMethods] = useState<string[]>(
         itemShort.allow_method && itemShort.allow_method.length > 0
             ? itemShort.allow_method

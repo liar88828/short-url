@@ -29,12 +29,13 @@ import
         XCircleIcon,
         RefreshCwIcon,
     } from 'lucide-react';
-import type { ItemShort } from '@/types';
+import type { ItemShort, UrlAccessLog } from '@/types';
 
 export interface SchemaPayload
 {
     id: number;
     sub_path: string;
+    label: string;
     http_method: string;
     mock_enabled?: boolean;
     is_mock_enabled?: boolean;
@@ -44,26 +45,6 @@ export interface SchemaPayload
     mock_response: string | null;
 }
 
-export interface UrlAccessLog
-{
-    id: number;
-    item_short_id: number | null;
-    short_url: string;
-    sub_path: string | null;
-    http_method: string;
-    target_url: string | null;
-    request_path: string;
-    query_string: string | null;
-    ip_address: string | null;
-    user_agent: string | null;
-    response_status: number | null;
-    response_payload: string | null;
-    failure_reason: string | null;
-    duration_ms: number | null;
-    schema_payload_id: number | null;
-    accessed_at: string;
-    schema_payload?: SchemaPayload | null;
-}
 
 export function MethodBadge ( { method }: { method: string } )
 {

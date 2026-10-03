@@ -12,10 +12,15 @@ class FakerDefinitionService
     /**
      * Get all faker definitions for a specific item short.
      */
+    /**
+     * Get all faker definitions for a specific item short.
+     */
     public function getByItemShort(int $itemShortId): Collection
     {
         return FakerDefinition::query()
-            ->where('item_short_id', $itemShortId)
+            ->whereHas('schemaPayload', function ($q) use ($itemShortId) {
+                $q->where('item_short_id', $itemShortId);
+            })
             ->with('schemaPayload:id,label,http_method,sub_path')
             ->orderByDesc('updated_at')
             ->get();
@@ -26,11 +31,11 @@ class FakerDefinitionService
      *
      * @param  FakerDefinitionData|array{
      *     id?: ?int,
-     *     item_short_id: int|string,
+     *     item_short_id?: ?int|string,
      *     schema_payload_id?: ?int,
      *     label?: ?string,
      *     sub_path?: ?string,
-     *     http_method: string,
+     *     http_method?: ?string,
      *     faker_fields: array<int, array{key: string, fakerMethod?: ?string, faker_method?: ?string}>,
      *     php_code?: ?string,
      *     sample_output?: mixed,
@@ -44,9 +49,23 @@ class FakerDefinitionService
             $data = FakerDefinitionData::from($data);
         }
 
-        $subPath = ltrim((string) ($data->sub_path ?? ''), '/');
-        $httpMethod = strtoupper($data->http_method);
-        $itemShortId = (int) $data->item_short_id;
+        $schemaPayloadId = $data->schema_payload_id;
+        if (! $schemaPayloadId && ! empty($data->item_short_id)) {
+            $subPath = ltrim((string) ($data->sub_path ?? ''), '/');
+            $httpMethod = strtoupper((string) ($data->http_method ?? 'GET'));
+            $schemaPayload = SchemaPayload::firstOrCreate(
+                [
+                    'item_short_id' => (int) $data->item_short_id,
+                    'sub_path' => $subPath,
+                    'http_method' => $httpMethod,
+                ],
+                [
+                    'label' => $data->label,
+                    'is_mock_enabled' => false,
+                ]
+            );
+            $schemaPayloadId = $schemaPayload->id;
+        }
 
         $sampleOutput = $data->sample_output;
         if (is_string($sampleOutput)) {
@@ -67,11 +86,8 @@ class FakerDefinitionService
         $phpCode = $data->php_code ?? $this->generatePhpArrayCode($normalizedFields);
 
         $attributes = [
-            'item_short_id' => $itemShortId,
-            'schema_payload_id' => $data->schema_payload_id,
+            'schema_payload_id' => $schemaPayloadId,
             'label' => $data->label,
-            'sub_path' => $subPath,
-            'http_method' => $httpMethod,
             'faker_fields' => $normalizedFields,
             'php_code' => $phpCode,
             'sample_output' => $sampleOutput,
@@ -183,29 +199,12 @@ class FakerDefinitionService
 
         $phpCode = $this->generatePhpArrayCode($fields);
 
-        // Find existing FakerDefinition linked to this schema or matching endpoint
-        $fakerDef = null;
-        if ($schemaPayload->faker_definition_id) {
-            $fakerDef = FakerDefinition::find($schemaPayload->faker_definition_id);
-        }
-
-        if (! $fakerDef) {
-            $fakerDef = FakerDefinition::where('schema_payload_id', $schemaPayload->id)->first();
-        }
-
-        if (! $fakerDef) {
-            $fakerDef = FakerDefinition::where('item_short_id', $schemaPayload->item_short_id)
-                ->where('sub_path', $schemaPayload->sub_path)
-                ->where('http_method', $schemaPayload->http_method)
-                ->first();
-        }
+        // Find existing FakerDefinition linked to this schema
+        $fakerDef = FakerDefinition::where('schema_payload_id', $schemaPayload->id)->first();
 
         $attributes = [
-            'item_short_id' => $schemaPayload->item_short_id,
             'schema_payload_id' => $schemaPayload->id,
             'label' => $schemaPayload->label ?? "Faker Definition for /{$schemaPayload->sub_path}",
-            'sub_path' => $schemaPayload->sub_path,
-            'http_method' => $schemaPayload->http_method,
             'faker_fields' => $fields,
             'php_code' => $phpCode,
             'sample_output' => $schemaPayload->mock_response,
@@ -217,12 +216,6 @@ class FakerDefinitionService
             $fakerDef->update($attributes);
         } else {
             $fakerDef = FakerDefinition::create($attributes);
-        }
-
-        if ($schemaPayload->faker_definition_id !== $fakerDef->id) {
-            $schemaPayload->updateQuietly([
-                'faker_definition_id' => $fakerDef->id,
-            ]);
         }
 
         return $fakerDef;
@@ -244,6 +237,9 @@ class FakerDefinitionService
         if (str_contains($k, 'email')) {
             return 'fake()->safeEmail()';
         }
+        if (str_contains($k, 'username') || str_contains($k, 'login')) {
+            return 'fake()->userName()';
+        }
         if (str_contains($k, 'first_name') || str_contains($k, 'firstname')) {
             return 'fake()->firstName()';
         }
@@ -252,9 +248,6 @@ class FakerDefinitionService
         }
         if (str_contains($k, 'name') || str_contains($k, 'author') || str_contains($k, 'user')) {
             return 'fake()->name()';
-        }
-        if (str_contains($k, 'username') || str_contains($k, 'login')) {
-            return 'fake()->userName()';
         }
         if (str_contains($k, 'phone') || str_contains($k, 'tel') || str_contains($k, 'mobile')) {
             return 'fake()->phoneNumber()';

@@ -74,10 +74,11 @@ class FakerDefinitionController extends Controller
 
         if (! $fakerDef && $itemShortId) {
             $cleanPath = ltrim((string) $subPath, '/');
-            $fakerDef = FakerDefinition::where('item_short_id', $itemShortId)
-                ->where('sub_path', $cleanPath)
-                ->where('http_method', $httpMethod)
-                ->first();
+            $fakerDef = FakerDefinition::whereHas('schemaPayload', function ($q) use ($itemShortId, $cleanPath, $httpMethod) {
+                $q->where('item_short_id', $itemShortId)
+                    ->where('sub_path', $cleanPath)
+                    ->where('http_method', $httpMethod);
+            })->first();
         }
 
         $itemCount = (int) ($request->input('item_count') ?? $fakerDef?->item_count ?? 3);

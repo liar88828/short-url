@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, RefreshCwIcon } from 'lucide-react';
+import { generateToken } from '@/lib/generateToken';
+import { toDatetimeLocal } from '@/lib/formater';
 
 type ShortUrl = {
     id: number;
@@ -21,18 +23,7 @@ type Props = {
     shortUrl: ShortUrl;
 };
 
-function generateToken(length = 40): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
 
-function toDatetimeLocal(dateString: string | null): string {
-    if (!dateString) return '';
-    const d = new Date(dateString);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-}
 
 export default function ShortUrlEdit({ shortUrl }: Props) {
     return (

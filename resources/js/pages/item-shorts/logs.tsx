@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { logs as logsAction, edit as itemEdit, schemas as itemSchemas, destroyLog } from '@/actions/App/Http/Controllers/ItemShortController';
+import { destroyLog, edit as itemEdit, logs as logsAction, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
 import { toggleMock as toggleSchemaMock } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
@@ -12,53 +12,42 @@ import { CopyButton } from '@/components/copy-button';
 import { Pagination } from '@/components/pagination';
 import { toast } from 'sonner';
 import { GenerateSchemaModal } from './generate-schema-modal';
-import { LogDetailModal, MethodBadge, StatusBadge, type UrlAccessLog } from './log-detail-modal';
-import
-{
+import { LogDetailModal, MethodBadge, StatusBadge,  } from './log-detail-modal';
+import {
     ArrowLeftIcon,
-    ArrowRightIcon,
-    ArrowRightLeftIcon,
-    CalendarIcon,
     CheckCircle2Icon,
     ClockIcon,
-    CopyIcon,
-    DicesIcon,
-    ExternalLinkIcon,
     FileCodeIcon,
     GlobeIcon,
     HistoryIcon,
-    KeyIcon,
     LayersIcon,
     PencilIcon,
     RefreshCwIcon,
     SearchIcon,
-    ServerIcon,
-    ShieldAlertIcon,
-    ShieldCheckIcon,
     SparklesIcon,
-    TerminalIcon,
     TrashIcon,
-    XCircleIcon,
+    XCircleIcon
 } from 'lucide-react';
+import { ItemShort, PaginatedData, UrlAccessLog } from '@/types';
 
-type MasterUrl = {
-    id: number;
-    original_name: string;
-    original_url: string;
-    original_token?: string;
-};
+// type MasterUrl = {
+//     id: number;
+//     original_name: string;
+//     original_url: string;
+//     original_token?: string;
+// };
 
-type ItemShort = {
-    id: number;
-    master_url_id: number;
-    short_name: string;
-    short_url: string;
-    short_token?: string;
-    allow_method: string[] | null;
-    expired_at: string | null;
-    created_at: string;
-    master_url?: MasterUrl;
-};
+// type ItemShort = {
+//     id: number;
+//     master_url_id: number;
+//     short_name: string;
+//     short_url: string;
+//     short_token?: string;
+//     allow_method: string[] | null;
+//     expired_at: string | null;
+//     created_at: string;
+//     master_url?: MasterUrl;
+// };
 
 type SchemaPayload = {
     id: number;
@@ -73,42 +62,27 @@ type SchemaPayload = {
     label?: string | null;
 };
 
-type UrlAccessLog = {
-    id: number;
-    item_short_id: number | null;
-    short_url: string;
-    sub_path: string | null;
-    http_method: string;
-    target_url: string | null;
-    request_path: string;
-    query_string: string | null;
-    ip_address: string | null;
-    user_agent: string | null;
-    response_status: number | null;
-    response_payload: string | null;
-    failure_reason: string | null;
-    duration_ms: number | null;
-    schema_payload_id: number | null;
-    accessed_at: string;
-    schema_payload?: SchemaPayload | null;
-};
+// type UrlAccessLog = {
+//     id: number;
+//     item_short_id: number | null;
+//     short_url: string;
+//     sub_path: string | null;
+//     http_method: string;
+//     target_url: string | null;
+//     request_path: string;
+//     query_string: string | null;
+//     ip_address: string | null;
+//     user_agent: string | null;
+//     response_status: number | null;
+//     response_payload: string | null;
+//     failure_reason: string | null;
+//     duration_ms: number | null;
+//     schema_payload_id: number | null;
+//     accessed_at: string;
+//     schema_payload?: SchemaPayload | null;
+// };
 
-type PaginationLink = {
-    url: string | null;
-    label: string;
-    active: boolean;
-};
 
-type PaginatedData<T> = {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    links: PaginationLink[];
-};
 
 type Props = {
     itemShort: ItemShort;
@@ -230,173 +204,218 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
 
     return (
         <>
-            <Head title={ `Riwayat Log: ${ itemShort.short_name }` } />
+            <Head title={`Riwayat Log: ${itemShort.short_name}`} />
 
-            {/* Log Detail Modal */ }
+            {/* Log Detail Modal */}
             <LogDetailModal
-                log={ selectedLog }
-                itemShort={ itemShort }
-                onClose={ () => setSelectedLog( null ) }
-                onOpenGenerateSchemaModal={ openGenerateSchemaModal }
+                log={selectedLog}
+                itemShort={itemShort}
+                onClose={() => setSelectedLog(null)}
+                onOpenGenerateSchemaModal={openGenerateSchemaModal}
             />
 
-            {/* Schema Generator & Fake Mock Dialog */ }
+            {/* Schema Generator & Fake Mock Dialog */}
+            {schemaModalSourceLog &&
             <GenerateSchemaModal
-                open={ isSchemaModalOpen }
-                onClose={ () => setIsSchemaModalOpen( false ) }
-                itemShort={ itemShort }
-                sourceLog={ schemaModalSourceLog }
+                open={isSchemaModalOpen}
+                onClose={() => setIsSchemaModalOpen(false)}
+                itemShort={itemShort}
+                sourceLog={schemaModalSourceLog}
             />
+            }
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                {/* Top Header */ }
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Top Header */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="sm" asChild>
-                            <Link href={ masterIndex().url }>
+                            <Link href={masterIndex().url}>
                                 <ArrowLeftIcon className="mr-1 h-4 w-4" />
                                 Kembali ke Master URLs
                             </Link>
                         </Button>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-2xl font-bold tracking-tight">Riwayat Log Akses</h1>
-                                <Badge variant="outline" className="font-mono text-xs">
-                                    /{ itemShort.short_url }
+                                <h1 className="text-2xl font-bold tracking-tight">
+                                    Riwayat Log Akses
+                                </h1>
+                                <Badge
+                                    variant="outline"
+                                    className="font-mono text-xs"
+                                >
+                                    /{itemShort.short_url}
                                 </Badge>
                             </div>
-                            <p className="text-muted-foreground mt-0.5 text-sm">
-                                Riwayat semua panggilan gateway dari client ke <span className="font-semibold text-foreground">{ itemShort.short_name }</span>
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                                Riwayat semua panggilan gateway dari client ke{' '}
+                                <span className="font-semibold text-foreground">
+                                    {itemShort.short_name}
+                                </span>
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" asChild>
-                            <Link href={ itemSchemas( itemShort.id ).url }>
+                            <Link href={itemSchemas(itemShort.id).url}>
                                 <LayersIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
                                 Kelola Schema &amp; Mock API
                             </Link>
                         </Button>
                         <Button variant="outline" size="sm" asChild>
-                            <Link href={ itemEdit( itemShort.id ).url }>
+                            <Link href={itemEdit(itemShort.id).url}>
                                 <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
                                 Edit Item Short
                             </Link>
                         </Button>
-                        <Button variant="default" size="sm" onClick={ () => router.reload() }>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => router.reload()}
+                        >
                             <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5" />
                             Refresh Log
                         </Button>
                     </div>
                 </div>
 
-                {/* Info & Stats Row */ }
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    {/* Total Requests */ }
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                {/* Info & Stats Row */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+                    {/* Total Requests */}
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <HistoryIcon className="h-3.5 w-3.5 text-primary" />
                             Total Panggilan
                         </span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight">{ stats.total.toLocaleString() }</span>
-                            <span className="text-xs text-muted-foreground">request</span>
+                            <span className="text-2xl font-bold tracking-tight">
+                                {stats.total.toLocaleString()}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                                request
+                            </span>
                         </div>
                     </div>
 
-                    {/* Success */ }
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    {/* Success */}
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <CheckCircle2Icon className="h-3.5 w-3.5 text-emerald-500" />
                             Berhasil (2xx/3xx)
                         </span>
                         <div className="flex items-baseline gap-2">
                             <span className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                                { stats.success.toLocaleString() }
+                                {stats.success.toLocaleString()}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                                { stats.total > 0 ? `(${ Math.round( ( stats.success / stats.total ) * 100 ) }%)` : '' }
+                                {stats.total > 0
+                                    ? `(${Math.round((stats.success / stats.total) * 100)}%)`
+                                    : ''}
                             </span>
                         </div>
                     </div>
 
-                    {/* Failed */ }
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    {/* Failed */}
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <XCircleIcon className="h-3.5 w-3.5 text-rose-500" />
                             Gagal / Ditolak
                         </span>
                         <div className="flex items-baseline gap-2">
                             <span className="text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
-                                { stats.failed.toLocaleString() }
+                                {stats.failed.toLocaleString()}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                                { stats.total > 0 ? `(${ Math.round( ( stats.failed / stats.total ) * 100 ) }%)` : '' }
+                                {stats.total > 0
+                                    ? `(${Math.round((stats.failed / stats.total) * 100)}%)`
+                                    : ''}
                             </span>
                         </div>
                     </div>
 
-                    {/* Avg Latency */ }
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    {/* Avg Latency */}
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <ClockIcon className="h-3.5 w-3.5 text-amber-500" />
                             Rata-Rata Latensi
                         </span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight">{ stats.avg_duration_ms }</span>
-                            <span className="text-xs text-muted-foreground">ms</span>
+                            <span className="text-2xl font-bold tracking-tight">
+                                {stats.avg_duration_ms}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                                ms
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                {/* Gateway Details Summary Card */ }
-                <div className="rounded-xl border bg-muted/30 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-xs">
+                {/* Gateway Details Summary Card */}
+                <div className="flex flex-col justify-between gap-4 rounded-xl border bg-muted/30 p-4 md:flex-row md:items-center">
+                    <div className="flex flex-col gap-4 text-xs sm:flex-row sm:items-center">
                         <div>
-                            <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Gateway URL</span>
-                            <span className="font-mono font-medium text-foreground">{ fullGatewayUrl }</span>
+                            <span className="block text-[10px] font-semibold text-muted-foreground uppercase">
+                                Gateway URL
+                            </span>
+                            <span className="font-mono font-medium text-foreground">
+                                {fullGatewayUrl}
+                            </span>
                         </div>
-                        { itemShort.master_url && (
-                            <div className="border-t sm:border-t-0 sm:border-l sm:pl-4 pt-2 sm:pt-0">
-                                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Target Backend</span>
-                                <span className="font-mono text-muted-foreground truncate max-w-[280px] block">
-                                    { itemShort.master_url.original_url }
+                        {itemShort.master_url && (
+                            <div className="border-t pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                                <span className="block text-[10px] font-semibold text-muted-foreground uppercase">
+                                    Target Backend
+                                </span>
+                                <span className="block max-w-[280px] truncate font-mono text-muted-foreground">
+                                    {itemShort.master_url.original_url}
                                 </span>
                             </div>
-                        ) }
-                        { itemShort.allow_method && itemShort.allow_method.length > 0 && (
-                            <div className="border-t sm:border-t-0 sm:border-l sm:pl-4 pt-2 sm:pt-0">
-                                <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Allowed Methods</span>
-                                <div className="flex gap-1 mt-0.5">
-                                    { itemShort.allow_method.map( ( m ) => (
-                                        <Badge key={ m } variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
-                                            { m }
-                                        </Badge>
-                                    ) ) }
+                        )}
+                        {itemShort.allow_method &&
+                            itemShort.allow_method.length > 0 && (
+                                <div className="border-t pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                                    <span className="block text-[10px] font-semibold text-muted-foreground uppercase">
+                                        Allowed Methods
+                                    </span>
+                                    <div className="mt-0.5 flex gap-1">
+                                        {itemShort.allow_method.map((m) => (
+                                            <Badge
+                                                key={m}
+                                                variant="secondary"
+                                                className="px-1.5 py-0 font-mono text-[10px]"
+                                            >
+                                                {m}
+                                            </Badge>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        ) }
+                            )}
                     </div>
-                    <CopyButton text={ fullGatewayUrl } label="Salin Gateway URL" />
+                    <CopyButton
+                        text={fullGatewayUrl}
+                        label="Salin Gateway URL"
+                    />
                 </div>
 
-                {/* Filter Toolbar */ }
-                <form onSubmit={ handleApplyFilter } className="flex flex-wrap items-center gap-3">
-                    <div className="relative flex-1 min-w-[220px]">
-                        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                {/* Filter Toolbar */}
+                <form
+                    onSubmit={handleApplyFilter}
+                    className="flex flex-wrap items-center gap-3"
+                >
+                    <div className="relative min-w-[220px] flex-1">
+                        <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             placeholder="Cari sub path, request path, IP, atau alasan..."
-                            value={ search }
-                            onChange={ ( e ) => setSearch( e.target.value ) }
-                            className="pl-9 h-9 text-xs"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="h-9 pl-9 text-xs"
                         />
                     </div>
 
                     <select
-                        value={ method }
-                        onChange={ ( e ) => setMethod( e.target.value ) }
-                        className="h-9 px-3 rounded-md border bg-background text-xs"
+                        value={method}
+                        onChange={(e) => setMethod(e.target.value)}
+                        className="h-9 rounded-md border bg-background px-3 text-xs"
                     >
                         <option value="">Semua Method</option>
                         <option value="GET">GET</option>
@@ -407,117 +426,198 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
                     </select>
 
                     <select
-                        value={ status }
-                        onChange={ ( e ) => setStatus( e.target.value ) }
-                        className="h-9 px-3 rounded-md border bg-background text-xs"
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="h-9 rounded-md border bg-background px-3 text-xs"
                     >
                         <option value="">Semua Status</option>
                         <option value="success">Berhasil (2xx/3xx)</option>
-                        <option value="failed">Gagal / Ditolak (4xx/5xx/Auth)</option>
+                        <option value="failed">
+                            Gagal / Ditolak (4xx/5xx/Auth)
+                        </option>
                     </select>
 
                     <Button type="submit" size="sm" className="h-9">
                         Filter
                     </Button>
 
-                    { ( search || method || status ) && (
-                        <Button type="button" variant="ghost" size="sm" onClick={ handleResetFilter } className="h-9 text-xs">
+                    {(search || method || status) && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleResetFilter}
+                            className="h-9 text-xs"
+                        >
                             Reset
                         </Button>
-                    ) }
+                    )}
                 </form>
 
-                {/* Logs Table Card */ }
-                <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+                {/* Logs Table Card */}
+                <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-xs text-left">
-                            <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b">
+                        <table className="w-full text-left text-xs">
+                            <thead className="border-b bg-muted/50 text-[10px] tracking-wider text-muted-foreground uppercase">
                                 <tr>
-                                    <th className="py-3 px-4 font-semibold">Waktu Akses</th>
-                                    <th className="py-3 px-4 font-semibold">Method</th>
-                                    <th className="py-3 px-4 font-semibold">Sub Path</th>
-                                    <th className="py-3 px-4 font-semibold">Status</th>
-                                    <th className="py-3 px-4 font-semibold">Durasi</th>
-                                    <th className="py-3 px-4 font-semibold">IP Address</th>
-                                    <th className="py-3 px-4 font-semibold">Sumber / Schema</th>
-                                    <th className="py-3 px-4 font-semibold text-center">Use Faker</th>
-                                    <th className="py-3 px-4 font-semibold text-right">Aksi</th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Waktu Akses
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Method
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Sub Path
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Status
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Durasi
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        IP Address
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        Sumber / Schema
+                                    </th>
+                                    <th className="px-4 py-3 text-center font-semibold">
+                                        Use Faker
+                                    </th>
+                                    <th className="px-4 py-3 text-right font-semibold">
+                                        Aksi
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
-                                { logs.data.length === 0 ? (
+                                {logs.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={ 9 } className="py-12 text-center text-muted-foreground">
+                                        <td
+                                            colSpan={9}
+                                            className="py-12 text-center text-muted-foreground"
+                                        >
                                             <div className="flex flex-col items-center justify-center gap-2">
                                                 <HistoryIcon className="h-8 w-8 text-muted-foreground/50" />
-                                                <p className="font-medium text-sm">Belum ada riwayat akses log</p>
-                                                <p className="text-xs text-muted-foreground max-w-sm">
-                                                    Ketika gateway URL <code className="font-mono">/api/{ itemShort.short_url }</code> dipanggil oleh client, catatannya akan otomatis muncul di sini.
+                                                <p className="text-sm font-medium">
+                                                    Belum ada riwayat akses log
+                                                </p>
+                                                <p className="max-w-sm text-xs text-muted-foreground">
+                                                    Ketika gateway URL{' '}
+                                                    <code className="font-mono">
+                                                        /api/
+                                                        {itemShort.short_url}
+                                                    </code>{' '}
+                                                    dipanggil oleh client,
+                                                    catatannya akan otomatis
+                                                    muncul di sini.
                                                 </p>
                                             </div>
                                         </td>
                                     </tr>
                                 ) : (
-                                    logs.data.map( ( log ) => (
-                                        <tr key={ log.id } className="hover:bg-muted/30 transition-colors">
-                                            <td className="py-3 px-4 whitespace-nowrap text-muted-foreground">
+                                    logs.data.map((log) => (
+                                        <tr
+                                            key={log.id}
+                                            className="transition-colors hover:bg-muted/30"
+                                        >
+                                            <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 <div className="flex items-center gap-1.5">
                                                     <ClockIcon className="h-3 w-3" />
-                                                    { new Date( log.accessed_at ).toLocaleString( 'id-ID', {
+                                                    {new Date(
+                                                        log.accessed_at,
+                                                    ).toLocaleString('id-ID', {
                                                         day: '2-digit',
                                                         month: 'short',
                                                         year: 'numeric',
                                                         hour: '2-digit',
                                                         minute: '2-digit',
                                                         second: '2-digit',
-                                                    } ) }
+                                                    })}
                                                 </div>
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                <MethodBadge method={ log.http_method } />
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                <MethodBadge
+                                                    method={log.http_method}
+                                                />
                                             </td>
 
-                                            <td className="py-3 px-4 font-mono">
-                                                <div className="flex items-center gap-1.5 max-w-[260px] truncate" title={ log.sub_path ? `/${ log.sub_path }` : '/' }>
-                                                    <span className="text-foreground font-medium">
-                                                        { log.sub_path ? `/${ log.sub_path }` : '/' }
+                                            <td className="px-4 py-3 font-mono">
+                                                <div
+                                                    className="flex max-w-[260px] items-center gap-1.5 truncate"
+                                                    title={
+                                                        log.sub_path
+                                                            ? `/${log.sub_path}`
+                                                            : '/'
+                                                    }
+                                                >
+                                                    <span className="font-medium text-foreground">
+                                                        {log.sub_path
+                                                            ? `/${log.sub_path}`
+                                                            : '/'}
                                                     </span>
-                                                    { log.query_string && (
-                                                        <span className="text-muted-foreground text-[11px] truncate">
-                                                            ?{ log.query_string }
+                                                    {log.query_string && (
+                                                        <span className="truncate text-[11px] text-muted-foreground">
+                                                            ?{log.query_string}
                                                         </span>
-                                                    ) }
+                                                    )}
                                                 </div>
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                <StatusBadge status={ log.response_status } failureReason={ log.failure_reason } />
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                <StatusBadge
+                                                    status={log.response_status}
+                                                    failureReason={
+                                                        log.failure_reason
+                                                    }
+                                                />
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap font-mono text-muted-foreground">
-                                                { log.duration_ms !== null ? `${ log.duration_ms } ms` : '-' }
+                                            <td className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
+                                                {log.duration_ms !== null
+                                                    ? `${log.duration_ms} ms`
+                                                    : '-'}
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap font-mono text-muted-foreground">
-                                                { log.ip_address ?? '-' }
+                                            <td className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
+                                                {log.ip_address ?? '-'}
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap">
-                                                { log.schema_payload ? (
-                                                    log.schema_payload.is_mock_enabled || log.schema_payload.mock_enabled ? (
-                                                        log.schema_payload.use_faker || Boolean( log.schema_payload.mock_faker ) ? (
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                {log.schema_payload ? (
+                                                    log.schema_payload
+                                                        .is_mock_enabled ||
+                                                    log.schema_payload
+                                                        .mock_enabled ? (
+                                                        log.schema_payload
+                                                            .use_faker ||
+                                                        Boolean(
+                                                            log.schema_payload
+                                                                .mock_faker,
+                                                        ) ? (
                                                             <span
-                                                                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
-                                                                title={ log.schema_payload.label ? `Faker Generator: ${ log.schema_payload.label }` : 'Faker Mock Dynamic Data' }
+                                                                className="inline-flex items-center gap-1 rounded border border-purple-500/20 bg-purple-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-purple-600 dark:text-purple-400"
+                                                                title={
+                                                                    log
+                                                                        .schema_payload
+                                                                        .label
+                                                                        ? `Faker Generator: ${log.schema_payload.label}`
+                                                                        : 'Faker Mock Dynamic Data'
+                                                                }
                                                             >
                                                                 <SparklesIcon className="h-3 w-3" />
                                                                 Faker Mock
                                                             </span>
                                                         ) : (
                                                             <span
-                                                                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20"
-                                                                title={ log.schema_payload.label ? `Mock Response: ${ log.schema_payload.label }` : 'Static Mock Response Data' }
+                                                                className="inline-flex items-center gap-1 rounded border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400"
+                                                                title={
+                                                                    log
+                                                                        .schema_payload
+                                                                        .label
+                                                                        ? `Mock Response: ${log.schema_payload.label}`
+                                                                        : 'Static Mock Response Data'
+                                                                }
                                                             >
                                                                 <FileCodeIcon className="h-3 w-3" />
                                                                 Mock Response
@@ -525,8 +625,14 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
                                                         )
                                                     ) : (
                                                         <span
-                                                            className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                                            title={ log.schema_payload.label ? `Schema Validated: ${ log.schema_payload.label }` : 'Real Source + Schema' }
+                                                            className="inline-flex items-center gap-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"
+                                                            title={
+                                                                log
+                                                                    .schema_payload
+                                                                    .label
+                                                                    ? `Schema Validated: ${log.schema_payload.label}`
+                                                                    : 'Real Source + Schema'
+                                                            }
                                                         >
                                                             <LayersIcon className="h-3 w-3 text-emerald-500" />
                                                             Real (Schema)
@@ -534,74 +640,108 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
                                                     )
                                                 ) : (
                                                     <span
-                                                        className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground px-2 py-0.5 rounded bg-muted/40 border border-border"
+                                                        className="inline-flex items-center gap-1 rounded border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                                                         title="Real Source (Tanpa Relasi Schema)"
                                                     >
                                                         <GlobeIcon className="h-3 w-3 text-muted-foreground" />
                                                         Real Direct
                                                     </span>
-                                                ) }
+                                                )}
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap text-center">
-                                                { log.schema_payload ? (
-                                                    <div className="inline-flex items-center gap-1.5 justify-center">
+                                            <td className="px-4 py-3 text-center whitespace-nowrap">
+                                                {log.schema_payload ? (
+                                                    <div className="inline-flex items-center justify-center gap-1.5">
                                                         <Switch
-                                                            checked={ Boolean( log.schema_payload.use_faker ) }
-                                                            disabled={ togglingSchemaId === log.schema_payload.id }
-                                                            onCheckedChange={ ( checked ) => handleToggleFaker( log.schema_payload!, checked ) }
+                                                            checked={Boolean(
+                                                                log
+                                                                    .schema_payload
+                                                                    .use_faker,
+                                                            )}
+                                                            disabled={
+                                                                togglingSchemaId ===
+                                                                log
+                                                                    .schema_payload
+                                                                    .id
+                                                            }
+                                                            onCheckedChange={(
+                                                                checked,
+                                                            ) =>
+                                                                handleToggleFaker(
+                                                                    log.schema_payload!,
+                                                                    checked,
+                                                                )
+                                                            }
                                                             title={
-                                                                log.schema_payload.use_faker
+                                                                log
+                                                                    .schema_payload
+                                                                    .use_faker
                                                                     ? 'Faker Aktif (ON): Gateway menghasilkan data mock dinamis lewat Faker'
                                                                     : 'Faker Non-Aktif (OFF): Gateway menyajikan mock statis dari response body'
                                                             }
                                                         />
-                                                        <span className="text-[10px] font-mono text-muted-foreground">
-                                                            { log.schema_payload.use_faker ? 'ON' : 'OFF' }
+                                                        <span className="font-mono text-[10px] text-muted-foreground">
+                                                            {log.schema_payload
+                                                                .use_faker
+                                                                ? 'ON'
+                                                                : 'OFF'}
                                                         </span>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-muted-foreground/40 text-[11px] font-mono">-</span>
-                                                ) }
+                                                    <span className="font-mono text-[11px] text-muted-foreground/40">
+                                                        -
+                                                    </span>
+                                                )}
                                             </td>
 
-                                            <td className="py-3 px-4 whitespace-nowrap text-right">
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <Button
-                                                        onClick={ () => setSelectedLog( log ) }
+                                                        onClick={() =>
+                                                            setSelectedLog(log)
+                                                        }
                                                     >
                                                         Detail &amp; Payload
                                                     </Button>
 
-                                                    {/* TODO: implement generate schema based on log */ }
+                                                    {/* TODO: implement generate schema based on log */}
                                                     <Button
-                                                        onClick={ () => openGenerateSchemaModal( log ) }
+                                                        onClick={() =>
+                                                            openGenerateSchemaModal(
+                                                                log,
+                                                            )
+                                                        }
                                                         title="Buat Schema dari Log Ini"
                                                     >
-                                                        Generate    <SparklesIcon className="h-3.5 w-3.5" />
+                                                        Generate{' '}
+                                                        <SparklesIcon className="h-3.5 w-3.5" />
                                                     </Button>
-
-
 
                                                     <Button
                                                         variant="destructive"
-                                                        disabled={ deletingLogId === log.id }
-                                                        onClick={ () => handleDeleteLog( log ) }
+                                                        disabled={
+                                                            deletingLogId ===
+                                                            log.id
+                                                        }
+                                                        onClick={() =>
+                                                            handleDeleteLog(log)
+                                                        }
                                                         title="Hapus Log"
                                                     >
-                                                        Delete <TrashIcon className="h-3.5 w-3.5" />
+                                                        Delete{' '}
+                                                        <TrashIcon className="h-3.5 w-3.5" />
                                                     </Button>
                                                 </div>
                                             </td>
                                         </tr>
-                                    ) )
-                                ) }
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
 
-                    {/* Pagination */ }
-                    <Pagination data={ logs } itemName="log" />
+                    {/* Pagination */}
+                    <Pagination data={logs} itemName="log" />
                 </div>
             </div>
         </>

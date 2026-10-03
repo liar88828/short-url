@@ -6,11 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, RefreshCwIcon, ServerIcon } from 'lucide-react';
+import { generateToken } from '@/lib/generateToken';
 
-function generateToken(length = 40): string {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
 
 export default function MasterUrlCreate() {
     return (

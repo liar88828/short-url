@@ -2,17 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\UrlAccessLogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int|null $item_short_id
  * @property string $short_url
- * @property string|null $sub_path
- * @property string $http_method
  * @property string|null $target_url
  * @property string $request_path
  * @property string|null $query_string
@@ -24,14 +23,13 @@ use Illuminate\Support\Carbon;
  * @property int|null $duration_ms
  * @property int|null $schema_payload_id
  * @property Carbon $accessed_at
- * @property-read ItemShort|null $itemShort
  * @property-read SchemaPayload|null $schemaPayload
+ * @property-read ItemShort|null $itemShort
+ * @property-read string|null $sub_path
+ * @property-read string $http_method
  */
 #[Fillable([
-    'item_short_id',
     'short_url',
-    'sub_path',
-    'http_method',
     'target_url',
     'request_path',
     'query_string',
@@ -46,8 +44,21 @@ use Illuminate\Support\Carbon;
 ])]
 class UrlAccessLog extends Model
 {
+    /** @use HasFactory<UrlAccessLogFactory> */
+    use HasFactory;
+
     /** Disable automatic created_at / updated_at — we use accessed_at only. */
     public $timestamps = false;
+
+    /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'sub_path',
+        'http_method',
+    ];
 
     /**
      * @return array<string, string>
@@ -55,20 +66,11 @@ class UrlAccessLog extends Model
     protected function casts(): array
     {
         return [
-            'item_short_id' => 'integer',
             'response_status' => 'integer',
             'duration_ms' => 'integer',
             'schema_payload_id' => 'integer',
             'accessed_at' => 'datetime',
         ];
-    }
-
-    /**
-     * @return BelongsTo<ItemShort, $this>
-     */
-    public function itemShort(): BelongsTo
-    {
-        return $this->belongsTo(ItemShort::class);
     }
 
     /**
@@ -79,5 +81,29 @@ class UrlAccessLog extends Model
     public function schemaPayload(): BelongsTo
     {
         return $this->belongsTo(SchemaPayload::class);
+    }
+
+    /**
+     * Get the sub_path via schemaPayload.
+     */
+    public function getSubPathAttribute(): ?string
+    {
+        return $this->schemaPayload?->sub_path;
+    }
+
+    /**
+     * Get the http_method via schemaPayload.
+     */
+    public function getHttpMethodAttribute(): string
+    {
+        return $this->schemaPayload?->http_method ?? 'GET';
+    }
+
+    /**
+     * Get the itemShort via schemaPayload.
+     */
+    public function getItemShortAttribute(): ?ItemShort
+    {
+        return $this->schemaPayload?->itemShort;
     }
 }

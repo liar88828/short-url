@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\SchemaPayloadData;
 use App\Data\ToggleMockData;
+use App\Models\ItemShort;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -132,7 +133,6 @@ class SchemaPayloadService
                     'is_mock_enabled' => $data->is_mock_enabled ?? $existing->is_mock_enabled,
                     'use_faker' => $data->use_faker ?? $existing->use_faker,
                     'is_cache' => $data->is_cache ?? $existing->is_cache,
-                    'faker_definition_id' => $data->faker_definition_id ?? $existing->faker_definition_id,
                     'validated_by' => $isValidated ? $userId : $existing->validated_by,
                     'validated_at' => $isValidated ? now() : $existing->validated_at,
                     'label' => $data->label ?? $existing->label,
@@ -154,7 +154,6 @@ class SchemaPayloadService
                 'is_mock_enabled' => (bool) $data->is_mock_enabled,
                 'use_faker' => (bool) ($data->use_faker ?? false),
                 'is_cache' => (bool) ($data->is_cache ?? false),
-                'faker_definition_id' => $data->faker_definition_id,
                 'validated_by' => $isValidated ? $userId : null,
                 'validated_at' => $isValidated ? now() : null,
                 'label' => $data->label,
@@ -163,11 +162,13 @@ class SchemaPayloadService
         }
 
         // Associate matching past access logs with this schema payload
-        UrlAccessLog::where('item_short_id', $itemShortId)
-            ->where('http_method', $httpMethod)
-            ->where('sub_path', $subPath)
-            ->whereNull('schema_payload_id')
-            ->update(['schema_payload_id' => $schemaPayload->id]);
+        $itemShort = $schemaPayload->itemShort ?? ItemShort::find($itemShortId);
+        if ($itemShort) {
+            UrlAccessLog::where('short_url', $itemShort->short_url)
+                ->where('request_path', 'like', "%{$subPath}%")
+                ->whereNull('schema_payload_id')
+                ->update(['schema_payload_id' => $schemaPayload->id]);
+        }
 
         // Auto-sync faker definition
         $this->fakerDefinitionService?->syncFromSchemaPayload($schemaPayload);

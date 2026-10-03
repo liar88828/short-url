@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\FakerDefinitionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,11 +11,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $item_short_id
  * @property int|null $schema_payload_id
  * @property string|null $label
- * @property string|null $sub_path
- * @property string $http_method
  * @property array<array{key: string, faker_method: string}> $faker_fields
  * @property string|null $php_code
  * @property array<mixed>|null $sample_output
@@ -22,15 +20,14 @@ use Illuminate\Support\Carbon;
  * @property bool $is_array
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ItemShort $itemShort
  * @property-read SchemaPayload|null $schemaPayload
+ * @property-read ItemShort|null $itemShort
+ * @property-read string|null $sub_path
+ * @property-read string $http_method
  */
 #[Fillable([
-    'item_short_id',
     'schema_payload_id',
     'label',
-    'sub_path',
-    'http_method',
     'faker_fields',
     'php_code',
     'sample_output',
@@ -39,7 +36,18 @@ use Illuminate\Support\Carbon;
 ])]
 class FakerDefinition extends Model
 {
+    /** @use HasFactory<FakerDefinitionFactory> */
     use HasFactory;
+
+    /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'sub_path',
+        'http_method',
+    ];
 
     /**
      * @return array<string, string>
@@ -47,7 +55,6 @@ class FakerDefinition extends Model
     protected function casts(): array
     {
         return [
-            'item_short_id' => 'integer',
             'schema_payload_id' => 'integer',
             'faker_fields' => 'array',
             'sample_output' => 'array',
@@ -57,18 +64,34 @@ class FakerDefinition extends Model
     }
 
     /**
-     * @return BelongsTo<ItemShort, $this>
-     */
-    public function itemShort(): BelongsTo
-    {
-        return $this->belongsTo(ItemShort::class);
-    }
-
-    /**
      * @return BelongsTo<SchemaPayload, $this>
      */
     public function schemaPayload(): BelongsTo
     {
         return $this->belongsTo(SchemaPayload::class);
+    }
+
+    /**
+     * Get the itemShort via schemaPayload.
+     */
+    public function getItemShortAttribute(): ?ItemShort
+    {
+        return $this->schemaPayload?->itemShort;
+    }
+
+    /**
+     * Get sub_path via schemaPayload.
+     */
+    public function getSubPathAttribute(): ?string
+    {
+        return $this->schemaPayload?->sub_path;
+    }
+
+    /**
+     * Get http_method via schemaPayload.
+     */
+    public function getHttpMethodAttribute(): string
+    {
+        return $this->schemaPayload?->http_method ?? 'GET';
     }
 }

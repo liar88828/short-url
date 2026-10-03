@@ -49,7 +49,7 @@ class SchemaPayloadData extends Data
         #[Nullable]
         public mixed $mock_faker = null,
 
-        #[Nullable, IntegerType, Exists('faker_definitions', 'id')]
+        #[Nullable, IntegerType]
         public ?int $faker_definition_id = null,
 
         #[Nullable, BooleanType]

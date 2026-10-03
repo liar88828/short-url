@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -59,13 +60,13 @@ class ItemShort extends Model
     }
 
     /**
-     * Get the access logs for this short URL item.
+     * Get the access logs for this short URL item (via schema payloads).
      *
-     * @return HasMany<UrlAccessLog, $this>
+     * @return HasManyThrough<UrlAccessLog, SchemaPayload, $this>
      */
-    public function urlAccessLogs(): HasMany
+    public function urlAccessLogs(): HasManyThrough
     {
-        return $this->hasMany(UrlAccessLog::class);
+        return $this->hasManyThrough(UrlAccessLog::class, SchemaPayload::class, 'item_short_id', 'schema_payload_id');
     }
 
     /**
@@ -79,13 +80,13 @@ class ItemShort extends Model
     }
 
     /**
-     * Get the faker definitions for this short URL item.
+     * Get the faker definitions for this short URL item (via schema payloads).
      *
-     * @return HasMany<FakerDefinition, $this>
+     * @return HasManyThrough<FakerDefinition, SchemaPayload, $this>
      */
-    public function fakerDefinitions(): HasMany
+    public function fakerDefinitions(): HasManyThrough
     {
-        return $this->hasMany(FakerDefinition::class);
+        return $this->hasManyThrough(FakerDefinition::class, SchemaPayload::class, 'item_short_id', 'schema_payload_id');
     }
 
     /**

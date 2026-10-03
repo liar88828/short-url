@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
+use App\Models\SchemaPayload;
 use App\Services\UrlAccessLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -66,26 +67,38 @@ class UrlAccessLoggerSubPathTest extends TestCase
     public function test_single_segment_sub_path_is_extracted(): void
     {
         $item = $this->makeItemShort('myapi');
+        $schema = SchemaPayload::create([
+            'item_short_id' => $item->id,
+            'sub_path' => 'users',
+            'http_method' => 'GET',
+        ]);
         $request = $this->makeRequest('myapi/users');
 
         $this->logger->logSuccess($request, $item, 'https://api.example.com/users', 200, 0);
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => 'users',
+            'schema_payload_id' => $schema->id,
+            'request_path' => 'myapi/users',
         ]);
     }
 
     public function test_deep_nested_sub_path_is_extracted(): void
     {
         $item = $this->makeItemShort('myapi');
+        $schema = SchemaPayload::create([
+            'item_short_id' => $item->id,
+            'sub_path' => 'orders/5/items',
+            'http_method' => 'GET',
+        ]);
         $request = $this->makeRequest('myapi/orders/5/items');
 
         $this->logger->logSuccess($request, $item, 'https://api.example.com/orders/5/items', 200, 0);
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => 'orders/5/items',
+            'schema_payload_id' => $schema->id,
+            'request_path' => 'myapi/orders/5/items',
         ]);
     }
 
@@ -98,7 +111,8 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => null,
+            'request_path' => 'myapi',
+            'schema_payload_id' => null,
         ]);
     }
 
@@ -111,7 +125,8 @@ class UrlAccessLoggerSubPathTest extends TestCase
         $this->logger->logSuccess($request, $item, 'https://api.example.com', 200, 0);
 
         $this->assertDatabaseHas('url_access_logs', [
-            'sub_path' => null,
+            'request_path' => 'some/path',
+            'schema_payload_id' => null,
         ]);
     }
 
@@ -123,7 +138,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => 'profile',
+            'request_path' => 'myapi/profile',
             'failure_reason' => 'invalid_token',
         ]);
     }
@@ -136,7 +151,7 @@ class UrlAccessLoggerSubPathTest extends TestCase
 
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'myapi',
-            'sub_path' => null,
+            'request_path' => 'myapi',
             'failure_reason' => 'missing_token',
         ]);
     }

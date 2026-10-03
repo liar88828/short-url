@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\FakerDefinition;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
+use App\Models\SchemaPayload;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,8 +43,16 @@ class FakerDefinitionTest extends TestCase
 
     public function test_authenticated_user_can_store_faker_definition(): void
     {
+        $schema = SchemaPayload::create([
+            'item_short_id' => $this->itemShort->id,
+            'sub_path' => 'users',
+            'http_method' => 'GET',
+            'label' => 'Users Faker Schema',
+        ]);
+
         $payload = [
             'item_short_id' => $this->itemShort->id,
+            'schema_payload_id' => $schema->id,
             'sub_path' => 'users',
             'http_method' => 'GET',
             'label' => 'Users Faker Schema',
@@ -65,9 +74,7 @@ class FakerDefinitionTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('faker_definitions', [
-            'item_short_id' => $this->itemShort->id,
-            'sub_path' => 'users',
-            'http_method' => 'GET',
+            'schema_payload_id' => $schema->id,
             'label' => 'Users Faker Schema',
             'item_count' => 3,
             'is_array' => true,
@@ -76,10 +83,15 @@ class FakerDefinitionTest extends TestCase
 
     public function test_authenticated_user_can_update_faker_definition(): void
     {
-        $fakerDef = FakerDefinition::create([
+        $schema = SchemaPayload::create([
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'products',
             'http_method' => 'GET',
+            'label' => 'Old Label',
+        ]);
+
+        $fakerDef = FakerDefinition::create([
+            'schema_payload_id' => $schema->id,
             'label' => 'Old Label',
             'faker_fields' => [
                 ['key' => 'title', 'faker_method' => 'fake()->sentence()'],
@@ -91,6 +103,7 @@ class FakerDefinitionTest extends TestCase
         $response = $this->actingAs($this->user)
             ->post(route('faker-definitions.store'), [
                 'id' => $fakerDef->id,
+                'schema_payload_id' => $schema->id,
                 'item_short_id' => $this->itemShort->id,
                 'sub_path' => 'products',
                 'http_method' => 'GET',
@@ -112,10 +125,14 @@ class FakerDefinitionTest extends TestCase
 
     public function test_authenticated_user_can_destroy_faker_definition(): void
     {
-        $fakerDef = FakerDefinition::create([
+        $schema = SchemaPayload::create([
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'delete-faker',
             'http_method' => 'POST',
+        ]);
+
+        $fakerDef = FakerDefinition::create([
+            'schema_payload_id' => $schema->id,
             'faker_fields' => [
                 ['key' => 'code', 'faker_method' => 'fake()->word()'],
             ],
@@ -132,10 +149,15 @@ class FakerDefinitionTest extends TestCase
 
     public function test_authenticated_user_can_generate_mock_from_faker_definitions(): void
     {
-        $fakerDef = FakerDefinition::create([
+        $schema = SchemaPayload::create([
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'billing',
             'http_method' => 'GET',
+            'label' => 'Billing Schema',
+        ]);
+
+        $fakerDef = FakerDefinition::create([
+            'schema_payload_id' => $schema->id,
             'label' => 'Billing Schema',
             'faker_fields' => [
                 ['key' => 'id', 'faker_method' => '(string) Str::uuid()'],

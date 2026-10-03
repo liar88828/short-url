@@ -24,10 +24,7 @@ class UrlAccessLogger
         $shortCode = (string) $request->route('shortCode', '');
 
         UrlAccessLog::create([
-            'item_short_id' => null,
             'short_url' => $shortCode,
-            'sub_path' => $this->extractSubPath($request->path(), $shortCode),
-            'http_method' => $request->method(),
             'target_url' => null,
             'request_path' => $request->path(),
             'query_string' => $request->getQueryString() ?: null,
@@ -69,10 +66,7 @@ class UrlAccessLogger
             ->first();
 
         UrlAccessLog::create([
-            'item_short_id' => $itemShort->id,
             'short_url' => $itemShort->short_url,
-            'sub_path' => $subPath,
-            'http_method' => $request->method(),
             'target_url' => $targetUrl,
             'request_path' => $request->path(),
             'query_string' => $request->getQueryString() ?: null,
