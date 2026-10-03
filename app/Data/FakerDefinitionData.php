@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Data;
+
+use Spatie\LaravelData\Attributes\Validation\ArrayType;
+use Spatie\LaravelData\Attributes\Validation\BooleanType;
+use Spatie\LaravelData\Attributes\Validation\Exists;
+use Spatie\LaravelData\Attributes\Validation\In;
+use Spatie\LaravelData\Attributes\Validation\IntegerType;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Nullable;
+use Spatie\LaravelData\Attributes\Validation\StringType;
+use Spatie\LaravelData\Data;
+
+class FakerDefinitionData extends Data
+{
+    /**
+     * @param  array<int, array{key: string, fakerMethod?: ?string, faker_method?: ?string}>  $faker_fields
+     */
+    public function __construct(
+        #[Nullable, IntegerType, Exists('faker_definitions', 'id')]
+        public ?int $id = null,
+
+        #[IntegerType, Exists('item_shorts', 'id')]
+        public int $item_short_id = 0,
+
+        #[Nullable, IntegerType, Exists('schema_payloads', 'id')]
+        public ?int $schema_payload_id = null,
+
+        #[Nullable, StringType, Max(255)]
+        public ?string $label = null,
+
+        #[Nullable, StringType, Max(255)]
+        public ?string $sub_path = null,
+
+        #[StringType, In(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])]
+        public string $http_method = 'GET',
+
+        #[ArrayType, Min(1)]
+        public array $faker_fields = [],
+
+        #[Nullable, StringType]
+        public ?string $php_code = null,
+
+        #[Nullable]
+        public mixed $sample_output = null,
+
+        #[Nullable, IntegerType, Min(1), Max(100)]
+        public ?int $item_count = 3,
+
+        #[Nullable, BooleanType]
+        public ?bool $is_array = true,
+    ) {}
+}
