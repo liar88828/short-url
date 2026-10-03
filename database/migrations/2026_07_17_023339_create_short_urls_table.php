@@ -26,6 +26,8 @@ return new class extends Migration
             $table->string('short_url')->unique();
             $table->string('short_token')->unique();
             $table->json('allow_method')->nullable();
+            $table->json('allow_endpoints')->nullable()->after('allow_method');
+
             $table->timestamp('expired_at')->nullable();
             $table->timestamps();
         });
