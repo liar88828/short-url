@@ -103,10 +103,12 @@ class FakerDefinitionService
             })->first();
         }
 
+        $arrayCounts = $params['array_counts'] ?? null;
         $itemCount = (int) ($params['item_count'] ?? $fakerDef?->item_count ?? 3);
         if ($itemCount <= 0) {
             $itemCount = 1;
         }
+        $countConfig = is_array($arrayCounts) && ! empty($arrayCounts) ? $arrayCounts : $itemCount;
         $isArray = array_key_exists('is_array', $params)
             ? (bool) $params['is_array']
             : ($fakerDef?->is_array ?? true);
@@ -116,8 +118,13 @@ class FakerDefinitionService
         $fieldsList = $fakerDef?->faker_fields ?: $fakerFields ?: [];
         foreach ($fieldsList as $f) {
             $fKey = (string) ($f['key'] ?? '');
+            $parentKey = (string) ($f['parent_key'] ?? $f['parentKey'] ?? '');
+            $method = (string) ($f['faker_method'] ?? $f['fakerMethod'] ?? '');
             if ($fKey !== '') {
-                $fieldMap[$fKey] = (string) ($f['faker_method'] ?? $f['fakerMethod'] ?? '');
+                $fieldMap[$fKey] = $method;
+                if ($parentKey !== '') {
+                    $fieldMap["{$parentKey}.{$fKey}"] = $method;
+                }
             }
         }
 
@@ -129,7 +136,7 @@ class FakerDefinitionService
             ?: $schemaPayload?->response_schema;
 
         if ($targetStructure) {
-            $result = $this->dynamicMockGeneratorService->generateNestedFromStructure($targetStructure, $fieldMap, $itemCount);
+            $result = $this->dynamicMockGeneratorService->generateNestedFromStructure($targetStructure, $fieldMap, $countConfig);
 
             return [
                 'success' => true,

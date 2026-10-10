@@ -333,9 +333,25 @@ class DynamicMockGeneratorServiceTest extends TestCase
         $result = $this->service->generateNestedFromStructure($structure, [], 3);
 
         $this->assertIsArray($result);
-        $this->assertCount(2, $result); // uses count of the template
+        $this->assertCount(3, $result);
         $this->assertArrayHasKey('id', $result[0]);
         $this->assertArrayHasKey('name', $result[0]);
+    }
+
+    public function test_generate_nested_from_structure_handles_array_counts_map(): void
+    {
+        $structure = [
+            'status' => 'success',
+            'data' => [
+                ['id' => 1, 'name' => 'Alice'],
+                ['id' => 2, 'name' => 'Bob'],
+            ],
+        ];
+
+        $result = $this->service->generateNestedFromStructure($structure, [], ['data' => 1]);
+
+        $this->assertIsArray($result);
+        $this->assertCount(1, $result['data']);
     }
 
     // -------------------------------------------------------------------------

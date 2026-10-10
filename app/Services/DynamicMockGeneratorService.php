@@ -196,7 +196,7 @@ class DynamicMockGeneratorService
      *
      * @param  array<string, string>  $fieldMap
      */
-    public function generateNestedFromStructure(mixed $structure, array $fieldMap = [], int $arrayCount = 1): mixed
+    public function generateNestedFromStructure(mixed $structure, array $fieldMap = [], int|array $arrayCount = 1): mixed
     {
         if ($structure === null) {
             return null;
@@ -230,10 +230,11 @@ class DynamicMockGeneratorService
 
                     if ($pType === 'array' || isset($p['items'])) {
                         $items = is_array($p['items'] ?? null) ? $p['items'] : [];
-                        $count = $arrayCount;
+                        $count = is_array($arrayCount) ? ($arrayCount[$propKey] ?? $arrayCount['default'] ?? 1) : $arrayCount;
                         if (isset($p['description']) && preg_match('/Array of (\d+) items/i', (string) $p['description'], $m)) {
-                            $count = max(1, min((int) $m[1], 50));
+                            $count = max(1, min((int) $m[1], 500));
                         }
+                        $count = max(1, min((int) $count, 500));
                         $list = [];
                         for ($i = 0; $i < $count; $i++) {
                             $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
@@ -246,7 +247,8 @@ class DynamicMockGeneratorService
                         if ($rule !== null) {
                             $result[$propKey] = $this->evaluateFakerMethod($rule, (string) $propKey);
                         } else {
-                            $result[$propKey] = $this->generateFromSchema($p, (string) $propKey, $arrayCount);
+                            $schemaCount = is_array($arrayCount) ? ($arrayCount[$propKey] ?? 1) : $arrayCount;
+                            $result[$propKey] = $this->generateFromSchema($p, (string) $propKey, (int) $schemaCount);
                         }
                     }
                 }
@@ -256,10 +258,11 @@ class DynamicMockGeneratorService
 
             if ($type === 'array' || isset($structure['items'])) {
                 $items = is_array($structure['items'] ?? null) ? $structure['items'] : [];
-                $count = $arrayCount;
+                $count = is_array($arrayCount) ? ($arrayCount[''] ?? $arrayCount['data'] ?? $arrayCount['default'] ?? 1) : $arrayCount;
                 if (isset($structure['description']) && preg_match('/Array of (\d+) items/i', (string) $structure['description'], $m)) {
-                    $count = max(1, min((int) $m[1], 50));
+                    $count = max(1, min((int) $m[1], 500));
                 }
+                $count = max(1, min((int) $count, 500));
                 $list = [];
                 for ($i = 0; $i < $count; $i++) {
                     $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
@@ -276,7 +279,10 @@ class DynamicMockGeneratorService
                     return [];
                 }
                 $template = $structure[0];
-                $count = max(1, min(count($structure) ?: $arrayCount, 50));
+                $count = is_array($arrayCount)
+                    ? ($arrayCount[''] ?? $arrayCount['data'] ?? $arrayCount['default'] ?? (count($structure) ?: 1))
+                    : ($arrayCount > 0 ? $arrayCount : (count($structure) ?: 1));
+                $count = max(1, min((int) $count, 500));
                 $list = [];
                 for ($i = 0; $i < $count; $i++) {
                     $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
@@ -291,7 +297,10 @@ class DynamicMockGeneratorService
                 if (is_array($v)) {
                     if (array_is_list($v)) {
                         $template = ! empty($v) ? $v[0] : [];
-                        $count = max(1, min(count($v) ?: $arrayCount, 50));
+                        $count = is_array($arrayCount)
+                            ? ($arrayCount[$k] ?? $arrayCount['default'] ?? 1)
+                            : ($arrayCount > 0 ? $arrayCount : (count($v) ?: 1));
+                        $count = max(1, min((int) $count, 500));
                         $list = [];
                         for ($i = 0; $i < $count; $i++) {
                             $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
