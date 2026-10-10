@@ -12,8 +12,6 @@ export function isItemExpired(expiredAt: string | null): boolean {
     return new Date(expiredAt) < new Date();
 }
 
-export const isExpired = isItemExpired;
-
 export function useItemShort() {
     const deleteItem = (id: number, options?: UseItemShortOptions) => {
         const message = options?.confirmMessage ?? 'Yakin ingin menghapus Short URL item ini?';

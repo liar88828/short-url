@@ -232,30 +232,5 @@ export function generateFakeDataFromSchema(
     return `Fake Value ${itemIndex + 1}`;
 }
 
-/**
- * Detect the number of rows / array items present in a mock response.
- */
-export function detectMockRowCount(mockResponse: unknown): number {
-    if (!mockResponse) {
-        return 0;
-    }
-    if (Array.isArray(mockResponse)) {
-        return mockResponse.length;
-    }
-    if (typeof mockResponse === 'object' && mockResponse !== null) {
-        const obj = mockResponse as Record<string, unknown>;
-        for (const key of ['data', 'items', 'results', 'records', 'list', 'rows', 'payload']) {
-            if (Array.isArray(obj[key])) {
-                return obj[key].length;
-            }
-        }
-        for (const val of Object.values(obj)) {
-            if (Array.isArray(val)) {
-                return val.length;
-            }
-        }
-        return 1;
-    }
-    return 1;
-}
+export { detectMockRowCount } from '@/hooks/use-toggle-schema-mock';
 

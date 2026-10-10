@@ -1,3 +1,4 @@
+import { useSandboxStore } from '@/stores/use-sandbox-store';
 import { SandboxAuthHeaders } from '@/pages/sandbox/sandbox-auth-headers';
 import { SandboxCurlPreview } from '@/pages/sandbox/sandbox-curl-preview';
 import { SandboxRequestBody } from '@/pages/sandbox/sandbox-request-body';
@@ -8,29 +9,19 @@ export interface SandboxItemShortToken {
     short_token?: string;
 }
 
-export interface SandboxRequestTabsProps {
-    activeTab: SandboxTabType;
-    setActiveTab: (tab: SandboxTabType) => void;
-    method: string;
-    token: string;
-    setToken: (token: string) => void;
-    selectedItem?: SandboxItemShortToken | null;
-    requestBody: string;
-    setRequestBody: (body: string) => void;
-    curlCommand: string;
-}
+export function SandboxRequestTabs() {
+    const sandboxStore = useSandboxStore();
 
-export function SandboxRequestTabs({
-    activeTab,
-    setActiveTab,
-    method,
-    token,
-    setToken,
-    selectedItem,
-    requestBody,
-    setRequestBody,
-    curlCommand,
-}: SandboxRequestTabsProps) {
+    const activeTab = sandboxStore.activeTab;
+    const setActiveTab = sandboxStore.setActiveTab;
+    const method = sandboxStore.method;
+    const token = sandboxStore.token;
+    const setToken = sandboxStore.setToken;
+    const selectedItem = sandboxStore.getSelectedItem();
+    const requestBody = sandboxStore.requestBody;
+    const setRequestBody = sandboxStore.setRequestBody;
+    const curlCommand = sandboxStore.getCurlCommand();
+
     const isBodySupported = ['POST', 'PUT', 'PATCH'].includes(method.toUpperCase());
 
     return (

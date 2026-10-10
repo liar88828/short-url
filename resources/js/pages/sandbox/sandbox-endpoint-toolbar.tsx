@@ -11,6 +11,9 @@ import
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useSandboxStore } from '@/stores/use-sandbox-store';
+import { useToggleSchemaMock } from '@/hooks/use-toggle-schema-mock';
+
 export type EndpointItem = {
     id?: number;
     method: string;
@@ -35,31 +38,62 @@ export type ActiveEndpointSchema = {
     faker_definition_id?: number | null;
 } | null;
 
-interface SandboxEndpointToolbarProps
+export const SandboxEndpointToolbar: React.FC = () =>
 {
-    activeEndpointSchema: ActiveEndpointSchema;
-    availableEndpoints: EndpointItem[];
-    cleanSubPath: string;
-    method: string;
-    isTogglingMock: boolean;
-    onToggleMock: ( checked: boolean ) => void;
-    onToggleFaker: ( useFaker: boolean ) => void;
-    onToggleCache: ( isCache: boolean ) => void;
-    onSelectEndpoint: ( subPath: string, method?: string ) => void;
-}
+    const sandboxStore = useSandboxStore();
 
-export const SandboxEndpointToolbar: React.FC<SandboxEndpointToolbarProps> = ( {
-    activeEndpointSchema,
-    availableEndpoints,
-    cleanSubPath,
-    method,
-    isTogglingMock,
-    onToggleMock,
-    onToggleFaker,
-    onToggleCache,
-    onSelectEndpoint,
-} ) =>
-{
+    const activeEndpointSchema = sandboxStore.getActiveEndpointSchema();
+    const availableEndpoints = sandboxStore.getAvailableEndpoints();
+    const cleanSubPath = sandboxStore.getCleanSubPath();
+    const method = sandboxStore.method;
+    const isTogglingMock = sandboxStore.isTogglingMock;
+
+    const {
+        handleToggleMock,
+        handleToggleFaker,
+        handleToggleCache,
+    } = useToggleSchemaMock( {
+        variant: 'sandbox',
+        onStart: () => sandboxStore.setIsTogglingMock( true ),
+        onFinish: () => sandboxStore.setIsTogglingMock( false ),
+    } );
+
+    const onSelectEndpoint = ( subPathVal: string, methodVal?: string ) =>
+    {
+        sandboxStore.selectEndpoint( subPathVal, methodVal );
+        toast.info( `Endpoint dipilih: ${ methodVal || method } /${ subPathVal || '(root)' }` );
+    };
+
+    const onToggleMock = ( checked: boolean ) =>
+    {
+        if ( !activeEndpointSchema )
+        {
+            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
+            return;
+        }
+        handleToggleMock( activeEndpointSchema as any, checked );
+    };
+
+    const onToggleFaker = ( isFaker: boolean ) =>
+    {
+        if ( !activeEndpointSchema )
+        {
+            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
+            return;
+        }
+        handleToggleFaker( activeEndpointSchema as any, isFaker );
+    };
+
+    const onToggleCache = ( isCache: boolean ) =>
+    {
+        if ( !activeEndpointSchema )
+        {
+            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
+            return;
+        }
+        handleToggleCache( activeEndpointSchema as any, isCache );
+    };
+
     if ( availableEndpoints.length === 0 )
     {
         return null;

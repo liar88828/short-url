@@ -196,7 +196,7 @@ class DynamicMockGeneratorService
      *
      * @param  array<string, string>  $fieldMap
      */
-    public function generateNestedFromStructure(mixed $structure, array $fieldMap = [], int|array $arrayCount = 1): mixed
+    public function generateNestedFromStructure(mixed $structure, array $fieldMap = [], int|array $arrayCount = 1, string $parentPath = ''): mixed
     {
         if ($structure === null) {
             return null;
@@ -205,7 +205,7 @@ class DynamicMockGeneratorService
         if (is_string($structure)) {
             $decoded = json_decode($structure, true);
             if (json_last_error() === JSON_ERROR_NONE) {
-                return $this->generateNestedFromStructure($decoded, $fieldMap, $arrayCount);
+                return $this->generateNestedFromStructure($decoded, $fieldMap, $arrayCount, $parentPath);
             }
 
             return $structure;
@@ -222,6 +222,7 @@ class DynamicMockGeneratorService
                 $props = is_array($structure['properties'] ?? null) ? $structure['properties'] : [];
                 $result = [];
                 foreach ($props as $propKey => $propSchema) {
+                    $scopedKey = $parentPath !== '' ? "{$parentPath}.{$propKey}" : (string) $propKey;
                     $p = is_array($propSchema) ? $propSchema : [];
                     $pType = $p['type'] ?? 'string';
                     if (is_array($pType)) {
@@ -230,24 +231,42 @@ class DynamicMockGeneratorService
 
                     if ($pType === 'array' || isset($p['items'])) {
                         $items = is_array($p['items'] ?? null) ? $p['items'] : [];
-                        $count = is_array($arrayCount) ? ($arrayCount[$propKey] ?? $arrayCount['default'] ?? 1) : $arrayCount;
-                        if (isset($p['description']) && preg_match('/Array of (\d+) items/i', (string) $p['description'], $m)) {
+                        $hasExplicitCount = false;
+                        if (is_array($arrayCount)) {
+                            if (isset($arrayCount[$propKey])) {
+                                $count = $arrayCount[$propKey];
+                                $hasExplicitCount = true;
+                            } elseif (isset($arrayCount[$scopedKey])) {
+                                $count = $arrayCount[$scopedKey];
+                                $hasExplicitCount = true;
+                            } elseif (isset($arrayCount['default'])) {
+                                $count = $arrayCount['default'];
+                                $hasExplicitCount = true;
+                            } else {
+                                $count = 1;
+                            }
+                        } else {
+                            $count = $arrayCount;
+                            $hasExplicitCount = $arrayCount > 0;
+                        }
+
+                        if (! $hasExplicitCount && isset($p['description']) && preg_match('/Array of (\d+) items/i', (string) $p['description'], $m)) {
                             $count = max(1, min((int) $m[1], 500));
                         }
                         $count = max(1, min((int) $count, 500));
                         $list = [];
                         for ($i = 0; $i < $count; $i++) {
-                            $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
+                            $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount, $scopedKey);
                         }
                         $result[$propKey] = $list;
                     } elseif ($pType === 'object' || isset($p['properties'])) {
-                        $result[$propKey] = $this->generateNestedFromStructure($p, $fieldMap, $arrayCount);
+                        $result[$propKey] = $this->generateNestedFromStructure($p, $fieldMap, $arrayCount, $scopedKey);
                     } else {
-                        $rule = $fieldMap[$propKey] ?? null;
+                        $rule = $fieldMap[$scopedKey] ?? $fieldMap[$propKey] ?? null;
                         if ($rule !== null) {
                             $result[$propKey] = $this->evaluateFakerMethod($rule, (string) $propKey);
                         } else {
-                            $schemaCount = is_array($arrayCount) ? ($arrayCount[$propKey] ?? 1) : $arrayCount;
+                            $schemaCount = is_array($arrayCount) ? ($arrayCount[$propKey] ?? $arrayCount[$scopedKey] ?? 1) : $arrayCount;
                             $result[$propKey] = $this->generateFromSchema($p, (string) $propKey, (int) $schemaCount);
                         }
                     }
@@ -258,14 +277,35 @@ class DynamicMockGeneratorService
 
             if ($type === 'array' || isset($structure['items'])) {
                 $items = is_array($structure['items'] ?? null) ? $structure['items'] : [];
-                $count = is_array($arrayCount) ? ($arrayCount[''] ?? $arrayCount['data'] ?? $arrayCount['default'] ?? 1) : $arrayCount;
-                if (isset($structure['description']) && preg_match('/Array of (\d+) items/i', (string) $structure['description'], $m)) {
+                $hasExplicitCount = false;
+                if (is_array($arrayCount)) {
+                    if (isset($arrayCount[''])) {
+                        $count = $arrayCount[''];
+                        $hasExplicitCount = true;
+                    } elseif (isset($arrayCount['data'])) {
+                        $count = $arrayCount['data'];
+                        $hasExplicitCount = true;
+                    } elseif ($parentPath !== '' && isset($arrayCount[$parentPath])) {
+                        $count = $arrayCount[$parentPath];
+                        $hasExplicitCount = true;
+                    } elseif (isset($arrayCount['default'])) {
+                        $count = $arrayCount['default'];
+                        $hasExplicitCount = true;
+                    } else {
+                        $count = 1;
+                    }
+                } else {
+                    $count = $arrayCount;
+                    $hasExplicitCount = $arrayCount > 0;
+                }
+
+                if (! $hasExplicitCount && isset($structure['description']) && preg_match('/Array of (\d+) items/i', (string) $structure['description'], $m)) {
                     $count = max(1, min((int) $m[1], 500));
                 }
                 $count = max(1, min((int) $count, 500));
                 $list = [];
                 for ($i = 0; $i < $count; $i++) {
-                    $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount);
+                    $list[] = $this->generateNestedFromStructure($items, $fieldMap, $arrayCount, $parentPath);
                 }
 
                 return $list;
@@ -280,12 +320,12 @@ class DynamicMockGeneratorService
                 }
                 $template = $structure[0];
                 $count = is_array($arrayCount)
-                    ? ($arrayCount[''] ?? $arrayCount['data'] ?? $arrayCount['default'] ?? (count($structure) ?: 1))
+                    ? ($arrayCount[''] ?? $arrayCount['data'] ?? $arrayCount[$parentPath] ?? $arrayCount['default'] ?? (count($structure) ?: 1))
                     : ($arrayCount > 0 ? $arrayCount : (count($structure) ?: 1));
                 $count = max(1, min((int) $count, 500));
                 $list = [];
                 for ($i = 0; $i < $count; $i++) {
-                    $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
+                    $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount, $parentPath);
                 }
 
                 return $list;
@@ -294,23 +334,24 @@ class DynamicMockGeneratorService
             // Associative object
             $result = [];
             foreach ($structure as $k => $v) {
+                $scopedKey = $parentPath !== '' ? "{$parentPath}.{$k}" : (string) $k;
                 if (is_array($v)) {
                     if (array_is_list($v)) {
                         $template = ! empty($v) ? $v[0] : [];
                         $count = is_array($arrayCount)
-                            ? ($arrayCount[$k] ?? $arrayCount['default'] ?? 1)
+                            ? ($arrayCount[$k] ?? $arrayCount[$scopedKey] ?? $arrayCount['default'] ?? 1)
                             : ($arrayCount > 0 ? $arrayCount : (count($v) ?: 1));
                         $count = max(1, min((int) $count, 500));
                         $list = [];
                         for ($i = 0; $i < $count; $i++) {
-                            $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount);
+                            $list[] = $this->generateNestedFromStructure($template, $fieldMap, $arrayCount, $scopedKey);
                         }
                         $result[$k] = $list;
                     } else {
-                        $result[$k] = $this->generateNestedFromStructure($v, $fieldMap, $arrayCount);
+                        $result[$k] = $this->generateNestedFromStructure($v, $fieldMap, $arrayCount, $scopedKey);
                     }
                 } else {
-                    $rule = $fieldMap[$k] ?? null;
+                    $rule = $fieldMap[$scopedKey] ?? $fieldMap[$k] ?? null;
                     if ($rule !== null) {
                         $result[$k] = $this->evaluateFakerMethod($rule, (string) $k);
                     } else {
@@ -339,9 +380,9 @@ class DynamicMockGeneratorService
         }
 
         if ($type === 'array') {
-            $count = $arrayCount;
-            if (isset($schema['description']) && preg_match('/Array of (\d+) items/i', (string) $schema['description'], $m)) {
-                $count = min((int) $m[1], 50);
+            $count = $arrayCount > 0 ? $arrayCount : 3;
+            if ($arrayCount <= 0 && isset($schema['description']) && preg_match('/Array of (\d+) items/i', (string) $schema['description'], $m)) {
+                $count = min((int) $m[1], 500);
             }
             $itemsSchema = is_array($schema['items'] ?? null) ? $schema['items'] : ['type' => 'string'];
             $result = [];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { index as schemasIndex, destroy as destroySchemaPayload, toggleMock as toggleSchemaMock } from '@/actions/App/Http/Controllers/SchemaPayloadController';
+import { index as schemasIndex, destroy as destroySchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { schemas as itemSchemas, logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
 import { sandbox } from '@/routes';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,9 @@ import { Switch } from '@/components/ui/switch';
 import { CopyButton } from '@/components/copy-button';
 import { Pagination } from '@/components/pagination';
 import { SchemaPayloadModal } from '@/pages/schemas/schema-payload-modal';
-import { LogDetailModal } from '@/pages/item-shorts/log-detail-modal';
-import { generateFakeDataFromSchema, detectMockRowCount } from '@/lib/json-schema';
+import { detectMockRowCount } from '@/lib/json-schema';
+import { useToggleSchemaMock } from '@/hooks/use-toggle-schema-mock';
+import { useDebounceInertia } from '@/hooks/use-debounce-inertia';
 import { toast } from 'sonner';
 import
 {
@@ -31,8 +32,8 @@ import
     ServerIcon,
     RefreshCwIcon,
 } from 'lucide-react';
-import type { ItemShort, SchemaPayload, PaginatedData, UrlAccessLog } from '@/types';
-import GenerateSchemaModal, { getMethodColor } from '../sandbox/sandbox-generate-schema-modal';
+import type { ItemShort, SchemaPayload, PaginatedData } from '@/types';
+import  { getMethodColor } from '../sandbox/sandbox-generate-schema-modal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -60,124 +61,32 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
     const [ editingSchema, setEditingSchema ] = useState<SchemaPayload | null>( null );
     const [ selectedItemShort, setSelectedItemShort ] = useState<ItemShort | null>( null );
     const [ deletingId, setDeletingId ] = useState<number | null>( null );
-    const [ togglingId, setTogglingId ] = useState<number | null>( null );
+    const {
+        togglingId,
+        handleToggleMock,
+        handleToggleFaker,
+        handleToggleCache,
+        handleUpdateRowCount,
+    } = useToggleSchemaMock();
 
-    const [ selectedLog, setSelectedLog ] = useState<UrlAccessLog | null>( null );
-    const [ logItemShort, setLogItemShort ] = useState<ItemShort | null>( null );
-    const [ isSchemaModalOpen, setIsSchemaModalOpen ] = useState( false );
-    const [ schemaModalSourceLog, setSchemaModalSourceLog ] = useState<UrlAccessLog | null>( null );
+    const [ search, setSearch ] = useState( filters.search || '' );
+    const [ method, setMethod ] = useState( filters.method || '' );
+    const [ itemShortId, setItemShortId ] = useState( filters.item_short_id || '' );
+    const [ mockStatus, setMockStatus ] = useState( filters.mock_status || '' );
 
-    const openGenerateSchemaModal = ( log: UrlAccessLog ) =>
-    {
-        setSelectedLog( null );
-        setSchemaModalSourceLog( log );
-        setIsSchemaModalOpen( true );
-    };
+    const { trigger: triggerFilter, reset: resetFilter } = useDebounceInertia( {
+        url: schemasIndex().url,
+        params: {
+            search,
+            method,
+            item_short_id: itemShortId,
+            mock_status: mockStatus,
+        },
+        delay: 400,
+        immediateKeys: [ 'method', 'item_short_id', 'mock_status' ],
+    } );
 
-    // const openGenerateSchemaForSchema = ( schema: SchemaPayload ) =>
-    // {
-    //     const parentItem = itemShorts.find( ( i ) => i.id === schema.item_short_id ) ?? schema.item_short ?? null;
-    //     if ( !parentItem ) return;
-    //     setLogItemShort( parentItem );
-    //     setSchemaModalSourceLog( schema         );
-    //     setIsSchemaModalOpen( true );
-    // };
 
-    const [ search, setSearch ] = useState( filters.search );
-    const [ method, setMethod ] = useState( filters.method );
-    const [ itemShortId, setItemShortId ] = useState( filters.item_short_id );
-    const [ mockStatus, setMockStatus ] = useState( filters.mock_status );
-
-    const handleToggleMock = ( schema: SchemaPayload, enableMock: boolean ) =>
-    {
-        setTogglingId( schema.id );
-        const payload: Record<string, unknown> = {
-            is_mock_enabled: enableMock,
-        };
-
-        // If activating mock for the first time without existing mock_response, generate initial mock data from schema
-        if ( enableMock && !schema.mock_response && schema.response_schema )
-        {
-            payload.mock_response = generateFakeDataFromSchema( schema.response_schema, undefined, 0, 3 );
-        }
-
-        router.patch(
-            toggleSchemaMock( schema.id ).url,
-            payload as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setTogglingId( null );
-                    toast.success(
-                        enableMock
-                            ? `Endpoint /${ schema.sub_path || '(root)' } dialihkan ke data Fake / Mock.`
-                            : `Endpoint /${ schema.sub_path || '(root)' } dialihkan ke sumber Real / Asli.`
-                    );
-                },
-                onError: () =>
-                {
-                    setTogglingId( null );
-                    toast.error( 'Gagal mengubah mode mock gateway.' );
-                },
-            }
-        );
-    };
-
-    const handleToggleFaker = ( schema: SchemaPayload, useFaker: boolean ) =>
-    {
-        setTogglingId( schema.id );
-        router.patch(
-            toggleSchemaMock( schema.id ).url,
-            {
-                is_mock_enabled: schema.is_mock_enabled,
-                use_faker: useFaker,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setTogglingId( null );
-                    toast.success(
-                        useFaker
-                            ? `Endpoint /${ schema.sub_path || '(root)' } diatur ke mode Faker Mock Generator.`
-                            : `Endpoint /${ schema.sub_path || '(root)' } diatur ke mode Static Mock Response.`
-                    );
-                },
-                onError: () =>
-                {
-                    setTogglingId( null );
-                    toast.error( 'Gagal mengubah mode Faker generator.' );
-                },
-            }
-        );
-    };
-
-    const handleUpdateRowCount = ( schema: SchemaPayload, count: number ) =>
-    {
-        setTogglingId( schema.id );
-        const newMockData = generateFakeDataFromSchema( schema.response_schema, undefined, 0, count );
-        router.patch(
-            toggleSchemaMock( schema.id ).url,
-            {
-                is_mock_enabled: true,
-                mock_response: newMockData,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setTogglingId( null );
-                    toast.success( `Data Fake disimpan ke database dengan ${ count } baris data.` );
-                },
-                onError: () =>
-                {
-                    setTogglingId( null );
-                    toast.error( 'Gagal memperbarui data fake ke database.' );
-                },
-            }
-        );
-    };
 
     const openCreateModal = ( item?: ItemShort ) =>
     {
@@ -220,16 +129,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
     const handleApplyFilter = ( e?: React.FormEvent ) =>
     {
         if ( e ) e.preventDefault();
-        router.get(
-            schemasIndex().url,
-            {
-                search: search || undefined,
-                method: method || undefined,
-                item_short_id: itemShortId || undefined,
-                mock_status: mockStatus || undefined,
-            },
-            { preserveState: true, replace: true }
-        );
+        triggerFilter();
     };
 
     const handleResetFilter = () =>
@@ -238,7 +138,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
         setMethod( '' );
         setItemShortId( '' );
         setMockStatus( '' );
-        router.get( schemasIndex().url, {}, { preserveState: true, replace: true } );
+        resetFilter();
     };
 
     return (
@@ -256,28 +156,6 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                     } }
                     itemShort={ selectedItemShort }
                     editingSchema={ editingSchema }
-                />
-            ) }
-
-            {/* Log Detail Modal */ }
-            { logItemShort && (
-                <LogDetailModal
-                    log={ selectedLog }
-                    itemShort={ logItemShort }
-                    onClose={ () => setSelectedLog( null ) }
-                    onOpenGenerateSchemaModal={ openGenerateSchemaModal }
-                />
-            ) }
-
-            {/* Schema Generator & Fake Mock Dialog */ }
-            {/* Schema Generator & Fake Mock Dialog */ }
-            { isSchemaModalOpen && logItemShort && (
-                <GenerateSchemaModal
-                    mode="log"
-                    open={ isSchemaModalOpen }
-                    onOpenChange={ setIsSchemaModalOpen }
-                    itemShort={ logItemShort }
-                    sourceLog={ schemaModalSourceLog }
                 />
             ) }
 
@@ -423,9 +301,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                         </SelectContent>
                     </Select>
 
-                    <Button type="submit" size="sm" className="h-9">
-                        Filter
-                    </Button>
+
 
                     { ( search || method || itemShortId || mockStatus ) && (
                         <Button type="button" variant="ghost" size="sm" onClick={ handleResetFilter } className="h-9 text-xs">
@@ -443,6 +319,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                                 <TableHead className="py-3 px-4 font-semibold">Method</TableHead>
                                 <TableHead className="py-3 px-4 font-semibold">Gateway Switch (Real vs Fake)</TableHead>
                                 <TableHead className="py-3 px-4 font-semibold text-center">Use Faker</TableHead>
+                                <TableHead className="py-3 px-4 font-semibold text-center">Use Cache</TableHead>
                                 <TableHead className="py-3 px-4 font-semibold">Status Schema</TableHead>
                                 <TableHead className="py-3 px-4 font-semibold">Validasi</TableHead>
                                 <TableHead className="py-3 px-4 font-semibold">Log Hits</TableHead>
@@ -452,7 +329,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                         <TableBody className="divide-y divide-border">
                             { schemas.data.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={ 8 } className="py-12 text-center text-muted-foreground">
+                                    <TableCell colSpan={ 9 } className="py-12 text-center text-muted-foreground">
                                         <div className="flex flex-col items-center justify-center gap-2">
                                             <FileCodeIcon className="h-8 w-8 text-muted-foreground/50" />
                                             <p className="font-medium text-sm">Belum ada schema payload terdaftar</p>
@@ -601,6 +478,25 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                                                     />
                                                     <span className="text-[10px] font-mono text-muted-foreground">
                                                         { schema.use_faker ? 'ON' : 'OFF' }
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+
+                                            {/* Use Cache Switch */ }
+                                            <TableCell className="py-3 px-4 whitespace-nowrap text-center">
+                                                <div className="inline-flex items-center gap-1.5 justify-center">
+                                                    <Switch
+                                                        checked={ Boolean( schema.is_cache ) }
+                                                        disabled={ togglingId === schema.id }
+                                                        onCheckedChange={ ( checked ) => handleToggleCache( schema, checked ) }
+                                                        title={
+                                                            schema.is_cache
+                                                                ? 'Cache Aktif (ON): Respon akan disimpan di cache untuk performa lebih cepat'
+                                                                : 'Cache Non-Aktif (OFF): Respon tidak di-cache'
+                                                        }
+                                                    />
+                                                    <span className="text-[10px] font-mono text-muted-foreground">
+                                                        { schema.is_cache ? 'ON' : 'OFF' }
                                                     </span>
                                                 </div>
                                             </TableCell>

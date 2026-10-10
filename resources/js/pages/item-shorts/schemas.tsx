@@ -340,7 +340,7 @@ export default function ItemShortSchemas ( { itemShort: initialItemShort, schema
 
                                         {/* Collapsible / Preview of Mock Body */ }
                                         { schema.mock_response && (
-                                            <div className="rounded-lg border bg-zinc-950 text-zinc-200 dark:bg-zinc-900 p-3 font-mono text-xs max-h-36 overflow-y-auto leading-relaxed">
+                                            <div className="rounded-lg border bg-zinc-950 text-zinc-200 dark:bg-zinc-900 p-3 font-mono text-xs max-h-screen overflow-y-auto leading-relaxed">
                                                 <pre>{ mockPayloadString }</pre>
                                             </div>
                                         ) }
@@ -353,13 +353,7 @@ export default function ItemShortSchemas ( { itemShort: initialItemShort, schema
             </div>
 
             {/* Modal Create & Edit Schema / Mock */}
-            { modalOpen && (
-                <GenerateSchemaModal
-                    open={ modalOpen }
-                    onOpenChange={ setModalOpen }
-                    onSuccess={ () => mutate() }
-                />
-            ) }
+            { modalOpen && ( <GenerateSchemaModal onOpenChange={ setModalOpen } onSuccess={ () => mutate() } /> ) }
         </>
     );
 }

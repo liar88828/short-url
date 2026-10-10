@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { dashboard, sandbox } from '@/routes';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
-import { store as storeSchemaPayload, toggleMock as toggleSchemaMock } from '@/actions/App/Http/Controllers/SchemaPayloadController';
+import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,24 +53,18 @@ export default function Sandbox ( { itemShorts }: Props )
         subPath,
         token,
         requestBody,
-        activeTab,
         autoSaveSchema,
         savedSchemaInfo,
         loading,
-        response,
-        isTogglingMock,
-        setSelectedItemId,
         setMethod,
         setShortCode,
         setSubPath,
         setToken,
         setRequestBody,
-        setActiveTab,
         setAutoSaveSchema,
         setSavedSchemaInfo,
         setLoading,
         setResponse,
-        setIsTogglingMock,
         setItemShorts,
         selectPreset,
         selectEndpoint,
@@ -82,7 +76,6 @@ export default function Sandbox ( { itemShorts }: Props )
         getActiveEndpointSchema,
         getSelectedEndpointValue,
         getIsFakeModeActive,
-        getCurlCommand,
     } = useSandboxStore();
 
     const [ modalOpen, setModalOpen ] = useState( false );
@@ -101,131 +94,11 @@ export default function Sandbox ( { itemShorts }: Props )
     const activeEndpointSchema = getActiveEndpointSchema();
     const selectedEndpointValue = getSelectedEndpointValue();
     const isFakeModeActive = getIsFakeModeActive();
-    const curlCommand = getCurlCommand( origin );
 
     const handleSelectEndpoint = ( subPathVal: string, methodVal?: string ) =>
     {
         selectEndpoint( subPathVal, methodVal );
         toast.info( `Endpoint dipilih: ${ methodVal || method } /${ subPathVal || '(root)' }` );
-    };
-
-    const handleToggleActiveMock = ( checked: boolean ) =>
-    {
-        if ( !activeEndpointSchema )
-        {
-            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
-            return;
-        }
-        setIsTogglingMock( true );
-        router.patch(
-            toggleSchemaMock( activeEndpointSchema.id ).url,
-            {
-                is_mock_enabled: checked,
-                use_faker: activeEndpointSchema.use_faker ?? false,
-                is_cache: activeEndpointSchema.is_cache ?? false,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.success(
-                        checked
-                            ? `Mock diaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                            : `Mock dinonaktifkan (Mode Real Server) untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                    );
-                },
-                onError: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.error( 'Gagal memperbarui status mock.' );
-                },
-            }
-        );
-    };
-
-    const handleToggleActiveFaker = ( useFaker: boolean ) =>
-    {
-        if ( !activeEndpointSchema )
-        {
-            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
-            return;
-        }
-
-        // Guard: when trying to enable Use Faker, check that a faker_definition exists
-        if ( useFaker && !activeEndpointSchema.faker_definition_id )
-        {
-            toast.error(
-                'Faker Definition belum ditemukan untuk endpoint ini.',
-                {
-                    description: 'Buka tab "Faker Form" di dialog Schema dan klik "Simpan ke Faker Definitions" terlebih dahulu.',
-                    duration: 6000,
-                }
-            );
-            return;
-        }
-
-        setIsTogglingMock( true );
-        router.patch(
-            toggleSchemaMock( activeEndpointSchema.id ).url,
-            {
-                is_mock_enabled: activeEndpointSchema.is_mock_enabled,
-                use_faker: useFaker,
-                is_cache: activeEndpointSchema.is_cache ?? false,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.success(
-                        useFaker
-                            ? `Mode Faker Mock Generator aktif untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                            : `Mode Static Mock Response aktif untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                    );
-                },
-                onError: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.error( 'Gagal memperbarui mode Faker generator.' );
-                },
-            }
-        );
-    };
-
-    const handleToggleActiveCache = ( isCache: boolean ) =>
-    {
-        if ( !activeEndpointSchema )
-        {
-            toast.error( 'Pilih atau simpan endpoint schema terlebih dahulu.' );
-            return;
-        }
-        setIsTogglingMock( true );
-        router.patch(
-            toggleSchemaMock( activeEndpointSchema.id ).url,
-            {
-                is_mock_enabled: activeEndpointSchema.is_mock_enabled,
-                use_faker: activeEndpointSchema.use_faker ?? false,
-                is_cache: isCache,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.success(
-                        isCache
-                            ? `Caching diaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                            : `Caching dinonaktifkan untuk [${ activeEndpointSchema.http_method }] /${ activeEndpointSchema.sub_path || '(root)' }`
-                    );
-                },
-                onError: () =>
-                {
-                    setIsTogglingMock( false );
-                    toast.error( 'Gagal memperbarui status cache.' );
-                },
-            }
-        );
     };
 
     const handleSendRequest = async ( bypassCache: boolean = false ) =>
@@ -662,17 +535,7 @@ export default function Sandbox ( { itemShorts }: Props )
                                 </div>
 
                                 {/* Quick Endpoint Badges/Pills & Mock Controls */ }
-                                <SandboxEndpointToolbar
-                                    activeEndpointSchema={ activeEndpointSchema }
-                                    availableEndpoints={ availableEndpoints }
-                                    cleanSubPath={ cleanSubPath }
-                                    method={ method }
-                                    isTogglingMock={ isTogglingMock }
-                                    onToggleMock={ handleToggleActiveMock }
-                                    onToggleFaker={ handleToggleActiveFaker }
-                                    onToggleCache={ handleToggleActiveCache }
-                                    onSelectEndpoint={ handleSelectEndpoint }
-                                />
+                                <SandboxEndpointToolbar />
 
                                 {/* Auto-save Schema Toggle & Feedback */ }
                                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 px-1 text-xs">
@@ -700,36 +563,19 @@ export default function Sandbox ( { itemShorts }: Props )
                             </div>
 
                             {/* Request Config Tabs (Headers, Body, cURL) */ }
-                            <SandboxRequestTabs
-                                activeTab={ activeTab }
-                                setActiveTab={ setActiveTab }
-                                method={ method }
-                                token={ token }
-                                setToken={ setToken }
-                                selectedItem={ selectedItem }
-                                requestBody={ requestBody }
-                                setRequestBody={ setRequestBody }
-                                curlCommand={ curlCommand }
-                            />
+                            <SandboxRequestTabs />
                         </div>
                     </div>
 
                     {/* Right Column: Live Response Inspector (5 cols) */ }
                     <div className="lg:col-span-5 flex flex-col gap-4">
-                        <SandboxResponseInspector
-                            onOpenGenerateSchema={ () => setModalOpen( true ) }
-                        />
+                        <SandboxResponseInspector onOpenGenerateSchema={ () => setModalOpen( true ) } />
                     </div>
                 </div>
             </div>
 
             {/* Generate Schema & Mock Payload Modal */ }
-            { modalOpen && (
-                <GenerateSchemaModal
-                    open={ modalOpen }
-                    onOpenChange={ setModalOpen }
-                />
-            ) }
+            { modalOpen && ( <GenerateSchemaModal  onOpenChange={ setModalOpen } /> ) }
         </>
     );
 }

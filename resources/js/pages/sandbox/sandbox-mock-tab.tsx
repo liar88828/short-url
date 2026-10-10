@@ -5,8 +5,9 @@ import { CopyButton } from '@/components/copy-button';
 import { router } from '@inertiajs/react';
 import { store as storeFakerDefinition, generate as generateMockFromBackend } from '@/actions/App/Http/Controllers/FakerDefinitionController';
 import { extractAllLeafFields, inferPhpFakerCode, generateNestedMockFromJson } from '@/lib/faker-options';
+import { generateFakeDataFromSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
-import { DatabaseIcon, RefreshCwIcon, CheckCircle2Icon, PlayIcon, SparklesIcon, FileJsonIcon } from 'lucide-react';
+import { DatabaseIcon, RefreshCwIcon, CheckCircle2Icon, PlayIcon, SparklesIcon, FileJsonIcon, DicesIcon } from 'lucide-react';
 
 interface SandboxMockTabProps
 {
@@ -34,12 +35,37 @@ export const SandboxMockTab: React.FC<SandboxMockTabProps> = ( {
     const [ isSavingFaker, setIsSavingFaker ] = useState<boolean>( false );
     const [ savedSuccess, setSavedSuccess ] = useState<boolean>( false );
     const [ isCheckingMock, setIsCheckingMock ] = useState<boolean>( false );
+    const [ fakeItemCount, setFakeItemCount ] = useState<number>( 3 );
     const [ testedMockResult, setTestedMockResult ] = useState<{
         json: string;
         source: string;
         label?: string | null;
         timestamp: string;
     } | null>( null );
+
+    const handleRegenerateFakeData = ( count?: number ) =>
+    {
+        const targetCount = count ?? fakeItemCount;
+        if ( !generatedSchemaJson?.trim() )
+        {
+            toast.error( 'Schema JSON tidak tersedia untuk sintesis data.' );
+            return;
+        }
+
+        try
+        {
+            const schema = JSON.parse( generatedSchemaJson );
+            const fakeData = generateFakeDataFromSchema( schema, undefined, undefined, targetCount );
+            const formatted = JSON.stringify( fakeData, null, 2 );
+            setMockResponseJson( formatted );
+            setFakeItemCount( targetCount );
+            toast.success( `Berhasil generate ${ targetCount } data dummy fake dari schema!` );
+        }
+        catch
+        {
+            toast.error( 'Schema JSON tidak valid, perbaiki JSON Schema terlebih dahulu.' );
+        }
+    };
 
     const handleFormatJson = () =>
     {
@@ -225,7 +251,7 @@ export const SandboxMockTab: React.FC<SandboxMockTabProps> = ( {
                 http_method: method,
                 faker_fields: normalizedFields,
                 php_code: phpCode,
-                sample_output: parsedMock,
+                sample_output: ( parsedMock as any ) ?? null,
                 item_count: itemCount,
                 is_array: isArray,
             },
@@ -251,6 +277,41 @@ export const SandboxMockTab: React.FC<SandboxMockTabProps> = ( {
 
     return (
         <div className="flex flex-col gap-2 pt-2">
+            {/* Sintesis Data Palsu (Faker Engine) Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border bg-primary/5 border-primary/20">
+                <div className="flex items-center gap-2">
+                    <DicesIcon className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-medium text-foreground">
+                        Sintesis Data Palsu (Faker Engine):
+                    </span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[11px] text-muted-foreground mr-1">Jumlah Data Array:</span>
+                    { [ 1, 3, 5, 10 ].map( ( count ) => (
+                        <Button
+                            key={ count }
+                            type="button"
+                            size="sm"
+                            variant={ fakeItemCount === count ? 'default' : 'outline' }
+                            className="h-7 px-2 text-xs"
+                            onClick={ () => handleRegenerateFakeData( count ) }
+                        >
+                            { count } item
+                        </Button>
+                    ) ) }
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="h-7 px-2 text-xs ml-1"
+                        onClick={ () => handleRegenerateFakeData() }
+                    >
+                        <RefreshCwIcon className="mr-1 h-3 w-3" />
+                        Re-roll Faker
+                    </Button>
+                </div>
+            </div>
+
             <div className="flex items-center justify-between">
                 <Label htmlFor="mock-editor" className="text-xs text-muted-foreground">
                     Isi Respons Tiruan (Fake / Mock Payload JSON):

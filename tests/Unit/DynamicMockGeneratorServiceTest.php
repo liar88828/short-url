@@ -354,6 +354,31 @@ class DynamicMockGeneratorServiceTest extends TestCase
         $this->assertCount(1, $result['data']);
     }
 
+    public function test_generate_nested_from_structure_overrides_description_with_explicit_array_counts(): void
+    {
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'status' => ['type' => 'string'],
+                'data' => [
+                    'type' => 'array',
+                    'description' => 'Array of 48 items',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'id' => ['type' => 'string'],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $result = $this->service->generateNestedFromStructure($schema, [], ['data' => 2]);
+
+        $this->assertIsArray($result);
+        $this->assertCount(2, $result['data']);
+    }
+
     // -------------------------------------------------------------------------
     // generateFromSchema()
     // -------------------------------------------------------------------------

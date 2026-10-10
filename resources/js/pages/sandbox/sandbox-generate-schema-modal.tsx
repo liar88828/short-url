@@ -19,8 +19,6 @@ import { inferJsonSchema, generateFakeDataFromSchema } from '@/lib/json-schema';
 import { generateNestedMockFromJson, extractAllLeafFields } from '@/lib/faker-options';
 import { FakerFormTab } from '@/pages/item-shorts/faker-form-tab';
 import { JsonSchemaTab } from '@/pages/item-shorts/json-schema-tab';
-import { FakerMockTab } from '@/pages/item-shorts/faker-mock-tab';
-import { MockGatewaySettingsTab } from '@/pages/item-shorts/mock-gateway-settings-tab';
 import { SandboxSchemaTab } from '@/pages/sandbox/sandbox-schema-tab';
 import { SandboxMockTab } from '@/pages/sandbox/sandbox-mock-tab';
 import { SandboxSchemaSettingsTab } from '@/pages/sandbox/sandbox-schema-settings-tab';
@@ -35,7 +33,6 @@ import
     CheckCircle2Icon,
     RefreshCwIcon,
     Wand2Icon,
-    DicesIcon,
     ExternalLinkIcon,
     ArrowRightIcon,
     ArrowLeftIcon,
@@ -47,13 +44,12 @@ import { useSandboxSchemaJsonStore } from '@/stores/use-sandbox-schema-json-stor
 import { useSchemaFormStore } from '@/stores/use-schema-form-store';
 import { useSchemaMockJsonStore } from '@/stores/use-schema-mock-json-store';
 
-type SchemaTab = 'schema' | 'faker-form' | 'mock' | 'faker' | 'settings';
+type SchemaTab = 'schema' | 'faker-form' | 'mock' | 'settings';
 
 export interface GenerateSchemaModalProps
 {
     /** 'sandbox' = sandbox flow (stepper footer), 'log' = generate from access log. Default: 'sandbox' */
     mode?: 'sandbox' | 'log';
-    open: boolean;
     onOpenChange: ( open: boolean ) => void;
     onClose?: () => void;
     onSuccess?: () => void;
@@ -91,7 +87,6 @@ export function getMethodColor ( m: SchemaTab | string ): string
 
 export default function GenerateSchemaModal ( {
     mode = 'sandbox',
-    open,
     onOpenChange,
     onClose,
     onSuccess,
@@ -308,13 +303,12 @@ export default function GenerateSchemaModal ( {
     const tabs = [
         { id: 'schema', Icon: FileCodeIcon, label: '1. Inferred JSON Schema', short: '1. Schema' },
         { id: 'faker-form', Icon: Wand2Icon, label: '2. Faker Form (PHP Builder)', short: '2. Faker Form' },
-        { id: 'mock', Icon: LayersIcon, label: '3. Mock Response Payload', short: '3. Mock Payload' },
-        { id: 'faker', Icon: DicesIcon, label: '4. Mock Response Preview', short: '4. Mock Preview' },
+        { id: 'mock', Icon: LayersIcon, label: '3. Mock Response Payload & Preview', short: '3. Mock Payload' },
         {
             id: 'settings',
             Icon: Settings2Icon,
-            label: isSandbox ? '5. Validasi & Pengaturan Mock' : '5. Pengaturan Mock Gateway',
-            short: '5. Validasi & Pengaturan',
+            label: isSandbox ? '4. Validasi & Pengaturan Mock' : '4. Pengaturan Mock Gateway',
+            short: '4. Validasi & Pengaturan',
         },
     ] as const;
     const tabIdx = tabs.findIndex( ( t ) => t.id === schemaTab );
@@ -535,12 +529,12 @@ export default function GenerateSchemaModal ( {
                         onApplyMockJson={ ( mockJson ) =>
                         {
                             setMockResponseJson( mockJson );
-                            setSchemaTab( isSandbox ? 'mock' : 'faker' );
+                            setSchemaTab( 'mock' );
                         } }
                     />
                 ) }
 
-                {/* Tab 3: Mock Payload */ }
+                {/* Tab 3: Mock Payload & Preview */}
                 { schemaTab === 'mock' && (
                     <div className="space-y-3">
                         <SandboxMockTab
@@ -556,20 +550,13 @@ export default function GenerateSchemaModal ( {
                     </div>
                 ) }
 
-                {/* Tab 4: Faker Mock Preview */ }
-                { schemaTab === 'faker' && (
-                    <FakerMockTab />
-                ) }
-
-                {/* Tab 5: Settings & Validation */ }
-                { schemaTab === 'settings' && ( isSandbox ? (
+                {/* Tab 4: Settings & Validation */}
+                { schemaTab === 'settings' && (
                     <SandboxSchemaSettingsTab
                         shortCode={ activeShortCode }
                         cleanSubPath={ activeCleanSubPath }
                     />
-                ) : (
-                    <MockGatewaySettingsTab />
-                ) ) }
+                ) }
 
                 <DialogFooter className="border-t pt-3 flex flex-wrap items-center justify-between gap-2">
                     { isSandbox ? (

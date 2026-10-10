@@ -220,7 +220,6 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
             { isSchemaModalOpen && (
                 <GenerateSchemaModal
                     mode="log"
-                    open={ isSchemaModalOpen }
                     onOpenChange={ setIsSchemaModalOpen }
                     itemShort={ itemShort }
                     sourceLog={ schemaModalSourceLog }

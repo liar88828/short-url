@@ -8,26 +8,18 @@ import { Badge } from '@/components/ui/badge';
 import { CopyButton } from '@/components/copy-button';
 import { AllowedEndpointsModal } from '@/pages/master-urls/allowed-endpoints-modal';
 import { ItemDetailModal } from './item-detail-modal';
-import { useItemShort, isExpired } from '@/hooks/use-item-short';
+import { useItemShort, isItemExpired } from '@/hooks/use-item-short';
 import { useMasterUrl } from '@/hooks/use-master-url';
 import
     {
         PlusIcon,
         PencilIcon,
         TrashIcon,
-        LinkIcon,
         ClockIcon,
         EyeIcon,
-        ExternalLinkIcon,
-        CalendarIcon,
-        HashIcon,
         GlobeIcon,
-        CopyIcon,
-        CheckIcon,
         ServerIcon,
-        KeyIcon,
         LayersIcon,
-        TerminalIcon,
         HistoryIcon,
         FileCodeIcon,
         ShieldCheckIcon,
@@ -184,7 +176,7 @@ export default function MasterUrlIndex ( { masterUrls }: Props )
                                                 ) : (
                                                     items.map( ( item ) =>
                                                     {
-                                                        const expired = isExpired( item.expired_at );
+                                                        const expired = isItemExpired( item.expired_at );
                                                         const origin = typeof window !== 'undefined' ? window.location.origin : '';
                                                         const gatewayUrl = `${ origin }/${ item.short_url }`;
 

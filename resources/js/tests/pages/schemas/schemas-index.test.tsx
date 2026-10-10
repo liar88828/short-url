@@ -70,6 +70,8 @@ vi.mock('@/components/ui/select', () => ({
             {children}
         </select>
     ),
+    SelectTrigger: ({ children }: { children?: ReactNode }) => <>{children}</>,
+    SelectValue: () => null,
     SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
     SelectItem: ({ value, children }: { value: string; children: ReactNode }) => (
         <option value={value}>{children}</option>
@@ -214,11 +216,10 @@ describe('SchemasIndex page', () => {
     });
 
     describe('filters', () => {
-        it('submits filters, sending empty values as undefined', async () => {
+        it('submits filters, sending empty values as undefined via debounce or form submit', async () => {
             const user = userEvent.setup();
             setup();
-            await user.type(screen.getByPlaceholderText(/Cari sub path/), 'abc');
-            await user.click(screen.getByRole('button', { name: 'Filter' }));
+            await user.type(screen.getByPlaceholderText(/Cari sub path/), 'abc{enter}');
             expect(routerMock.get).toHaveBeenCalledWith(
                 '/schemas',
                 { search: 'abc', method: undefined, item_short_id: undefined, mock_status: undefined },
@@ -226,14 +227,13 @@ describe('SchemasIndex page', () => {
             );
         });
 
-        it('applies select filters', async () => {
+        it('applies select filters automatically', async () => {
             const user = userEvent.setup();
             setup();
             const [methodSelect, shortSelect, statusSelect] = screen.getAllByRole('combobox');
             await user.selectOptions(methodSelect, 'POST');
             await user.selectOptions(shortSelect, '1');
             await user.selectOptions(statusSelect, 'validated');
-            await user.click(screen.getByRole('button', { name: 'Filter' }));
             expect(routerMock.get).toHaveBeenCalledWith(
                 '/schemas',
                 { search: undefined, method: 'POST', item_short_id: '1', mock_status: 'validated' },
@@ -306,7 +306,7 @@ describe('SchemasIndex page', () => {
             expect(screen.getByText('JSON Schema Ready')).toBeInTheDocument();
             expect(screen.getByText('Tanpa Schema')).toBeInTheDocument();
             expect(screen.getByText('Mock Body Ready')).toBeInTheDocument();
-            expect(screen.getByText('Terverifikasi')).toBeInTheDocument();
+            expect(screen.getAllByText('Terverifikasi').length).toBeGreaterThan(0);
             expect(screen.getByText('Budi')).toBeInTheDocument();
             expect(screen.getByText('Belum Diverifikasi')).toBeInTheDocument();
         });

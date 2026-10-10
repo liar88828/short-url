@@ -423,7 +423,6 @@ export function FakerFormTab ( {
                 array_counts: arrayCounts,
                 is_array: isArrayWrapper,
             };
-
             const response = await fetch( '/faker-definitions/generate', {
                 method: 'POST',
                 headers: {
@@ -439,6 +438,7 @@ export function FakerFormTab ( {
 
             if ( response.ok && resData.success )
             {
+                console.log( {resData,payload} );
                 setBackendResult( resData );
                 setIsBackendResultOpen( true );
                 toast.success( 'Mock data berhasil di-generate dari backend PHP!' );

@@ -136,6 +136,38 @@ class FakerDefinitionServiceTest extends TestCase
         ]);
     }
 
+    public function test_store_or_update_updates_existing_definition_when_schema_payload_id_exists_without_id_provided(): void
+    {
+        $schema = SchemaPayload::factory()->create();
+        $existing = FakerDefinition::factory()->for($schema)->create([
+            'label' => 'Existing Label',
+            'item_count' => 3,
+        ]);
+
+        $data = new FakerDefinitionData(
+            id: null,
+            schema_payload_id: $schema->id,
+            label: 'Updated Without ID',
+            faker_fields: [
+                ['key' => 'status', 'faker_method' => "'success'"],
+            ],
+            item_count: 7,
+            is_array: true,
+        );
+
+        $result = $this->service->storeOrUpdate($data);
+
+        $this->assertSame($existing->id, $result->id);
+        $this->assertSame('Updated Without ID', $result->label);
+        $this->assertSame(7, $result->item_count);
+        $this->assertDatabaseCount('faker_definitions', 1);
+        $this->assertDatabaseHas('faker_definitions', [
+            'id' => $existing->id,
+            'label' => 'Updated Without ID',
+            'item_count' => 7,
+        ]);
+    }
+
     public function test_generate_php_array_code_formats_correctly(): void
     {
         $fields = [

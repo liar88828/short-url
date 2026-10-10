@@ -113,9 +113,9 @@ class FakerDefinitionService
             ? (bool) $params['is_array']
             : ($fakerDef?->is_array ?? true);
 
-        // Build fieldMap from faker_fields
+        // Build fieldMap from faker_fields (client params take precedence over DB record)
         $fieldMap = [];
-        $fieldsList = $fakerDef?->faker_fields ?: $fakerFields ?: [];
+        $fieldsList = ! empty($fakerFields) ? $fakerFields : ($fakerDef?->faker_fields ?: []);
         foreach ($fieldsList as $f) {
             $fKey = (string) ($f['key'] ?? '');
             $parentKey = (string) ($f['parent_key'] ?? $f['parentKey'] ?? '');
@@ -128,11 +128,11 @@ class FakerDefinitionService
             }
         }
 
-        // 1. If target structure template exists (sample_output, mock_response, response_schema, rawMock, rawSchema)
-        $targetStructure = $fakerDef?->sample_output
-            ?: $rawMock
-            ?: $schemaPayload?->mock_response
+        // 1. If target structure template exists (client payload takes precedence)
+        $targetStructure = $rawMock
             ?: $rawSchema
+            ?: $fakerDef?->sample_output
+            ?: $schemaPayload?->mock_response
             ?: $schemaPayload?->response_schema;
 
         if ($targetStructure) {
@@ -140,7 +140,9 @@ class FakerDefinitionService
 
             return [
                 'success' => true,
-                'source' => $fakerDef ? 'faker_definition_db' : ($schemaPayload ? 'schema_payload_db' : 'structure_template'),
+                'source' => ! empty($rawMock) || ! empty($rawSchema)
+                    ? 'form_request'
+                    : ($fakerDef ? 'faker_definition_db' : ($schemaPayload ? 'schema_payload_db' : 'structure_template')),
                 'label' => $fakerDef?->label ?: $schemaPayload?->label,
                 'data' => $result,
             ];
@@ -281,8 +283,17 @@ class FakerDefinitionService
             'is_array' => (bool) ($data->is_array ?? true),
         ];
 
-        if (! empty($data->id)) {
-            $fakerDef = FakerDefinition::findOrFail($data->id);
+        $fakerDef = null;
+
+        if ($schemaPayloadId) {
+            $fakerDef = FakerDefinition::where('schema_payload_id', $schemaPayloadId)->first();
+        }
+
+        if (! $fakerDef && ! empty($data->id)) {
+            $fakerDef = FakerDefinition::find($data->id);
+        }
+
+        if ($fakerDef) {
             $fakerDef->update($attributes);
         } else {
             $fakerDef = FakerDefinition::create($attributes);
