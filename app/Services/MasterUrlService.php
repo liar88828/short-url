@@ -2,13 +2,26 @@
 
 namespace App\Services;
 
-use App\Data\StoreMasterUrlData;
-use App\Data\UpdateMasterUrlData;
+use App\Data\Validate\StoreMasterUrlData;
+use App\Data\Validate\UpdateMasterUrlData;
 use App\Models\MasterUrl;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class MasterUrlService
 {
+    /**
+     * Get list of master URLs for dropdown / selection.
+     *
+     * @return Collection<int, MasterUrl>
+     */
+    public function getMasterUrlsList(): Collection
+    {
+        return MasterUrl::select('id', 'original_name', 'original_url')
+            ->orderBy('original_name')
+            ->get();
+    }
+
     /**
      * Get paginated master URLs with transformed token visibility.
      */

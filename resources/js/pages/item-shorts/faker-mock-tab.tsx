@@ -2,38 +2,20 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { DicesIcon, RefreshCwIcon, SparklesIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { useSchemaMockJsonStore } from '@/stores/use-schema-mock-json-store';
+import { useSchemaFormStore } from '@/stores/use-schema-form-store';
 
 export interface FakerMockTabProps {
-    fakeItemCount: number;
-    onReGenerateFakeData: (count?: number) => void;
-    mockResponseJson: string;
-    setMockResponseJson: (value: string) => void;
     itemCounts?: number[];
     className?: string;
 }
 
 export function FakerMockTab({
-    fakeItemCount,
-    onReGenerateFakeData,
-    mockResponseJson,
-    setMockResponseJson,
     itemCounts = [1, 3, 5, 10],
     className = '',
 }: FakerMockTabProps) {
-    function handleFormatJson() {
-        if (!mockResponseJson.trim()) {
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(mockResponseJson);
-            setMockResponseJson(JSON.stringify(parsed, null, 2));
-            toast.success('Format JSON mock berhasil.');
-        } catch {
-            toast.error('JSON Mock tidak valid.');
-        }
-    }
+    const { mockResponseJson, setMockResponseJson, formatMockResponseJson, regenerateFakeData } = useSchemaMockJsonStore();
+    const fakeItemCount = useSchemaFormStore((state) => state.form.fakeItemCount);
 
     return (
         <div className={`flex flex-col gap-3 ${className}`}>
@@ -53,7 +35,7 @@ export function FakerMockTab({
                             size="sm"
                             variant={fakeItemCount === count ? 'default' : 'outline'}
                             className="h-7 px-2 text-xs"
-                            onClick={() => onReGenerateFakeData(count)}
+                            onClick={() => regenerateFakeData(count)}
                         >
                             {count} item
                         </Button>
@@ -63,7 +45,7 @@ export function FakerMockTab({
                         size="sm"
                         variant="secondary"
                         className="h-7 px-2 text-xs ml-1"
-                        onClick={() => onReGenerateFakeData()}
+                        onClick={() => regenerateFakeData()}
                     >
                         <RefreshCwIcon className="mr-1 h-3 w-3" />
                         Re-roll Faker
@@ -80,7 +62,7 @@ export function FakerMockTab({
                             variant="ghost"
                             size="sm"
                             className="h-6 text-xs"
-                            onClick={handleFormatJson}
+                            onClick={formatMockResponseJson}
                         >
                             <SparklesIcon className="mr-1 h-3 w-3 text-primary" />
                             Format JSON

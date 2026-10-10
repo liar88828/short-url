@@ -2,16 +2,157 @@
 
 namespace App\Services;
 
-use App\Data\FakerDefinitionData;
+use App\Data\Validate\FakerDefinitionData;
 use App\Models\FakerDefinition;
 use App\Models\SchemaPayload;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 
 class FakerDefinitionService
 {
+    public function __construct(
+        public ?DynamicMockGeneratorService $dynamicMockGeneratorService = null
+    ) {
+        $this->dynamicMockGeneratorService ??= app(DynamicMockGeneratorService::class);
+    }
+
     /**
-     * Get all faker definitions for a specific item short.
+     * Generate dynamic mock JSON data based on provided request parameters, schema, or faker definition.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
      */
+    public function generateMockData(array $params): array
+    {
+        $schemaPayloadId = $params['schema_payload_id'] ?? null;
+        $fakerDefinitionId = $params['faker_definition_id'] ?? null;
+        $itemShortId = $params['item_short_id'] ?? null;
+        $subPath = $params['sub_path'] ?? null;
+        $httpMethod = strtoupper((string) ($params['http_method'] ?? 'GET'));
+        $fakerFields = $params['faker_fields'] ?? null;
+        $rawSchema = $params['response_schema'] ?? null;
+        $rawMock = $params['mock_response'] ?? null;
+
+        $schemaPayload = null;
+        if ($schemaPayloadId) {
+            $schemaPayload = SchemaPayload::with('fakerDefinition')->find($schemaPayloadId);
+        }
+
+        if (! $schemaPayload && $itemShortId) {
+            $cleanPath = ltrim((string) $subPath, '/');
+            $schemaPayload = SchemaPayload::with('fakerDefinition')
+                ->where('item_short_id', $itemShortId)
+                ->where('sub_path', $cleanPath)
+                ->where('http_method', $httpMethod)
+                ->first();
+        }
+
+        $fakerDef = null;
+        if ($fakerDefinitionId) {
+            $fakerDef = FakerDefinition::find($fakerDefinitionId);
+        }
+
+        if (! $fakerDef && $schemaPayload) {
+            $fakerDef = $schemaPayload->fakerDefinition;
+        }
+
+        if (! $fakerDef && $itemShortId) {
+            $cleanPath = ltrim((string) $subPath, '/');
+            $fakerDef = FakerDefinition::whereHas('schemaPayload', function ($q) use ($itemShortId, $cleanPath, $httpMethod) {
+                $q->where('item_short_id', $itemShortId)
+                    ->where('sub_path', $cleanPath)
+                    ->where('http_method', $httpMethod);
+            })->first();
+        }
+
+        $itemCount = (int) ($params['item_count'] ?? $fakerDef?->item_count ?? 3);
+        if ($itemCount <= 0) {
+            $itemCount = 1;
+        }
+        $isArray = array_key_exists('is_array', $params)
+            ? (bool) $params['is_array']
+            : ($fakerDef?->is_array ?? true);
+
+        // Build fieldMap from faker_fields
+        $fieldMap = [];
+        $fieldsList = $fakerDef?->faker_fields ?: $fakerFields ?: [];
+        foreach ($fieldsList as $f) {
+            $fKey = (string) ($f['key'] ?? '');
+            if ($fKey !== '') {
+                $fieldMap[$fKey] = (string) ($f['faker_method'] ?? $f['fakerMethod'] ?? '');
+            }
+        }
+
+        // 1. If target structure template exists (sample_output, mock_response, response_schema, rawMock, rawSchema)
+        $targetStructure = $fakerDef?->sample_output
+            ?: $rawMock
+            ?: $schemaPayload?->mock_response
+            ?: $rawSchema
+            ?: $schemaPayload?->response_schema;
+
+        if ($targetStructure) {
+            $result = $this->dynamicMockGeneratorService->generateNestedFromStructure($targetStructure, $fieldMap, $itemCount);
+
+            return [
+                'success' => true,
+                'source' => $fakerDef ? 'faker_definition_db' : ($schemaPayload ? 'schema_payload_db' : 'structure_template'),
+                'label' => $fakerDef?->label ?: $schemaPayload?->label,
+                'data' => $result,
+            ];
+        }
+
+        // 2. If fields exist, build realistic nested response format
+        if (! empty($fieldsList)) {
+            $rootStatus = 'success';
+            if (isset($fieldMap['status'])) {
+                $rootStatus = $this->dynamicMockGeneratorService->evaluateFakerMethod($fieldMap['status'], 'status');
+            }
+
+            $items = [];
+            for ($i = 0; $i < $itemCount; $i++) {
+                $item = [];
+                foreach ($fieldsList as $f) {
+                    $k = (string) ($f['key'] ?? '');
+                    $method = (string) ($f['faker_method'] ?? $f['fakerMethod'] ?? '');
+                    if ($k !== 'status' && $k !== '') {
+                        $item[$k] = $this->dynamicMockGeneratorService->evaluateFakerMethod($method, $k, $i);
+                    }
+                }
+                $items[] = $item;
+            }
+
+            return [
+                'success' => true,
+                'source' => 'faker_fields_nested',
+                'data' => [
+                    'status' => $rootStatus,
+                    'data' => $items,
+                ],
+            ];
+        }
+
+        // 3. Fallback generic generator
+        return [
+            'success' => true,
+            'source' => 'fallback',
+            'data' => [
+                'status' => 'success',
+                'data' => [
+                    [
+                        'id' => (string) Str::uuid(),
+                        'kode' => '482',
+                        'keterangan' => 'Quia voluptatem et.',
+                        'deleted_at' => null,
+                        'created_at' => now()->subDays(rand(30, 400))->toIso8601String(),
+                        'updated_at' => now()->subDays(rand(1, 20))->toIso8601String(),
+                        'jenis_tagihan' => 'voluptas',
+                        'account_id' => '4.1.37.215',
+                    ],
+                ],
+            ],
+        ];
+    }
+
     /**
      * Get all faker definitions for a specific item short.
      */

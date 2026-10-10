@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Data;
+namespace App\Data\Validate;
 
 use App\Models\ItemShort;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
-class UpdateItemShortData extends Data
+class ItemShortData extends Data
 {
     /**
      * @param  array<int, string>|null  $allow_method
@@ -38,20 +38,24 @@ class UpdateItemShortData extends Data
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('item_shorts', 'short_url')->ignore($itemShortId),
+                $itemShortId
+                    ? Rule::unique('item_shorts', 'short_url')->ignore($itemShortId)
+                    : 'unique:item_shorts,short_url',
                 'regex:/^[a-zA-Z0-9_-]+$/',
             ],
             'short_token' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('item_shorts', 'short_token')->ignore($itemShortId),
+                $itemShortId
+                    ? Rule::unique('item_shorts', 'short_token')->ignore($itemShortId)
+                    : 'unique:item_shorts,short_token',
             ],
             'allow_method' => ['nullable', 'array'],
             'allow_method.*' => ['string', 'in:GET,POST,PUT,PATCH,DELETE'],
             'allow_endpoints' => ['nullable', 'array'],
             'allow_endpoints.*' => ['string', 'max:255'],
-            'expired_at' => ['nullable', 'date'],
+            'expired_at' => ['nullable', 'date', ...($itemShortId ? [] : ['after:now'])],
         ];
     }
 }

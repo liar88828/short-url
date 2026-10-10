@@ -11,7 +11,7 @@ import {
     SparklesIcon,
     PlayIcon,
 } from 'lucide-react';
-import type { ItemShort } from '@/types';
+import { useSandboxStore } from '@/stores/use-sandbox-store';
 
 export type ResponseState = {
     status: number;
@@ -23,9 +23,6 @@ export type ResponseState = {
 } | null;
 
 export interface SandboxResponseInspectorProps {
-    response: ResponseState;
-    savedSchemaInfo: { savedAt: Date } | null;
-    selectedItem?: ItemShort;
     onOpenGenerateSchema: () => void;
 }
 
@@ -37,11 +34,10 @@ export function getStatusColor(status: number): string {
 }
 
 export function SandboxResponseInspector({
-    response,
-    savedSchemaInfo,
-    selectedItem,
     onOpenGenerateSchema,
 }: SandboxResponseInspectorProps) {
+    const { response, savedSchemaInfo, getSelectedItem } = useSandboxStore();
+    const selectedItem = getSelectedItem();
     return (
         <div className="rounded-xl border bg-card p-5 shadow-sm min-h-[380px] flex flex-col">
             <div className="flex items-center justify-between border-b pb-3 flex-wrap gap-2">

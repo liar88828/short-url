@@ -2,6 +2,15 @@
 
 namespace App\Providers;
 
+use App\Services\DashboardService;
+use App\Services\DynamicMockGeneratorService;
+use App\Services\FakerDefinitionService;
+use App\Services\GatewayService;
+use App\Services\ItemShortService;
+use App\Services\MasterUrlService;
+use App\Services\SandboxService;
+use App\Services\SchemaPayloadService;
+use App\Services\UrlAccessLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +24,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(DashboardService::class);
+        $this->app->singleton(DynamicMockGeneratorService::class);
+        $this->app->singleton(FakerDefinitionService::class);
+        $this->app->singleton(GatewayService::class);
+        $this->app->singleton(ItemShortService::class);
+        $this->app->singleton(MasterUrlService::class);
+        $this->app->singleton(SandboxService::class);
+        $this->app->singleton(SchemaPayloadService::class);
+        $this->app->singleton(UrlAccessLogger::class);
     }
 
     /**

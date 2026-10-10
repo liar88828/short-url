@@ -3,9 +3,9 @@ export interface SchemaPayload {
     item_short_id: number;
     sub_path: string;
     http_method: string;
-    response_schema: Record<string, unknown> | null;
-    mock_response: unknown | null;
-    mock_faker?: unknown | null;
+    response_schema: Record<string, any> | null;
+    mock_response: any | null;
+    mock_faker?: any | null;
     mock_status_code: number;
     mock_enabled: boolean;
     is_mock_enabled: boolean;
@@ -65,6 +65,8 @@ export interface UrlAccessLog {
     ip_address: string | null;
     user_agent: string | null;
     response_status: number | null;
+    request_headers: string | null;
+    request_payload: string | null;
     response_payload: string | null;
     failure_reason: string | null;
     duration_ms: number | null;
@@ -72,7 +74,8 @@ export interface UrlAccessLog {
     accessed_at: string;
     schema_payload?: SchemaPayload | null;
 }
-// export interface UrlAccessLog {
+// export interface UrlAccessLogResponse
+// {
 //     id: number;
 //     item_short_id: number | null;
 //     short_url: string;
@@ -84,6 +87,7 @@ export interface UrlAccessLog {
 //     ip_address: string | null;
 //     user_agent: string | null;
 //     response_status: number | null;
+//     request_headers: string | null;
 //     response_payload: string | null;
 //     failure_reason: string | null;
 //     duration_ms: number | null;

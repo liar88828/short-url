@@ -22,6 +22,10 @@ import
     DatabaseIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useSchemaFormStore } from '@/stores/use-schema-form-store';
+import { useSandboxSchemaFormStore } from '@/stores/use-sandbox-schema-form-store';
+import { useSandboxSchemaJsonStore } from '@/stores/use-sandbox-schema-json-store';
+import { useSandboxStore } from '@/stores/use-sandbox-store';
 
 import
 {
@@ -53,9 +57,13 @@ export
     generateNestedMockFromJson,
 };
 
+export type FakerFormTabSource = 'item-short' | 'sandbox';
+
 export interface FakerFormTabProps
 {
-    generatedSchemaJson: string;
+    /** Which Zustand stores to read schema/form values from. */
+    source?: FakerFormTabSource;
+    generatedSchemaJson?: string;
     onApplyMockJson: ( mockJsonString: string ) => void;
     onBackToSchema?: () => void;
     className?: string;
@@ -90,19 +98,32 @@ const DEFAULT_SAMPLE_JSON = JSON.stringify(
 );
 
 export function FakerFormTab ( {
-    generatedSchemaJson,
+    source = 'item-short',
+    generatedSchemaJson: generatedSchemaJsonProp,
     onApplyMockJson,
     onBackToSchema,
     className = '',
     itemShortId,
-    schemaPayloadId,
-    subPath,
-    httpMethod = 'GET',
-    label,
+    schemaPayloadId: schemaPayloadIdProp,
+    subPath: subPathProp,
+    httpMethod: httpMethodProp,
+    label: labelProp,
     fakerDefinitionId,
     onSavedFakerDefinition,
 }: FakerFormTabProps )
 {
+    const itemShortSchemaJson = useSchemaFormStore( ( state ) => state.generatedSchemaJson );
+    const itemShortForm = useSchemaFormStore( ( state ) => state.form );
+    const sandboxSchemaJson = useSandboxSchemaJsonStore( ( state ) => state.generatedSchemaJson );
+    const sandboxForm = useSandboxSchemaFormStore( ( state ) => state.form );
+    const sandboxEditingSchemaId = useSandboxStore( ( state ) => state.editingSchema?.id );
+
+    const isSandbox = source === 'sandbox';
+    const generatedSchemaJson = generatedSchemaJsonProp ?? ( isSandbox ? sandboxSchemaJson : itemShortSchemaJson );
+    const subPath = subPathProp ?? ( isSandbox ? sandboxForm.currentSubPath : itemShortForm.schemaSubPath );
+    const httpMethod = httpMethodProp ?? ( ( isSandbox ? sandboxForm.currentMethod : itemShortForm.schemaMethod ) || 'GET' );
+    const label = labelProp ?? ( isSandbox ? sandboxForm.schemaLabel : itemShortForm.schemaLabel );
+    const schemaPayloadId = schemaPayloadIdProp ?? ( isSandbox ? sandboxEditingSchemaId : undefined );
     const [ isSavingDb, setIsSavingDb ] = useState<boolean>( false );
     const [ fields, setFields ] = useState<FakerFieldRule[]>( () =>
     {

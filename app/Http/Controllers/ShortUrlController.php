@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\StoreShortUrlData;
-use App\Data\UpdateShortUrlData;
+use App\Data\Validate\StoreShortUrlData;
+use App\Data\Validate\UpdateShortUrlData;
 use App\Models\ShortUrl;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;

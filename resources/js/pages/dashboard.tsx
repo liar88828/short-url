@@ -140,7 +140,7 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 max-w-7xl mx-auto w-full">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4  w-full">
                 {/* Hero Header & Operational Status */}
                 <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/5 via-background to-muted/40 p-6 sm:p-8 shadow-xs">
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Data\FakerDefinitionData;
+use App\Data\Validate\FakerDefinitionData;
 use App\Models\FakerDefinition;
 use App\Models\ItemShort;
 use App\Models\SchemaPayload;
@@ -341,5 +341,50 @@ class FakerDefinitionServiceTest extends TestCase
         $this->assertDatabaseMissing('faker_definitions', [
             'id' => $fakerDef->id,
         ]);
+    }
+
+    public function test_generate_mock_data_from_faker_definition(): void
+    {
+        $fakerDef = FakerDefinition::factory()->create([
+            'faker_fields' => [
+                ['key' => 'id', 'faker_method' => 'numberBetween(1, 100)'],
+                ['key' => 'name', 'faker_method' => 'name()'],
+            ],
+            'item_count' => 2,
+            'is_array' => true,
+        ]);
+
+        $result = $this->service->generateMockData([
+            'faker_definition_id' => $fakerDef->id,
+            'item_count' => 2,
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertArrayHasKey('data', $result);
+    }
+
+    public function test_generate_mock_data_from_schema_payload(): void
+    {
+        $schema = SchemaPayload::factory()->create([
+            'sub_path' => 'api/products',
+            'http_method' => 'GET',
+            'mock_response' => [['id' => 1, 'name' => 'Widget']],
+        ]);
+
+        $result = $this->service->generateMockData([
+            'schema_payload_id' => $schema->id,
+            'item_count' => 2,
+        ]);
+
+        $this->assertTrue($result['success']);
+    }
+
+    public function test_generate_mock_data_fallback(): void
+    {
+        $result = $this->service->generateMockData([]);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame('fallback', $result['source']);
+        $this->assertArrayHasKey('data', $result);
     }
 }

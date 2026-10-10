@@ -2,33 +2,11 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
-import { toast } from 'sonner';
+import { useSandboxSchemaJsonStore } from '@/stores/use-sandbox-schema-json-store';
 
-interface SandboxSchemaTabProps
+export const SandboxSchemaTab: React.FC = () =>
 {
-    generatedSchemaJson: string;
-    setGeneratedSchemaJson: ( value: string ) => void;
-}
-
-export const SandboxSchemaTab: React.FC<SandboxSchemaTabProps> = ( {
-    generatedSchemaJson,
-    setGeneratedSchemaJson,
-} ) =>
-{
-    const handleFormatJson = () =>
-    {
-        try
-        {
-            setGeneratedSchemaJson(
-                JSON.stringify( JSON.parse( generatedSchemaJson ), null, 2 )
-            );
-            toast.success( 'JSON Schema berhasil diformat.' );
-        }
-        catch
-        {
-            toast.error( 'JSON Schema tidak valid' );
-        }
-    };
+    const { generatedSchemaJson, setGeneratedSchemaJson, formatGeneratedSchemaJson } = useSandboxSchemaJsonStore();
 
     return (
         <div className="flex flex-col gap-2 pt-2">
@@ -42,7 +20,7 @@ export const SandboxSchemaTab: React.FC<SandboxSchemaTabProps> = ( {
                         variant="ghost"
                         size="sm"
                         className="h-6 text-xs"
-                        onClick={ handleFormatJson }
+                        onClick={ formatGeneratedSchemaJson }
                     >
                         Format JSON
                     </Button>

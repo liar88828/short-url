@@ -11,7 +11,6 @@ import { Switch } from '@/components/ui/switch';
 import { CopyButton } from '@/components/copy-button';
 import { Pagination } from '@/components/pagination';
 import { toast } from 'sonner';
-import { GenerateSchemaModal } from './generate-schema-modal';
 import { LogDetailModal, MethodBadge, StatusBadge,  } from './log-detail-modal';
 import {
     ArrowLeftIcon,
@@ -29,6 +28,7 @@ import {
     XCircleIcon
 } from 'lucide-react';
 import { ItemShort, PaginatedData, UrlAccessLog } from '@/types';
+import GenerateSchemaModal from '../sandbox/sandbox-generate-schema-modal';
 
 // type MasterUrl = {
 //     id: number;
@@ -214,15 +214,14 @@ export default function ItemShortLogs ( { itemShort, logs, filters, stats }: Pro
                 onOpenGenerateSchemaModal={openGenerateSchemaModal}
             />
 
-            {/* Schema Generator & Fake Mock Dialog */}
-            {schemaModalSourceLog &&
+            {/* Schema Generator & Fake Mock Dialog */ }
             <GenerateSchemaModal
-                open={isSchemaModalOpen}
-                onClose={() => setIsSchemaModalOpen(false)}
-                itemShort={itemShort}
-                sourceLog={schemaModalSourceLog}
+                mode="log"
+                open={ isSchemaModalOpen }
+                onOpenChange={ setIsSchemaModalOpen }
+                itemShort={ itemShort }
+                sourceLog={ schemaModalSourceLog }
             />
-            }
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 {/* Top Header */}

@@ -1,13 +1,11 @@
 <?php
 
-namespace App\Data;
+namespace App\Data\Validate;
 
-use App\Models\ItemShort;
-use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
-class ItemShortData extends Data
+class StoreItemShortData extends Data
 {
     /**
      * @param  array<int, string>|null  $allow_method
@@ -28,34 +26,16 @@ class ItemShortData extends Data
      */
     public static function rules(ValidationContext $context): array
     {
-        $itemShort = request()->route('item_short');
-        $itemShortId = $itemShort instanceof ItemShort ? $itemShort->id : $itemShort;
-
         return [
             'master_url_id' => ['required', 'exists:master_urls,id'],
             'short_name' => ['required', 'string', 'max:255'],
-            'short_url' => [
-                'required',
-                'string',
-                'max:100',
-                $itemShortId
-                    ? Rule::unique('item_shorts', 'short_url')->ignore($itemShortId)
-                    : 'unique:item_shorts,short_url',
-                'regex:/^[a-zA-Z0-9_-]+$/',
-            ],
-            'short_token' => [
-                'required',
-                'string',
-                'max:255',
-                $itemShortId
-                    ? Rule::unique('item_shorts', 'short_token')->ignore($itemShortId)
-                    : 'unique:item_shorts,short_token',
-            ],
+            'short_url' => ['required', 'string', 'max:100', 'unique:item_shorts,short_url', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'short_token' => ['required', 'string', 'max:255', 'unique:item_shorts,short_token'],
             'allow_method' => ['nullable', 'array'],
             'allow_method.*' => ['string', 'in:GET,POST,PUT,PATCH,DELETE'],
             'allow_endpoints' => ['nullable', 'array'],
             'allow_endpoints.*' => ['string', 'max:255'],
-            'expired_at' => ['nullable', 'date', ...($itemShortId ? [] : ['after:now'])],
+            'expired_at' => ['nullable', 'date', 'after:now'],
         ];
     }
 }

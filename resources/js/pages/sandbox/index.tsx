@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { dashboard, sandbox } from '@/routes';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
@@ -11,8 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CopyButton } from '@/components/copy-button';
 import { SandboxResponseInspector } from '@/pages/sandbox/sandbox-response-inspector';
-import { SandboxGenerateSchemaModal } from '@/pages/sandbox/sandbox-generate-schema-modal';
-import { SandboxRequestTabs, type SandboxTabType } from '@/pages/sandbox/sandbox-request-tabs';
+import { SandboxRequestTabs } from '@/pages/sandbox/sandbox-request-tabs';
 import { SandboxEndpointToolbar } from '@/pages/sandbox/sandbox-endpoint-toolbar';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
@@ -38,208 +37,77 @@ import
     ZapIcon,
 } from 'lucide-react';
 import { ItemShort } from '@/types';
-
-// type MasterUrl = {
-//     id: number;
-//     original_name: string;
-//     original_url: string;
-// };
-
-// type SchemaPayload = {
-//     id: number;
-//     item_short_id: number;
-//     sub_path: string;
-//     http_method: string;
-//     response_schema: Record<string, unknown> | null;
-//     mock_response: unknown | null;
-//     mock_faker?: unknown | null;
-//     mock_status_code: number;
-//     is_mock_enabled: boolean;
-//     use_faker?: boolean;
-//     is_cache?: boolean;
-//     faker_definition_id?: number | null;
-//     label: string | null;
-//     notes: string | null;
-//     created_at?: string;
-//     updated_at?: string;
-// };
-
-// type ItemShort = {
-//     id: number;
-//     master_url_id: number;
-//     short_name: string;
-//     short_url: string;
-//     short_token: string;
-//     allow_method: string[] | null;
-//     allow_endpoints?: string[] | null;
-//     expired_at: string | null;
-//     master_url?: MasterUrl;
-//     schema_payloads?: SchemaPayload[];
-// };
+import { useSandboxStore, type HttpMethod } from '@/stores/use-sandbox-store';
+import GenerateSchemaModal from './sandbox-generate-schema-modal';
 
 type Props = {
     itemShorts: ItemShort[];
 };
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-
-type ResponseState = {
-    status: number;
-    statusText: string;
-    timeMs: number;
-    headers: Record<string, string>;
-    body: string;
-    isJson: boolean;
-} | null;
-
 export default function Sandbox ( { itemShorts }: Props )
 {
-    const [ selectedItemId, setSelectedItemId ] = useState<string>(
-        itemShorts.length > 0 ? itemShorts[ 0 ].id.toString() : ''
-    );
-    const [ method, setMethod ] = useState<HttpMethod>( 'GET' );
-    const [ shortCode, setShortCode ] = useState<string>(
-        itemShorts.length > 0 ? itemShorts[ 0 ].short_url : ''
-    );
-    const [ subPath, setSubPath ] = useState<string>( '' );
-    const [ token, setToken ] = useState<string>(
-        itemShorts.length > 0 ? itemShorts[ 0 ].short_token : ''
-    );
-    const [ requestBody, setRequestBody ] = useState<string>( '{\n  "message": "Hello from Sandbox!"\n}' );
-    const [ activeTab, setActiveTab ] = useState<SandboxTabType>( 'headers' );
-    const [ autoSaveSchema, setAutoSaveSchema ] = useState<boolean>( true );
-    const [ savedSchemaInfo, setSavedSchemaInfo ] = useState<{ savedAt: Date } | null>( null );
+    const {
+        selectedItemId,
+        method,
+        shortCode,
+        subPath,
+        token,
+        requestBody,
+        activeTab,
+        autoSaveSchema,
+        savedSchemaInfo,
+        loading,
+        response,
+        isTogglingMock,
+        setSelectedItemId,
+        setMethod,
+        setShortCode,
+        setSubPath,
+        setToken,
+        setRequestBody,
+        setActiveTab,
+        setAutoSaveSchema,
+        setSavedSchemaInfo,
+        setLoading,
+        setResponse,
+        setIsTogglingMock,
+        setItemShorts,
+        selectPreset,
+        selectEndpoint,
+        getSelectedItem,
+        getCleanSubPath,
+        getRequestUrlPath,
+        getFullRequestUrl,
+        getAvailableEndpoints,
+        getActiveEndpointSchema,
+        getSelectedEndpointValue,
+        getIsFakeModeActive,
+        getCurlCommand,
+    } = useSandboxStore();
 
-    const [ loading, setLoading ] = useState<boolean>( false );
-    const [ response, setResponse ] = useState<ResponseState>( null );
+    const [ modalOpen, setModalOpen ] = useState( false );
+
+    useEffect( () =>
+    {
+        setItemShorts( itemShorts );
+    }, [ itemShorts, setItemShorts ] );
 
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const selectedItem = itemShorts.find( ( i ) => i.id.toString() === selectedItemId );
-
-    const cleanSubPath = subPath.trim().replace( /^\/+/, '' );
-    const requestUrlPath = `/${ shortCode }${ cleanSubPath ? `/${ cleanSubPath }` : '' }`;
-    const fullRequestUrl = `${ origin }${ requestUrlPath }`;
-
-    // Available endpoints computed from saved schema_payloads and allow_endpoints
-    const availableEndpoints = useMemo( () =>
-    {
-        if ( !selectedItem ) return [];
-
-        const list: Array<{
-            id?: number;
-            method: string;
-            sub_path: string;
-            label?: string | null;
-            hasSchema?: boolean;
-            is_mock_enabled?: boolean;
-            use_faker?: boolean;
-            is_cache?: boolean;
-            faker_definition_id?: number | null;
-            mock_faker?: unknown;
-            mock_response?: unknown;
-            response_schema?: Record<string, unknown> | null;
-        }> = [];
-
-        // 1. From saved schema_payloads
-        if ( selectedItem.schema_payloads && selectedItem.schema_payloads.length > 0 )
-        {
-            selectedItem.schema_payloads.forEach( ( sp ) =>
-            {
-                list.push( {
-                    id: sp.id,
-                    method: sp.http_method || 'GET',
-                    sub_path: sp.sub_path || '',
-                    label: sp.label,
-                    hasSchema: Boolean( sp.response_schema ),
-                    is_mock_enabled: Boolean( sp.is_mock_enabled ),
-                    use_faker: Boolean( sp.use_faker ),
-                    is_cache: Boolean( sp.is_cache ),
-                    faker_definition_id: sp.faker_definition_id ?? null,
-                    mock_faker: sp.mock_faker,
-                    mock_response: sp.mock_response,
-                    response_schema: sp.response_schema,
-                } );
-            } );
-        }
-
-        // 2. From allow_endpoints (if not already in schema_payloads)
-        if ( selectedItem.allow_endpoints && selectedItem.allow_endpoints.length > 0 )
-        {
-            selectedItem.allow_endpoints.forEach( ( ep ) =>
-            {
-                const clean = ep.trim().replace( /^\/+/, '' );
-                const alreadyExists = list.some( ( item ) => item.sub_path === clean );
-                if ( !alreadyExists )
-                {
-                    list.push( {
-                        method: 'GET',
-                        sub_path: clean,
-                        label: null,
-                        hasSchema: false,
-                        is_mock_enabled: false,
-                    } );
-                }
-            } );
-        }
-
-        return list;
-    }, [ selectedItem ] );
-
-    const activeEndpointSchema = useMemo( () =>
-    {
-        if ( !selectedItem || !selectedItem.schema_payloads ) return null;
-        const clean = cleanSubPath.split( '?' )[ 0 ].replace( /^\/+|\/+$/g, '' );
-        const base = clean.replace( /^(fake\/|\/fake|fake$)|(\/fake$)/gi, '' );
-
-        return (
-            selectedItem.schema_payloads.find(
-                ( sp ) =>
-                    ( sp.sub_path === clean || sp.sub_path === base || ( sp.sub_path === '' && ( clean === '' || clean === 'fake' ) ) ) &&
-                    sp.http_method.toUpperCase() === method.toUpperCase()
-            ) ??
-            selectedItem.schema_payloads.find(
-                ( sp ) => sp.sub_path === clean || sp.sub_path === base || ( sp.sub_path === '' && ( clean === '' || clean === 'fake' ) )
-            ) ??
-            null
-        );
-    }, [ selectedItem, cleanSubPath, method ] );
-
-    const selectedEndpointValue = useMemo( () =>
-    {
-        const clean = cleanSubPath.split( '?' )[ 0 ].replace( /^\/+|\/+$/g, '' );
-        const foundIdx = availableEndpoints.findIndex(
-            ( ep ) =>
-                ep.sub_path.replace( /^\/+/, '' ) === clean &&
-                ep.method.toUpperCase() === method.toUpperCase()
-        );
-        return foundIdx >= 0 ? String( foundIdx ) : undefined;
-    }, [ availableEndpoints, cleanSubPath, method ] );
-
-    const isFakeModeActive = useMemo( () =>
-    {
-        const hasFakeString =
-            subPath.toLowerCase().includes( 'fake' ) ||
-            subPath.toLowerCase().includes( 'mock' );
-
-        if ( activeEndpointSchema )
-        {
-            return Boolean( activeEndpointSchema.is_mock_enabled ) || ( hasFakeString && Boolean( activeEndpointSchema.mock_response ) );
-        }
-
-        return hasFakeString;
-    }, [ activeEndpointSchema, subPath ] );
+    const selectedItem = getSelectedItem();
+    const cleanSubPath = getCleanSubPath();
+    const requestUrlPath = getRequestUrlPath();
+    const fullRequestUrl = getFullRequestUrl( origin );
+    const availableEndpoints = getAvailableEndpoints();
+    const activeEndpointSchema = getActiveEndpointSchema();
+    const selectedEndpointValue = getSelectedEndpointValue();
+    const isFakeModeActive = getIsFakeModeActive();
+    const curlCommand = getCurlCommand( origin );
 
     const handleSelectEndpoint = ( subPathVal: string, methodVal?: string ) =>
     {
-        setSubPath( subPathVal );
-        if ( methodVal && [ 'GET', 'POST', 'PUT', 'PATCH', 'DELETE' ].includes( methodVal.toUpperCase() ) )
-        {
-            setMethod( methodVal.toUpperCase() as HttpMethod );
-        }
+        selectEndpoint( subPathVal, methodVal );
         toast.info( `Endpoint dipilih: ${ methodVal || method } /${ subPathVal || '(root)' }` );
     };
-
-    const [ isTogglingMock, setIsTogglingMock ] = useState<boolean>( false );
 
     const handleToggleActiveMock = ( checked: boolean ) =>
     {
@@ -358,23 +226,6 @@ export default function Sandbox ( { itemShorts }: Props )
                 },
             }
         );
-    };
-
-    const curlCommand = `curl -X ${ method } "${ fullRequestUrl }" \\\n  -H "Authorization: Bearer ${ token }"${ [ 'POST', 'PUT', 'PATCH' ].includes( method ) && requestBody
-        ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${ requestBody.replace( /'/g, "'\\''" ) }'`
-        : ''
-        }`;
-
-    const handleSelectPreset = ( id: string ) =>
-    {
-        setSelectedItemId( id );
-        const item = itemShorts.find( ( i ) => i.id.toString() === id );
-        if ( item )
-        {
-            setShortCode( item.short_url );
-            setToken( item.short_token );
-            setSubPath( '' );
-        }
     };
 
     const handleSendRequest = async ( bypassCache: boolean = false ) =>
@@ -510,15 +361,6 @@ export default function Sandbox ( { itemShorts }: Props )
         }
     };
 
-    const [ isSchemaModalOpen, setIsSchemaModalOpen ] = useState( false );
-
-    const handleOpenGenerateSchema = () =>
-    {
-        if ( !response ) return;
-        setIsSchemaModalOpen( true );
-    };
-
-
     const getMethodColor = ( m: HttpMethod ) =>
     {
         switch ( m )
@@ -565,7 +407,7 @@ export default function Sandbox ( { itemShorts }: Props )
                                 <select
                                     id="preset-select"
                                     value={ selectedItemId }
-                                    onChange={ ( e ) => handleSelectPreset( e.target.value ) }
+                                    onChange={ ( e ) => selectPreset( e.target.value ) }
                                     className="border-input bg-background ring-offset-background text-xs h-9 rounded-md border px-3 py-1 font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-primary"
                                 >
                                     { itemShorts.map( ( item ) => (
@@ -659,19 +501,20 @@ export default function Sandbox ( { itemShorts }: Props )
                                     ) }
                                 </div>
                                 <div className="flex flex-col sm:flex-row gap-2">
-                                    <select
+                                    <Select
                                         value={ method }
-                                        onChange={ ( e ) => setMethod( e.target.value as HttpMethod ) }
-                                        className={ `font-semibold text-xs border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary ${ getMethodColor(
-                                            method
-                                        ) }` }
+                                        onOpenChange={ ( e ) => setMethod( e.target.value as HttpMethod ) }
+                                        className={ getMethodColor( method ) }
                                     >
-                                        <option value="GET">GET</option>
-                                        <option value="POST">POST</option>
-                                        <option value="PUT">PUT</option>
-                                        <option value="PATCH">PATCH</option>
-                                        <option value="DELETE">DELETE</option>
-                                    </select>
+                                        <SelectValue placeholder="Select a method" />
+                                        <SelectContent>
+                                            <SelectItem value="GET">GET</SelectItem>
+                                            <SelectItem value="POST">POST</SelectItem>
+                                            <SelectItem value="PUT">PUT</SelectItem>
+                                            <SelectItem value="PATCH">PATCH</SelectItem>
+                                            <SelectItem value="DELETE">DELETE</SelectItem>
+                                        </SelectContent>
+                                    </Select>
 
                                     {/* Path & Sub-path Input */ }
                                     <div className="flex-1 flex items-center border rounded-md bg-background px-3 py-1.5 text-sm shadow-xs">
@@ -873,25 +716,16 @@ export default function Sandbox ( { itemShorts }: Props )
                     {/* Right Column: Live Response Inspector (5 cols) */ }
                     <div className="lg:col-span-5 flex flex-col gap-4">
                         <SandboxResponseInspector
-                            response={ response }
-                            savedSchemaInfo={ savedSchemaInfo }
-                            selectedItem={ selectedItem }
-                            onOpenGenerateSchema={ handleOpenGenerateSchema }
+                            onOpenGenerateSchema={ () => setModalOpen( true ) }
                         />
                     </div>
                 </div>
             </div>
 
             {/* Generate Schema & Mock Payload Modal */ }
-            <SandboxGenerateSchemaModal
-                open={ isSchemaModalOpen }
-                onOpenChange={ setIsSchemaModalOpen }
-                selectedItem={ selectedItem }
-                method={ method }
-                shortCode={ shortCode }
-                cleanSubPath={ cleanSubPath }
-                responseBody={ response?.body || '' }
-                responseStatus={ response?.status || 200 }
+            <GenerateSchemaModal
+                open={ modalOpen }
+                onOpenChange={ setModalOpen }
             />
         </>
     );

@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Data\StoreMasterUrlData;
-use App\Data\UpdateMasterUrlData;
+use App\Data\Validate\StoreMasterUrlData;
+use App\Data\Validate\UpdateMasterUrlData;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
@@ -21,6 +21,21 @@ class MasterUrlServiceTest extends TestCase
     {
         parent::setUp();
         $this->service = new MasterUrlService;
+    }
+
+    public function test_get_master_urls_list_returns_ordered_master_urls(): void
+    {
+        $m3 = MasterUrl::factory()->create(['original_name' => 'Zebra Service']);
+        $m1 = MasterUrl::factory()->create(['original_name' => 'Alpha Service']);
+        $m2 = MasterUrl::factory()->create(['original_name' => 'Beta Service']);
+
+        $list = $this->service->getMasterUrlsList();
+
+        $this->assertCount(3, $list);
+        $this->assertSame(['Alpha Service', 'Beta Service', 'Zebra Service'], $list->pluck('original_name')->all());
+        $this->assertArrayHasKey('id', $list->first()->toArray());
+        $this->assertArrayHasKey('original_name', $list->first()->toArray());
+        $this->assertArrayHasKey('original_url', $list->first()->toArray());
     }
 
     public function test_get_paginated_master_urls_returns_paginated_results_with_visible_tokens(): void

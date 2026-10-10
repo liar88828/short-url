@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Data\StoreMasterUrlData;
-use App\Data\UpdateMasterUrlData;
+use App\Data\Validate\StoreMasterUrlData;
+use App\Data\Validate\UpdateMasterUrlData;
 use App\Http\Controllers\MasterUrlController;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;

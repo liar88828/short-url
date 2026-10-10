@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSandboxStore } from '@/stores/use-sandbox-store';
 import { Head, Link, router } from '@inertiajs/react';
 import useSWR from 'swr';
 import { dashboard, sandbox } from '@/routes';
@@ -51,19 +52,23 @@ export default function ItemShortSchemas ( { itemShort: initialItemShort, schema
     const itemShort = data?.itemShort ?? initialItemShort;
     const schemas = data?.schemas ?? initialSchemas;
 
+    const sandboxStore = useSandboxStore();
     const [ modalOpen, setModalOpen ] = useState( false );
-    const [ editingSchema, setEditingSchema ] = useState<SchemaPayload | null>( null );
     const [ deletingId, setDeletingId ] = useState<number | null>( null );
 
     const openCreateModal = () =>
     {
-        setEditingSchema( null );
+        sandboxStore.setSelectedItemOverride( itemShort );
+        sandboxStore.setEditingSchema( null );
         setModalOpen( true );
     };
 
     const openEditModal = ( schema: SchemaPayload ) =>
     {
-        setEditingSchema( schema );
+        sandboxStore.setSelectedItemOverride( itemShort );
+        sandboxStore.setSubPath( schema.sub_path ?? '' );
+        sandboxStore.setMethod( schema.http_method as any );
+        sandboxStore.setEditingSchema( schema );
         setModalOpen( true );
     };
 
@@ -351,8 +356,6 @@ export default function ItemShortSchemas ( { itemShort: initialItemShort, schema
             <SandboxGenerateSchemaModal
                 open={ modalOpen }
                 onOpenChange={ setModalOpen }
-                itemShort={ itemShort }
-                editingSchema={ editingSchema }
                 onSuccess={ () => mutate() }
             />
         </>

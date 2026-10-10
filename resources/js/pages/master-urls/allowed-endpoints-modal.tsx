@@ -32,8 +32,10 @@ import
         XIcon,
         ExternalLinkIcon,
     } from 'lucide-react';
-import { store as storeSchemaPayload, destroy as destroySchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
+import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { updateAllowedEndpoints, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
+import { useSchemaPayload } from '@/hooks/use-schema-payload';
+import { Select, SelectItem } from '@/components/ui/select';
 
 interface AllowedEndpointsModalProps {
     item: ItemShort | null;
@@ -48,6 +50,7 @@ export function AllowedEndpointsModal({
 }: AllowedEndpointsModalProps) {
     if (!item) return null;
 
+    const { deleteSchemaPayload } = useSchemaPayload();
     const [activeTab, setActiveTab] = useState<'list' | 'add' | 'whitelist'>('list');
     const [previewSchema, setPreviewSchema] = useState<SchemaPayload | null>(null);
 
@@ -178,12 +181,7 @@ export function AllowedEndpointsModal({
     };
 
     const handleDeleteEndpointSchema = (schemaId: number) => {
-        if (confirm('Yakin ingin menghapus Endpoint & Response Schema ini dari database?')) {
-            router.delete(destroySchemaPayload(schemaId).url, {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Endpoint & Response Schema berhasil dihapus.'),
-            });
-        }
+        deleteSchemaPayload( schemaId );
     };
 
     const handleAddWhitelist = (valToAdd?: string) => {
@@ -245,7 +243,6 @@ export function AllowedEndpointsModal({
 
                     {previewSchema && (
                         <div className="flex flex-col gap-4 py-2">
-                            {/* Response Schema */}
                             <div className="flex flex-col gap-1.5">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
@@ -452,17 +449,16 @@ export function AllowedEndpointsModal({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="flex flex-col gap-1.5">
                                     <Label className="text-xs">HTTP Method</Label>
-                                    <select
+                                    <Select
                                         value={newMethod}
-                                        onChange={(e) => setNewMethod(e.target.value)}
-                                        className="h-9 px-3 rounded-md border bg-background text-xs font-mono"
+                                        onValueChange={ setNewMethod }
                                     >
-                                        <option value="GET">GET</option>
-                                        <option value="POST">POST</option>
-                                        <option value="PUT">PUT</option>
-                                        <option value="PATCH">PATCH</option>
-                                        <option value="DELETE">DELETE</option>
-                                    </select>
+                                        <SelectItem value="GET">GET</SelectItem>
+                                        <SelectItem value="POST">POST</SelectItem>
+                                        <SelectItem value="PUT">PUT</SelectItem>
+                                        <SelectItem value="PATCH">PATCH</SelectItem>
+                                        <SelectItem value="DELETE">DELETE</SelectItem>
+                                    </Select>
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">

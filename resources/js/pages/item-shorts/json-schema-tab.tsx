@@ -2,32 +2,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { FileCodeIcon, SparklesIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { useSchemaFormStore } from '@/stores/use-schema-form-store';
 
 export interface JsonSchemaTabProps {
-    generatedSchemaJson: string;
-    setGeneratedSchemaJson: (value: string) => void;
     className?: string;
 }
 
-export function JsonSchemaTab({
-    generatedSchemaJson,
-    setGeneratedSchemaJson,
-    className = '',
-}: JsonSchemaTabProps) {
-    function handleFormatJson() {
-        if (!generatedSchemaJson.trim()) {
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(generatedSchemaJson);
-            setGeneratedSchemaJson(JSON.stringify(parsed, null, 2));
-            toast.success('Format JSON Schema berhasil.');
-        } catch {
-            toast.error('JSON Schema tidak valid.');
-        }
-    }
+export function JsonSchemaTab({ className = '' }: JsonSchemaTabProps) {
+    const { generatedSchemaJson, setGeneratedSchemaJson, formatGeneratedSchemaJson } = useSchemaFormStore();
 
     return (
         <div className={`flex flex-col gap-2 ${className}`}>
@@ -42,7 +24,7 @@ export function JsonSchemaTab({
                         variant="ghost"
                         size="sm"
                         className="h-6 text-xs"
-                        onClick={handleFormatJson}
+                        onClick={formatGeneratedSchemaJson}
                     >
                         <SparklesIcon className="mr-1 h-3 w-3 text-primary" />
                         Format JSON

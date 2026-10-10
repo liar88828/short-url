@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Data\SchemaPayloadData;
-use App\Data\ToggleMockData;
+use App\Data\Validate\SchemaPayloadData;
+use App\Data\Validate\ToggleMockData;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;

@@ -2,38 +2,20 @@ import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useSandboxSchemaFormStore } from '@/stores/use-sandbox-schema-form-store';
 
 interface SandboxSchemaSettingsTabProps
 {
-    mockStatusCode: number;
-    setMockStatusCode: ( code: number ) => void;
-    schemaLabel: string;
-    setSchemaLabel: ( label: string ) => void;
-    schemaNotes: string;
-    setSchemaNotes: ( notes: string ) => void;
-    isMockEnabled: boolean;
-    setIsMockEnabled: ( enabled: boolean ) => void;
-    isValidated: boolean;
-    setIsValidated: ( validated: boolean ) => void;
     shortCode: string;
     cleanSubPath: string;
 }
 
 export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> = ( {
-    mockStatusCode,
-    setMockStatusCode,
-    schemaLabel,
-    setSchemaLabel,
-    schemaNotes,
-    setSchemaNotes,
-    isMockEnabled,
-    setIsMockEnabled,
-    isValidated,
-    setIsValidated,
     shortCode,
     cleanSubPath,
 } ) =>
 {
+    const { form, setFormField } = useSandboxSchemaFormStore();
     return (
         <div className="flex flex-col gap-4 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -44,8 +26,8 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                     <Input
                         id="mock-status"
                         type="number"
-                        value={ mockStatusCode }
-                        onChange={ ( e ) => setMockStatusCode( parseInt( e.target.value ) || 200 ) }
+                        value={ form.mockStatusCode }
+                        onChange={ ( e ) => setFormField( 'mockStatusCode', parseInt( e.target.value ) || 200 ) }
                         className="font-mono text-xs"
                         min={ 100 }
                         max={ 599 }
@@ -59,8 +41,8 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                     <Input
                         id="schema-label"
                         type="text"
-                        value={ schemaLabel }
-                        onChange={ ( e ) => setSchemaLabel( e.target.value ) }
+                        value={ form.schemaLabel }
+                        onChange={ ( e ) => setFormField( 'schemaLabel', e.target.value ) }
                         placeholder="Contoh: Master Program Studi"
                         className="text-xs"
                     />
@@ -74,8 +56,8 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                 <textarea
                     id="schema-notes"
                     rows={ 3 }
-                    value={ schemaNotes }
-                    onChange={ ( e ) => setSchemaNotes( e.target.value ) }
+                    value={ form.schemaNotes }
+                    onChange={ ( e ) => setFormField( 'schemaNotes', e.target.value ) }
                     className="text-xs bg-background border rounded-md p-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
                     placeholder="Tambahkan catatan mengenai skema atau response ini..."
                 />
@@ -86,8 +68,8 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                 <div className="flex items-start gap-3">
                     <Checkbox
                         id="is-mock-enabled"
-                        checked={ isMockEnabled }
-                        onCheckedChange={ ( checked ) => setIsMockEnabled( Boolean( checked ) ) }
+                        checked={ form.isMockEnabled }
+                        onCheckedChange={ ( checked ) => setFormField( 'isMockEnabled', Boolean( checked ) ) }
                         className="mt-0.5"
                     />
                     <div className="flex flex-col">
@@ -103,8 +85,8 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                 <div className="flex items-start gap-3 border-t pt-3">
                     <Checkbox
                         id="is-validated"
-                        checked={ isValidated }
-                        onCheckedChange={ ( checked ) => setIsValidated( Boolean( checked ) ) }
+                        checked={ form.isValidated }
+                        onCheckedChange={ ( checked ) => setFormField( 'isValidated', Boolean( checked ) ) }
                         className="mt-0.5"
                     />
                     <div className="flex flex-col">

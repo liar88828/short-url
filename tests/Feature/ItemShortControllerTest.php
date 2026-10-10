@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Data\StoreItemShortData;
-use App\Data\UpdateItemShortData;
+use App\Data\Validate\StoreItemShortData;
+use App\Data\Validate\UpdateItemShortData;
 use App\Http\Controllers\ItemShortController;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;

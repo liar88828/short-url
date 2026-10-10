@@ -2,14 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Data\FakerDefinitionData;
+use App\Data\Validate\FakerDefinitionData;
 use App\Http\Controllers\FakerDefinitionController;
 use App\Models\FakerDefinition;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
 use App\Models\User;
-use App\Services\DynamicMockGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -110,8 +109,7 @@ class FakerDefinitionControllerTest extends TestCase
             'item_count' => 2,
         ]);
 
-        $generator = app(DynamicMockGeneratorService::class);
-        $response = $this->controller->generate($request, $generator);
+        $response = $this->controller->generate($request);
 
         $this->assertInstanceOf(JsonResponse::class, $response);
         $data = $response->getData(true);
@@ -132,8 +130,7 @@ class FakerDefinitionControllerTest extends TestCase
             'item_count' => 2,
         ]);
 
-        $generator = app(DynamicMockGeneratorService::class);
-        $response = $this->controller->generate($request, $generator);
+        $response = $this->controller->generate($request);
 
         $this->assertInstanceOf(JsonResponse::class, $response);
         $data = $response->getData(true);
@@ -143,9 +140,8 @@ class FakerDefinitionControllerTest extends TestCase
     public function test_generate_returns_fallback_when_no_data_found(): void
     {
         $request = Request::create('/', 'POST', []);
-        $generator = app(DynamicMockGeneratorService::class);
 
-        $response = $this->controller->generate($request, $generator);
+        $response = $this->controller->generate($request);
 
         $this->assertInstanceOf(JsonResponse::class, $response);
         $data = $response->getData(true);
@@ -162,8 +158,7 @@ class FakerDefinitionControllerTest extends TestCase
             'item_count' => 2,
         ]);
 
-        $generator = app(DynamicMockGeneratorService::class);
-        $response = $this->controller->generate($request, $generator);
+        $response = $this->controller->generate($request);
 
         $this->assertInstanceOf(JsonResponse::class, $response);
         $data = $response->getData(true);

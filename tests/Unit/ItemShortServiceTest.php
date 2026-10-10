@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Data\StoreItemShortData;
-use App\Data\UpdateItemShortData;
+use App\Data\Validate\StoreItemShortData;
+use App\Data\Validate\UpdateItemShortData;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
@@ -26,19 +26,18 @@ class ItemShortServiceTest extends TestCase
         $this->service = new ItemShortService;
     }
 
-    public function test_get_master_urls_list_returns_ordered_master_urls(): void
+    public function test_get_item_shorts_list_returns_ordered_item_shorts(): void
     {
-        $m3 = MasterUrl::factory()->create(['original_name' => 'Zebra Service']);
-        $m1 = MasterUrl::factory()->create(['original_name' => 'Alpha Service']);
-        $m2 = MasterUrl::factory()->create(['original_name' => 'Beta Service']);
+        $master = MasterUrl::factory()->create();
+        $i3 = ItemShort::factory()->create(['master_url_id' => $master->id, 'short_name' => 'Zebra Endpoint']);
+        $i1 = ItemShort::factory()->create(['master_url_id' => $master->id, 'short_name' => 'Alpha Endpoint']);
+        $i2 = ItemShort::factory()->create(['master_url_id' => $master->id, 'short_name' => 'Beta Endpoint']);
 
-        $list = $this->service->getMasterUrlsList();
+        $list = $this->service->getItemShortsList();
 
         $this->assertCount(3, $list);
-        $this->assertSame(['Alpha Service', 'Beta Service', 'Zebra Service'], $list->pluck('original_name')->all());
-        $this->assertArrayHasKey('id', $list->first()->toArray());
-        $this->assertArrayHasKey('original_name', $list->first()->toArray());
-        $this->assertArrayHasKey('original_url', $list->first()->toArray());
+        $this->assertSame(['Alpha Endpoint', 'Beta Endpoint', 'Zebra Endpoint'], $list->pluck('short_name')->all());
+        $this->assertTrue($list->first()->relationLoaded('masterUrl'));
     }
 
     public function test_create_with_store_item_short_data(): void

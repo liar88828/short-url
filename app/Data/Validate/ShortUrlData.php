@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Data;
+namespace App\Data\Validate;
 
 use App\Models\ShortUrl;
 use Illuminate\Validation\Rule;

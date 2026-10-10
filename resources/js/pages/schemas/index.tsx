@@ -11,9 +11,6 @@ import { CopyButton } from '@/components/copy-button';
 import { Pagination } from '@/components/pagination';
 import { SchemaPayloadModal } from '@/pages/schemas/schema-payload-modal';
 import { LogDetailModal } from '@/pages/item-shorts/log-detail-modal';
-import { GenerateSchemaModal } from '@/pages/item-shorts/generate-schema-modal';
-import type { UrlAccessLog } from '@/pages/item-shorts/log-detail-modal';
-import type { UrlAccessLog as GenerateSourceLog } from '@/pages/item-shorts/generate-schema-modal';
 import { generateFakeDataFromSchema, detectMockRowCount } from '@/lib/json-schema';
 import { toast } from 'sonner';
 import
@@ -36,7 +33,11 @@ import
     RefreshCwIcon,
     Wand2Icon,
 } from 'lucide-react';
-import type { ItemShort, SchemaPayload, PaginatedData } from '@/types';
+import type { ItemShort, SchemaPayload, PaginatedData, UrlAccessLog } from '@/types';
+import GenerateSchemaModal, { getMethodColor } from '../sandbox/sandbox-generate-schema-modal';
+import { Select, SelectContent, SelectItem } from '@/components/ui/select';
+import { Table, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { T } from 'node_modules/swr/dist/types-l2s7dphv';
 
 type Props = {
     schemas: PaginatedData<SchemaPayload>;
@@ -55,26 +56,6 @@ type Props = {
     };
 };
 
-function MethodBadge ( { method }: { method: string } )
-{
-    const m = method.toUpperCase();
-    const colors: Record<string, string> = {
-        GET: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-        POST: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-        PUT: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-        PATCH: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-        DELETE: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
-    };
-
-    return (
-        <span
-            className={ `inline-flex items-center font-mono text-[11px] font-semibold px-2 py-0.5 rounded border ${ colors[ m ] ?? 'bg-muted text-muted-foreground border-border'
-                }` }
-        >
-            { m }
-        </span>
-    );
-}
 
 export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: Props )
 {
@@ -87,53 +68,23 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
     const [ selectedLog, setSelectedLog ] = useState<UrlAccessLog | null>( null );
     const [ logItemShort, setLogItemShort ] = useState<ItemShort | null>( null );
     const [ isSchemaModalOpen, setIsSchemaModalOpen ] = useState( false );
-    const [ schemaModalSourceLog, setSchemaModalSourceLog ] = useState<GenerateSourceLog | null>( null );
+    const [ schemaModalSourceLog, setSchemaModalSourceLog ] = useState<UrlAccessLog | null>( null );
 
     const openGenerateSchemaModal = ( log: UrlAccessLog ) =>
     {
         setSelectedLog( null );
-        setSchemaModalSourceLog( {
-            id: log.id,
-            item_short_id: log.item_short_id ?? logItemShort?.id ?? 0,
-            http_method: log.http_method,
-            sub_path: log.sub_path,
-            request_ip: log.ip_address ?? '127.0.0.1',
-            request_user_agent: log.user_agent,
-            request_headers: null,
-            request_payload: null,
-            response_status: log.response_status,
-            response_headers: null,
-            response_payload: log.response_payload,
-            response_duration_ms: log.duration_ms,
-            failure_reason: log.failure_reason,
-            accessed_at: log.accessed_at,
-        } );
+        setSchemaModalSourceLog( log );
         setIsSchemaModalOpen( true );
     };
 
-    const openGenerateSchemaForSchema = ( schema: SchemaPayload ) =>
-    {
-        const parentItem = itemShorts.find( ( i ) => i.id === schema.item_short_id ) ?? schema.item_short ?? null;
-        if ( !parentItem ) return;
-        setLogItemShort( parentItem );
-        setSchemaModalSourceLog( {
-            id: 0,
-            item_short_id: parentItem.id,
-            http_method: schema.http_method,
-            sub_path: schema.sub_path,
-            request_ip: '127.0.0.1',
-            request_user_agent: null,
-            request_headers: null,
-            request_payload: null,
-            response_status: schema.mock_status_code || 200,
-            response_headers: null,
-            response_payload: schema.mock_response ? JSON.stringify( schema.mock_response, null, 2 ) : null,
-            response_duration_ms: null,
-            failure_reason: null,
-            accessed_at: schema.updated_at || schema.created_at || new Date().toISOString(),
-        } );
-        setIsSchemaModalOpen( true );
-    };
+    // const openGenerateSchemaForSchema = ( schema: SchemaPayload ) =>
+    // {
+    //     const parentItem = itemShorts.find( ( i ) => i.id === schema.item_short_id ) ?? schema.item_short ?? null;
+    //     if ( !parentItem ) return;
+    //     setLogItemShort( parentItem );
+    //     setSchemaModalSourceLog( schema         );
+    //     setIsSchemaModalOpen( true );
+    // };
 
     const [ search, setSearch ] = useState( filters.search );
     const [ method, setMethod ] = useState( filters.method );
@@ -176,32 +127,6 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
         );
     };
 
-    const handleUpdateRowCount = ( schema: SchemaPayload, count: number ) =>
-    {
-        setTogglingId( schema.id );
-        const newMockData = generateFakeDataFromSchema( schema.response_schema, undefined, 0, count );
-        router.patch(
-            toggleSchemaMock( schema.id ).url,
-            {
-                is_mock_enabled: true,
-                mock_response: newMockData,
-            } as never,
-            {
-                preserveScroll: true,
-                onSuccess: () =>
-                {
-                    setTogglingId( null );
-                    toast.success( `Data Fake disimpan ke database dengan ${ count } baris data.` );
-                },
-                onError: () =>
-                {
-                    setTogglingId( null );
-                    toast.error( 'Gagal memperbarui data fake ke database.' );
-                },
-            }
-        );
-    };
-
     const handleToggleFaker = ( schema: SchemaPayload, useFaker: boolean ) =>
     {
         setTogglingId( schema.id );
@@ -226,6 +151,32 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                 {
                     setTogglingId( null );
                     toast.error( 'Gagal mengubah mode Faker generator.' );
+                },
+            }
+        );
+    };
+
+    const handleUpdateRowCount = ( schema: SchemaPayload, count: number ) =>
+    {
+        setTogglingId( schema.id );
+        const newMockData = generateFakeDataFromSchema( schema.response_schema, undefined, 0, count );
+        router.patch(
+            toggleSchemaMock( schema.id ).url,
+            {
+                is_mock_enabled: true,
+                mock_response: newMockData,
+            } as never,
+            {
+                preserveScroll: true,
+                onSuccess: () =>
+                {
+                    setTogglingId( null );
+                    toast.success( `Data Fake disimpan ke database dengan ${ count } baris data.` );
+                },
+                onError: () =>
+                {
+                    setTogglingId( null );
+                    toast.error( 'Gagal memperbarui data fake ke database.' );
                 },
             }
         );
@@ -322,10 +273,12 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
             ) }
 
             {/* Schema Generator & Fake Mock Dialog */ }
+            {/* Schema Generator & Fake Mock Dialog */ }
             { isSchemaModalOpen && logItemShort && (
                 <GenerateSchemaModal
+                    mode="log"
                     open={ isSchemaModalOpen }
-                    onClose={ () => setIsSchemaModalOpen( false ) }
+                    onOpenChange={ setIsSchemaModalOpen }
                     itemShort={ logItemShort }
                     sourceLog={ schemaModalSourceLog }
                 />
@@ -432,43 +385,35 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                         />
                     </div>
 
-                    <select
-                        value={ method }
-                        onChange={ ( e ) => setMethod( e.target.value ) }
-                        className="h-9 px-3 rounded-md border bg-background text-xs"
-                    >
-                        <option value="">Semua HTTP Method</option>
-                        <option value="GET">GET</option>
-                        <option value="POST">POST</option>
-                        <option value="PUT">PUT</option>
-                        <option value="PATCH">PATCH</option>
-                        <option value="DELETE">DELETE</option>
-                    </select>
+                    <Select value={ method } onValueChange={ ( e ) => setMethod( e ) }>
+                        <SelectItem value="">Semua HTTP Select</SelectItem>
+                        <SelectContent>
+                            <SelectItem value="GET">GET</SelectItem>
+                            <SelectItem value="POST">POST</SelectItem>
+                            <SelectItem value="PUT">PUT</SelectItem>
+                            <SelectItem value="PATCH">PATCH</SelectItem>
+                            <SelectItem value="DELETE">DELETE</SelectItem>
+                        </SelectContent>
+                    </Select>
 
-                    <select
-                        value={ itemShortId }
-                        onChange={ ( e ) => setItemShortId( e.target.value ) }
-                        className="h-9 px-3 rounded-md border bg-background text-xs max-w-[200px]"
-                    >
-                        <option value="">Semua Short URL Gateway</option>
+                    <Select value={ itemShortId } onValueChange={ ( e ) => setItemShortId( e ) }>
+                        <SelectItem value="">Semua Short URL Gateway</SelectItem>
                         { itemShorts.map( ( i ) => (
-                            <option key={ i.id } value={ i.id }>
+                            <SelectItem key={ i.id } value={ i.id + '' }>
                                 /{ i.short_url } ({ i.short_name })
-                            </option>
+                            </SelectItem>
                         ) ) }
-                    </select>
+                    </Select>
 
-                    <select
-                        value={ mockStatus }
-                        onChange={ ( e ) => setMockStatus( e.target.value ) }
-                        className="h-9 px-3 rounded-md border bg-background text-xs"
-                    >
-                        <option value="">Semua Status Mock</option>
-                        <option value="mock_enabled">Mock Aktif</option>
-                        <option value="mock_disabled">Mock Non-Aktif</option>
-                        <option value="validated">Terverifikasi</option>
-                        <option value="unvalidated">Belum Terverifikasi</option>
-                    </select>
+                    <Select value={ mockStatus } onValueChange={ ( e ) => setMockStatus( e ) }>
+                        <SelectItem value="">Semua Status Mock</SelectItem>
+                        <SelectContent>
+                            <SelectItem value="mock_enabled">Mock Aktif</SelectItem>
+                            <SelectItem value="mock_disabled">Mock Non-Aktif</SelectItem>
+                            <SelectItem value="validated">Terverifikasi</SelectItem>
+                            <SelectItem value="unvalidated">Belum Terverifikasi</SelectItem>
+                        </SelectContent>
+                    </Select>
 
                     <Button type="submit" size="sm" className="h-9">
                         Filter
@@ -484,19 +429,19 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                 {/* Schemas List Table */ }
                 <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-xs text-left">
-                            <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b">
-                                <tr>
-                                    <th className="py-3 px-4 font-semibold">Gateway &amp; Endpoint</th>
-                                    <th className="py-3 px-4 font-semibold">Method</th>
-                                    <th className="py-3 px-4 font-semibold">Gateway Switch (Real vs Fake)</th>
-                                    <th className="py-3 px-4 font-semibold text-center">Use Faker</th>
-                                    <th className="py-3 px-4 font-semibold">Status Schema</th>
-                                    <th className="py-3 px-4 font-semibold">Validasi</th>
-                                    <th className="py-3 px-4 font-semibold">Log Hits</th>
-                                    <th className="py-3 px-4 font-semibold text-right">Aksi</th>
-                                </tr>
-                            </thead>
+                        <TableHeader className="w-full text-xs text-left">
+                            <TableHeader className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b">
+                                <TableRow>
+                                    <TableHead className="py-3 px-4 font-semibold">Gateway &amp; Endpoint</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold">Method</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold">Gateway Switch (Real vs Fake)</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold text-center">Use Faker</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold">Status Schema</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold">Validasi</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold">Log Hits</TableHead>
+                                    <TableHead className="py-3 px-4 font-semibold text-right">Aksi</TableHead>
+                                </TableRow>
+                            </TableHeader>
                             <tbody className="divide-y divide-border">
                                 { schemas.data.length === 0 ? (
                                     <tr>
@@ -554,7 +499,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
 
                                                 {/* Method */ }
                                                 <td className="py-3 px-4 whitespace-nowrap">
-                                                    <MethodBadge method={ schema.http_method } />
+                                                    <Badge className={ getMethodColor( schema.http_method ) }>{ schema.http_method }</Badge>
                                                 </td>
 
                                                 {/* Gateway Switch (Real vs Fake Mock) */ }
@@ -785,7 +730,7 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                                     } )
                                 ) }
                             </tbody>
-                        </table>
+                        </TableHeader>
                     </div>
 
                     {/* Pagination */ }

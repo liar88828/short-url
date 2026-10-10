@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Data\SchemaPayloadData;
-use App\Data\ToggleMockData;
+use App\Data\Validate\SchemaPayloadData;
+use App\Data\Validate\ToggleMockData;
 use App\Models\ItemShort;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;

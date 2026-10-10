@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { index as masterIndex, create as masterCreate, edit as masterEdit, destroy as masterDestroy } from '@/actions/App/Http/Controllers/MasterUrlController';
-import { create as itemCreate, edit as itemEdit, destroy as itemDestroy, logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
+import { Head, Link } from '@inertiajs/react';
+import { index as masterIndex, create as masterCreate, edit as masterEdit } from '@/actions/App/Http/Controllers/MasterUrlController';
+import { create as itemCreate, edit as itemEdit, logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
 import { dashboard } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CopyButton } from '@/components/copy-button';
 import { AllowedEndpointsModal } from '@/pages/master-urls/allowed-endpoints-modal';
 import { ItemDetailModal } from './item-detail-modal';
+import { useItemShort, isExpired } from '@/hooks/use-item-short';
+import { useMasterUrl } from '@/hooks/use-master-url';
 import
     {
         PlusIcon,
@@ -40,28 +42,8 @@ export default function MasterUrlIndex ( { masterUrls }: Props )
 {
     const [ selectedItem, setSelectedItem ] = useState<{ item: ItemShort; master: MasterUrl } | null>( null );
     const [ managingEndpointsItem, setManagingEndpointsItem ] = useState<ItemShort | null>( null );
-
-    function handleDeleteMaster ( id: number )
-    {
-        if ( confirm( 'Yakin ingin menghapus Master URL ini beserta semua short item terkait?' ) )
-        {
-            router.delete( masterDestroy( id ).url );
-        }
-    }
-
-    function handleDeleteItem ( id: number )
-    {
-        if ( confirm( 'Yakin ingin menghapus Short URL item ini?' ) )
-        {
-            router.delete( itemDestroy( id ).url );
-        }
-    }
-
-    function isExpired ( expiredAt: string | null ): boolean
-    {
-        if ( !expiredAt ) return false;
-        return new Date( expiredAt ) < new Date();
-    }
+    const { deleteItem: handleDeleteItem } = useItemShort();
+    const { deleteMaster: handleDeleteMaster } = useMasterUrl();
 
     return (
         <>

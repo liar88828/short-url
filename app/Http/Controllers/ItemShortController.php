@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\StoreItemShortData;
-use App\Data\UpdateItemShortData;
+use App\Data\Validate\StoreItemShortData;
+use App\Data\Validate\UpdateItemShortData;
 use App\Models\ItemShort;
 use App\Models\UrlAccessLog;
 use App\Services\ItemShortService;
+use App\Services\MasterUrlService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,8 @@ use Inertia\Response;
 class ItemShortController extends Controller
 {
     public function __construct(
-        public ItemShortService $itemShortService
+        public ItemShortService $itemShortService,
+        public MasterUrlService $masterUrlService,
     ) {}
 
     /**
@@ -24,7 +26,7 @@ class ItemShortController extends Controller
      */
     public function create(Request $request): Response
     {
-        $masterUrls = $this->itemShortService->getMasterUrlsList();
+        $masterUrls = $this->masterUrlService->getMasterUrlsList();
         $selectedMasterUrlId = $request->query('master_url_id') ? (int) $request->query('master_url_id') : null;
 
         return Inertia::render('item-shorts/create', [
@@ -49,7 +51,7 @@ class ItemShortController extends Controller
      */
     public function edit(ItemShort $itemShort): Response
     {
-        $masterUrls = $this->itemShortService->getMasterUrlsList();
+        $masterUrls = $this->masterUrlService->getMasterUrlsList();
 
         return Inertia::render('item-shorts/edit', [
             'itemShort' => $itemShort->makeVisible(['short_token']),
@@ -119,12 +121,12 @@ class ItemShortController extends Controller
         return Inertia::render('item-shorts/logs', [
             'itemShort' => $itemShort->makeVisible(['short_token']),
             'logs' => $logs,
+            'stats' => $stats,
             'filters' => [
                 'search' => (string) $request->query('search', ''),
                 'method' => (string) $request->query('method', ''),
                 'status' => (string) $request->query('status', ''),
             ],
-            'stats' => $stats,
         ]);
     }
 

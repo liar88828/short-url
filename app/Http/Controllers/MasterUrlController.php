@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\StoreMasterUrlData;
-use App\Data\UpdateMasterUrlData;
+use App\Data\Validate\StoreMasterUrlData;
+use App\Data\Validate\UpdateMasterUrlData;
 use App\Models\MasterUrl;
 use App\Services\MasterUrlService;
 use Illuminate\Http\RedirectResponse;

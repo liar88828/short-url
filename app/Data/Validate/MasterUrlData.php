@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Data;
+namespace App\Data\Validate;
 
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
-class StoreMasterUrlData extends Data
+class MasterUrlData extends Data
 {
     public function __construct(
         public string $original_name,

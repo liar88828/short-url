@@ -2,10 +2,9 @@
 
 namespace App\Services;
 
-use App\Data\StoreItemShortData;
-use App\Data\UpdateItemShortData;
+use App\Data\Validate\StoreItemShortData;
+use App\Data\Validate\UpdateItemShortData;
 use App\Models\ItemShort;
-use App\Models\MasterUrl;
 use App\Models\UrlAccessLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,13 +12,15 @@ use Illuminate\Database\Eloquent\Collection;
 class ItemShortService
 {
     /**
-     * Get list of master URLs for dropdown / selection.
+     * Get list of item shorts with master URLs for dropdown selection in views.
+     *
+     * @return Collection<int, ItemShort>
      */
-    public function getMasterUrlsList(): Collection
+    public function getItemShortsList(): Collection
     {
-        return MasterUrl::select('id', 'original_name', 'original_url')
-            ->orderBy('original_name')
-            ->get();
+        return ItemShort::with('masterUrl:id,original_name,original_url')
+            ->orderBy('short_name')
+            ->get(['id', 'master_url_id', 'short_name', 'short_url', 'allow_method']);
     }
 
     /**
@@ -70,11 +71,6 @@ class ItemShortService
         return (bool) $itemShort->delete();
     }
 
-    /**
-     * Get paginated access logs for an item short with filtering.
-     *
-     * @param  array{method?: ?string, status?: ?string, search?: ?string}  $filters
-     */
     /**
      * Get paginated access logs for an item short with filtering.
      *

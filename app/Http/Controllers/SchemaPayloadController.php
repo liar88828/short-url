@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\SchemaPayloadData;
-use App\Data\ToggleMockData;
-use App\Models\ItemShort;
+use App\Data\Validate\SchemaPayloadData;
+use App\Data\Validate\ToggleMockData;
 use App\Models\SchemaPayload;
+use App\Services\ItemShortService;
 use App\Services\SchemaPayloadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +16,8 @@ use Inertia\Response;
 class SchemaPayloadController extends Controller
 {
     public function __construct(
-        public SchemaPayloadService $schemaPayloadService
+        public SchemaPayloadService $schemaPayloadService,
+        public ItemShortService $itemShortService,
     ) {}
 
     /**
@@ -32,11 +33,7 @@ class SchemaPayloadController extends Controller
         ];
 
         $schemas = $this->schemaPayloadService->getPaginatedSchemas($filters);
-
-        $itemShorts = ItemShort::with('masterUrl:id,original_name,original_url')
-            ->orderBy('short_name')
-            ->get(['id', 'master_url_id', 'short_name', 'short_url', 'allow_method']);
-
+        $itemShorts = $this->itemShortService->getItemShortsList();
         $stats = $this->schemaPayloadService->getStats();
 
         return Inertia::render('schemas/index', [
