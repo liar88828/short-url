@@ -42,6 +42,9 @@ import
     DatabaseIcon,
     ServerIcon,
     RotateCcwIcon,
+    CheckCircle2Icon,
+    AlertCircleIcon,
+    AlertTriangleIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSchemaFormStore } from '@/stores/use-schema-form-store';
@@ -191,7 +194,7 @@ export function FakerFormTab ( {
             { key: 'age', fakerMethod: 'fake()->numberBetween(18, 30)' },
         ];
     } );
-console.log(fields)
+
     const [ isArrayWrapper, setIsArrayWrapper ] = useState<boolean>( true );
     const [ arrayCount, setArrayCount ] = useState<number>( 3 );
     const [ newFieldKey, setNewFieldKey ] = useState<string>( '' );
@@ -250,10 +253,14 @@ console.log(fields)
     for ( const f of fields )
     {
         fieldMap[ f.key ] = f.fakerMethod;
+        if ( f.parentKey )
+        {
+            fieldMap[ `${ f.parentKey }.${ f.key }` ] = f.fakerMethod;
+        }
     }
 
-    // Generate PHP array code string for flat fields
-    const generatedFlatPhpCode = generatePhpArrayCode( fields );
+    // Generate PHP array code string for flat / structured fields
+    const generatedFlatPhpCode = generatePhpArrayCode( fields, arrayCounts );
 
     // Automatically recompute nested PHP code when fields, sample, or array counts change
     useEffect( () =>
@@ -361,10 +368,23 @@ console.log(fields)
                     }
                     if ( def.faker_fields && Array.isArray( def.faker_fields ) && def.faker_fields.length > 0 )
                     {
-                        setFields( def.faker_fields.map( ( f: any ) => ( {
-                            key: f.key,
-                            fakerMethod: f.faker_method || f.fakerMethod || 'fake()->word()',
-                        } ) ) );
+                        const schemaLeafs = generatedSchemaJson?.trim() ? ( () =>
+                        {
+                            try { return extractAllLeafFields( JSON.parse( generatedSchemaJson ) ); } catch { return []; }
+                        } )() : [];
+                        const schemaLeafMap = new Map( schemaLeafs.map( ( sl ) => [ sl.key, sl ] ) );
+
+                        setFields( def.faker_fields.map( ( f: any ) =>
+                        {
+                            const schemaMatch = schemaLeafMap.get( f.key );
+                            return {
+                                key: f.key,
+                                fakerMethod: f.faker_method || f.fakerMethod || 'fake()->word()',
+                                parentKey: f.parent_key || f.parentKey || schemaMatch?.parentKey || undefined,
+                                isArrayItem: f.is_array_item || f.isArrayItem || Boolean( f.parent_key || f.parentKey || schemaMatch?.parentKey ),
+                                depth: f.depth || schemaMatch?.depth || ( ( f.parent_key || f.parentKey || schemaMatch?.parentKey ) ? 1 : 0 ),
+                            };
+                        } ) );
                     }
                     if ( def.is_array !== undefined && def.is_array !== null )
                     {
@@ -389,11 +409,106 @@ console.log(fields)
         };
     }, [ itemShortId, schemaPayloadId, fakerDefinitionId, subPath, httpMethod ] );
 
+    // Real-time client-side validation for Faker configuration before saving
+    function validateForm ( countsToCheck: Record<string, number> = arrayCounts ): {
+        isValid: boolean;
+        errors: string[];
+        fieldErrors: Record<number, string>;
+        countErrors: Record<string, string>;
+    }
+    {
+        const errors: string[] = [];
+        const fieldErrors: Record<number, string> = {};
+        const countErrors: Record<string, string> = {};
+
+        if ( !fields || fields.length === 0 )
+        {
+            errors.push( 'Minimal harus ada 1 field Faker yang didefinisikan.' );
+        }
+
+        const seenKeys = new Map<string, number>();
+        fields.forEach( ( f, idx ) =>
+        {
+            const rawKey = f.key ? f.key.trim() : '';
+            if ( !rawKey )
+            {
+                const err = `Field #${ idx + 1 }: nama key tidak boleh kosong.`;
+                fieldErrors[ idx ] = err;
+                errors.push( err );
+                return;
+            }
+
+            const scopeKey = f.parentKey ? `${ f.parentKey }.${ rawKey }` : rawKey;
+            if ( seenKeys.has( scopeKey ) )
+            {
+                const prevIdx = seenKeys.get( scopeKey )! + 1;
+                const err = `Field '${ rawKey }' duplikat dengan baris #${ prevIdx }.`;
+                fieldErrors[ idx ] = err;
+                errors.push( err );
+            } else
+            {
+                seenKeys.set( scopeKey, idx );
+            }
+
+            if ( !f.fakerMethod || !f.fakerMethod.trim() )
+            {
+                const err = `Faker method untuk field '${ rawKey }' belum dipilih.`;
+                fieldErrors[ idx ] = err;
+                errors.push( err );
+            }
+        } );
+
+        Object.entries( countsToCheck ).forEach( ( [ parentName, count ] ) =>
+        {
+            if ( isNaN( count ) || count < 1 || count > 500 )
+            {
+                const err = `Max data untuk '${ parentName }' harus di antara 1 dan 500.`;
+                countErrors[ parentName ] = err;
+                errors.push( err );
+            }
+        } );
+
+        if ( sampleJsonInput.trim() )
+        {
+            try
+            {
+                JSON.parse( sampleJsonInput );
+            } catch
+            {
+                errors.push( 'Sample JSON tidak valid. Perbaiki format JSON di panel Sample.' );
+            }
+        }
+
+        return {
+            isValid: errors.length === 0,
+            errors,
+            fieldErrors,
+            countErrors,
+        };
+    }
+
+    const validation = validateForm( arrayCounts );
+
     const saveToServer = useCallback(
         async ( countsToSave: Record<string, number>, showToast: boolean = true ) =>
         {
-            if ( !itemShortId ) return;
-            if ( !fields || fields.length === 0 ) return;
+            if ( !itemShortId )
+            {
+                if ( showToast ) toast.error( 'Item Short ID tidak ditemukan. Pastikan item short telah dipilih.' );
+                return;
+            }
+
+            const check = validateForm( countsToSave );
+            if ( !check.isValid )
+            {
+                if ( showToast )
+                {
+                    toast.error( check.errors[ 0 ] );
+                }
+                setIsAutoSaving( false );
+                setIsSavingDb( false );
+                return;
+            }
 
             setIsAutoSaving( true );
 
@@ -418,6 +533,37 @@ console.log(fields)
                 const rawCount = Object.values( countsToSave )[ 0 ] ?? arrayCount ?? 3;
                 const validCount = Math.min( 500, Math.max( 1, Number( rawCount ) || 3 ) );
 
+                // Build hierarchical fieldMap for proper faker expression resolution
+                const currentFieldMap: Record<string, string> = {};
+                for ( const f of fields )
+                {
+                    const cleanKey = f.key ? f.key.trim() : '';
+                    if ( cleanKey )
+                    {
+                        currentFieldMap[ cleanKey ] = f.fakerMethod;
+                        if ( f.parentKey )
+                        {
+                            currentFieldMap[ `${ f.parentKey }.${ cleanKey }` ] = f.fakerMethod;
+                        }
+                    }
+                }
+
+                let codeToSave = '';
+                if ( sampleJsonInput.trim() )
+                {
+                    try
+                    {
+                        const parsed = JSON.parse( sampleJsonInput );
+                        codeToSave = inferPhpFakerCode( parsed, 0, currentFieldMap, countsToSave );
+                    } catch
+                    {
+                        codeToSave = generatePhpArrayCode( fields, countsToSave );
+                    }
+                } else
+                {
+                    codeToSave = generatePhpArrayCode( fields, countsToSave );
+                }
+
                 const payload = {
                     id: activeFakerDefId || undefined,
                     item_short_id: itemShortId,
@@ -426,14 +572,18 @@ console.log(fields)
                     sub_path: subPath ? subPath.replace( /^\/+/, '' ) : undefined,
                     http_method: ( httpMethod || 'GET' ).toUpperCase(),
                     faker_fields: fields.map( ( f ) => ( {
-                        key: f.key,
+                        key: f.key.trim(),
                         faker_method: f.fakerMethod,
+                        parent_key: f.parentKey || undefined,
+                        is_array_item: f.isArrayItem || Boolean( f.parentKey ),
+                        depth: f.depth || 0,
                     } ) ),
-                    php_code: previewTab === 'nested' ? ( nestedPhpCode || generatedFlatPhpCode ) : generatedFlatPhpCode,
+                    php_code: codeToSave,
                     sample_output: sampleOutput,
                     item_count: validCount,
                     is_array: isArrayWrapper,
                 };
+                  
 
                 const response = await fetch( '/faker-definitions', {
                     method: 'POST',
@@ -460,7 +610,7 @@ console.log(fields)
                     }
                     if ( showToast )
                     {
-                        toast.success( `Max Data (${ validCount } item) tersimpan di controller!` );
+                        toast.success( `Faker Definition & Max Data (${ validCount } item) tersimpan di database!` );
                     }
                 } else
                 {
@@ -469,14 +619,14 @@ console.log(fields)
                 }
             } catch ( err: any )
             {
-                // ignore
+                toast.error( `Gagal menyimpan: ${ err?.message || 'Network error' }` );
             } finally
             {
                 setIsAutoSaving( false );
                 setIsSavingDb( false );
             }
         },
-        [ itemShortId, fields, sampleJsonInput, generatedSchemaJson, arrayCount, activeFakerDefId, schemaPayloadId, label, subPath, httpMethod, previewTab, nestedPhpCode, generatedFlatPhpCode, isArrayWrapper, onSavedFakerDefinition ]
+        [ itemShortId, fields, sampleJsonInput, generatedSchemaJson, arrayCount, activeFakerDefId, schemaPayloadId, label, subPath, httpMethod, isArrayWrapper, onSavedFakerDefinition ]
     );
 
     function handleArrayCountChange ( parentName: string, count: number )
@@ -686,9 +836,10 @@ console.log(fields)
 
     async function handleSaveToFakerDefinitions ()
     {
-        if ( !fields || fields.length === 0 )
+        const check = validateForm( arrayCounts );
+        if ( !check.isValid )
         {
-            toast.error( 'Minimal harus ada 1 field Faker untuk disimpan.' );
+            toast.error( check.errors[ 0 ] );
             return;
         }
 
@@ -774,7 +925,7 @@ console.log(fields)
             setIsTestingBackend( false );
         }
     }
-
+console.log(fieldMap)
     return (
         <div className={ `flex flex-col gap-4 ${ className }` }>
             {/* Top Toolbar */ }
@@ -850,9 +1001,22 @@ console.log(fields)
                     <div className="flex items-center gap-2">
                         <CodeIcon className="h-4 w-4 text-primary" />
                         <div>
-                            <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                                Pemetaan Field &amp; Faker Expression ({ fields.length } field)
-                            </span>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                    Pemetaan Field &amp; Faker Expression ({ fields.length } field)
+                                </span>
+                                { validation.isValid ? (
+                                    <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30 gap-1 font-medium py-0 h-5">
+                                        <CheckCircle2Icon className="h-3 w-3 text-emerald-500" />
+                                        Valid &amp; Siap Disimpan
+                                    </Badge>
+                                ) : (
+                                    <Badge variant="outline" className="text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30 gap-1 font-medium py-0 h-5" title={ validation.errors.join( '\n' ) }>
+                                        <AlertCircleIcon className="h-3 w-3 text-amber-500" />
+                                        { validation.errors.length } Error Validasi
+                                    </Badge>
+                                ) }
+                            </div>
                             <p className="text-[11px] text-muted-foreground">
                                 Pilih expression faker yang sesuai untuk tiap key
                             </p>
@@ -905,12 +1069,21 @@ console.log(fields)
                                             <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-muted text-muted-foreground uppercase font-semibold">
                                                 Root
                                             </span>
-                                            <Input
-                                                value={ field.key }
-                                                onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
-                                                className="h-8 font-mono text-xs font-semibold"
-                                                placeholder="nama_field"
-                                            />
+                                            <div className="flex flex-col flex-1">
+                                                <Input
+                                                    value={ field.key }
+                                                    onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
+                                                    className={ `h-8 font-mono text-xs font-semibold ${
+                                                        validation.fieldErrors[ idx ] ? 'border-destructive ring-1 ring-destructive/40' : ''
+                                                    }` }
+                                                    placeholder="nama_field"
+                                                />
+                                                { validation.fieldErrors[ idx ] && (
+                                                    <span className="text-[10px] text-destructive font-sans mt-0.5">
+                                                        { validation.fieldErrors[ idx ] }
+                                                    </span>
+                                                ) }
+                                            </div>
                                             <span className="text-muted-foreground font-mono text-xs hidden sm:inline">&rarr;</span>
                                         </div>
 
@@ -994,7 +1167,9 @@ console.log(fields)
                                                     </span>
                                                 ) }
                                             </label>
-                                            <div className="flex items-center gap-1 bg-background rounded-md border border-border px-1.5 py-0.5 shadow-xs">
+                                            <div className={ `flex items-center gap-1 bg-background rounded-md border px-1.5 py-0.5 shadow-xs ${
+                                                validation.countErrors[ parentName ] ? 'border-destructive ring-1 ring-destructive/40' : 'border-border'
+                                            }` }>
                                                 <span className="text-[10px] font-mono text-muted-foreground">range(1,</span>
                                                 <Input
                                                     type="number"
@@ -1027,12 +1202,21 @@ console.log(fields)
                                                     <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-primary/10 text-primary font-semibold">
                                                         { parentName }.
                                                     </span>
-                                                    <Input
-                                                        value={ field.key }
-                                                        onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
-                                                        className="h-7 font-mono text-xs font-semibold"
-                                                        placeholder="nama_field"
-                                                    />
+                                                    <div className="flex flex-col flex-1">
+                                                        <Input
+                                                            value={ field.key }
+                                                            onChange={ ( e ) => handleFieldNameChange( idx, e.target.value ) }
+                                                            className={ `h-7 font-mono text-xs font-semibold ${
+                                                                validation.fieldErrors[ idx ] ? 'border-destructive ring-1 ring-destructive/40' : ''
+                                                            }` }
+                                                            placeholder="nama_field"
+                                                        />
+                                                        { validation.fieldErrors[ idx ] && (
+                                                            <span className="text-[10px] text-destructive font-sans mt-0.5">
+                                                                { validation.fieldErrors[ idx ] }
+                                                            </span>
+                                                        ) }
+                                                    </div>
                                                     <span className="text-muted-foreground font-mono text-xs hidden sm:inline">&rarr;</span>
                                                 </div>
 

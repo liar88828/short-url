@@ -561,8 +561,34 @@ function formatIsoWithTz(date: Date): string {
 /**
  * Generate formatted PHP Laravel Faker array code string
  */
-export function generatePhpArrayCode(fields: FakerFieldRule[]): string {
-    const lines = fields.map((f) => `    '${f.key}' => ${f.fakerMethod},`);
+export function generatePhpArrayCode(
+    fields: FakerFieldRule[],
+    arrayCounts: Record<string, number> = {}
+): string {
+    const rootFields = fields.filter((f) => !f.parentKey);
+    const nestedGroups: Record<string, FakerFieldRule[]> = {};
+
+    for (const f of fields) {
+        if (f.parentKey) {
+            if (!nestedGroups[f.parentKey]) nestedGroups[f.parentKey] = [];
+            nestedGroups[f.parentKey].push(f);
+        }
+    }
+
+    const lines: string[] = [];
+
+    // 1. Root fields
+    for (const f of rootFields) {
+        lines.push(`    '${f.key}' => ${f.fakerMethod},`);
+    }
+
+    // 2. Nested array groups
+    for (const [parentName, childFields] of Object.entries(nestedGroups)) {
+        const count = arrayCounts[parentName] !== undefined ? arrayCounts[parentName] : 2;
+        const childLines = childFields.map((cf) => `        '${cf.key}' => ${cf.fakerMethod},`);
+        lines.push(`    '${parentName}' => collect(range(1, ${count}))->map(fn () => [\n${childLines.join('\n')}\n    ])->all(),`);
+    }
+
     return `[\n${lines.join('\n')}\n]`;
 }
 
@@ -795,7 +821,7 @@ export function inferPhpFakerCode(
                     if (items.type === 'object' || items.properties) {
                         const itemProps = (items.properties as Record<string, unknown>) || {};
                         const innerLines = Object.entries(itemProps).map(([ik, iv]) => {
-                            const method = fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
+                            const method = fieldMap[`${k}.${ik}`] || fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
                             return `${innerPad}    '${ik}' => ${method},`;
                         });
 
@@ -823,7 +849,7 @@ export function inferPhpFakerCode(
             if (items.type === 'object' || items.properties) {
                 const itemProps = (items.properties as Record<string, unknown>) || {};
                 const innerLines = Object.entries(itemProps).map(([ik, iv]) => {
-                    const method = fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
+                    const method = fieldMap[`data.${ik}`] || fieldMap[ik] || suggestFakerMethodForValue(ik, undefined, iv);
                     return `${innerPad}'${ik}' => ${method},`;
                 });
 
@@ -841,7 +867,7 @@ export function inferPhpFakerCode(
         if (typeof first === 'object' && first !== null) {
             const count = arrayCounts['__root__'] ?? arrayCounts['data'] ?? (value.length > 1 ? value.length : 48);
             const innerLines = Object.entries(first as Record<string, unknown>).map(([ik, iv]) => {
-                const method = fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
+                const method = fieldMap[`data.${ik}`] || fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
                 return `${innerPad}'${ik}' => ${method},`;
             });
             return `collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${pad}])->all()`;
@@ -861,7 +887,7 @@ export function inferPhpFakerCode(
                 if (v.length > 0 && typeof v[0] === 'object' && v[0] !== null) {
                     const count = arrayCounts[k] !== undefined ? arrayCounts[k] : (v.length > 1 ? v.length : 48);
                     const innerLines = Object.entries(v[0] as Record<string, unknown>).map(([ik, iv]) => {
-                        const method = fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
+                        const method = fieldMap[`${k}.${ik}`] || fieldMap[ik] || suggestFakerMethodForValue(ik, iv);
                         return `${innerPad}    '${ik}' => ${method},`;
                     });
                     return `${innerPad}'${k}' => collect(range(1, ${count}))->map(fn () => [\n${innerLines.join('\n')}\n${innerPad}])->all(),`;
