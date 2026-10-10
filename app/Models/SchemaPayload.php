@@ -57,6 +57,15 @@ class SchemaPayload extends Model
     use HasFactory;
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'faker_definition_id',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -128,5 +137,17 @@ class SchemaPayload extends Model
         return $this->is_mock_enabled
             && $this->mock_response !== null
             && $this->validated_at !== null;
+    }
+
+    /**
+     * Get the associated FakerDefinition ID.
+     */
+    public function getFakerDefinitionIdAttribute(): ?int
+    {
+        if ($this->relationLoaded('fakerDefinition')) {
+            return $this->fakerDefinition?->id;
+        }
+
+        return $this->fakerDefinition()->value('id');
     }
 }

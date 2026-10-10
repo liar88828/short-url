@@ -40,6 +40,9 @@ class FakerDefinitionData extends Data
         #[ArrayType, Min(1)]
         public array $faker_fields = [],
 
+        #[Nullable, ArrayType]
+        public ?array $target_arrays = null,
+
         #[Nullable, StringType]
         public ?string $php_code = null,
 

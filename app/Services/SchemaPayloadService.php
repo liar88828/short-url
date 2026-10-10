@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\Validate\SchemaPayloadData;
 use App\Data\Validate\ToggleMockData;
+use App\Models\FakerDefinition;
 use App\Models\ItemShort;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
@@ -138,10 +139,8 @@ class SchemaPayloadService
                     'label' => $data->label ?? $existing->label,
                     'notes' => $data->notes ?? $existing->notes,
                 ]);
-                $schemaPayload = $existing;
-            } else {
-                $schemaPayload = $existing;
             }
+            $schemaPayload = $existing;
         } else {
             $schemaPayload = SchemaPayload::create([
                 'item_short_id' => $itemShortId,
@@ -170,8 +169,11 @@ class SchemaPayloadService
                 ->update(['schema_payload_id' => $schemaPayload->id]);
         }
 
-        // Auto-sync faker definition
-        $this->fakerDefinitionService?->syncFromSchemaPayload($schemaPayload);
+        // Auto-sync faker definition only if one does not already exist or if mock_faker is explicitly provided
+        $hasFakerDef = FakerDefinition::where('schema_payload_id', $schemaPayload->id)->exists();
+        if (! $hasFakerDef || ! empty($schemaPayload->mock_faker)) {
+            $this->fakerDefinitionService?->syncFromSchemaPayload($schemaPayload);
+        }
 
         return $schemaPayload;
     }
@@ -222,7 +224,10 @@ class SchemaPayloadService
         $schemaPayload->update($updates);
 
         if (! empty($schemaPayload->use_faker) || ! empty($schemaPayload->mock_faker)) {
-            $this->fakerDefinitionService?->syncFromSchemaPayload($schemaPayload);
+            $hasExistingFaker = FakerDefinition::where('schema_payload_id', $schemaPayload->id)->exists();
+            if (! $hasExistingFaker) {
+                $this->fakerDefinitionService?->syncFromSchemaPayload($schemaPayload);
+            }
         }
 
         return $schemaPayload;

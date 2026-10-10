@@ -138,50 +138,59 @@ export const SandboxEndpointToolbar: React.FC = () =>
                         </div>
 
                         {/* 2. Toggle Use Faker Switch */ }
-                        <div className="flex items-center gap-2 border-l pl-4 border-border">
-                            <Switch
-                                id="sandbox-toggle-faker"
-                                checked={ Boolean( activeEndpointSchema.use_faker ) }
-                                disabled={ isTogglingMock || !activeEndpointSchema.is_mock_enabled }
-                                onCheckedChange={ ( checked ) =>
-                                {
-                                    if ( checked && !activeEndpointSchema.faker_definition_id )
-                                    {
-                                        toast.error(
-                                            'Faker Definition belum ditemukan untuk endpoint ini.',
+                        { (() => {
+                            const hasFakerDef = Boolean(
+                                activeEndpointSchema.faker_definition_id ??
+                                ( activeEndpointSchema as any ).faker_definition?.id ??
+                                ( activeEndpointSchema as any ).fakerDefinition?.id
+                            );
+                            return (
+                                <div className="flex items-center gap-2 border-l pl-4 border-border">
+                                    <Switch
+                                        id="sandbox-toggle-faker"
+                                        checked={ Boolean( activeEndpointSchema.use_faker ) }
+                                        disabled={ isTogglingMock || !activeEndpointSchema.is_mock_enabled }
+                                        onCheckedChange={ ( checked ) =>
+                                        {
+                                            if ( checked && !hasFakerDef )
                                             {
-                                                description: 'Buka tab "Faker Form" di dialog Schema dan klik "Simpan ke Faker Definitions" terlebih dahulu.',
-                                                duration: 6000,
+                                                toast.error(
+                                                    'Faker Definition belum ditemukan untuk endpoint ini.',
+                                                    {
+                                                        description: 'Buka tab "Faker Form" di dialog Schema dan klik "Simpan ke Faker Definitions" terlebih dahulu.',
+                                                        duration: 6000,
+                                                    }
+                                                );
+                                                return;
                                             }
-                                        );
-                                        return;
-                                    }
-                                    onToggleFaker( checked );
-                                } }
-                            />
-                            <label htmlFor="sandbox-toggle-faker" className="cursor-pointer select-none flex items-center gap-1 font-medium">
-                                { activeEndpointSchema.use_faker ? (
-                                    <span className="text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1" title="Menggunakan Faker generator dinamis">
-                                        <SparklesIcon className="h-3 w-3" />
-                                        Use Faker
-                                    </span>
-                                ) : (
-                                    <span className="text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1" title="Menggunakan static mock response JSON">
-                                        <FileCodeIcon className="h-3 w-3" />
-                                        Mock Response
-                                    </span>
-                                ) }
-                                { !activeEndpointSchema.faker_definition_id && (
-                                    <span
-                                        className="ml-1 inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-600 dark:text-amber-400"
-                                        title="Faker Definition belum tersimpan untuk endpoint ini"
-                                    >
-                                        <AlertCircleIcon className="h-2.5 w-2.5" />
-                                        No Def
-                                    </span>
-                                ) }
-                            </label>
-                        </div>
+                                            onToggleFaker( checked );
+                                        } }
+                                    />
+                                    <label htmlFor="sandbox-toggle-faker" className="cursor-pointer select-none flex items-center gap-1 font-medium">
+                                        { activeEndpointSchema.use_faker ? (
+                                            <span className="text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1" title="Menggunakan Faker generator dinamis">
+                                                <SparklesIcon className="h-3 w-3" />
+                                                Use Faker
+                                            </span>
+                                        ) : (
+                                            <span className="text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1" title="Menggunakan static mock response JSON">
+                                                <FileCodeIcon className="h-3 w-3" />
+                                                Mock Response
+                                            </span>
+                                        ) }
+                                        { !hasFakerDef && (
+                                            <span
+                                                className="ml-1 inline-flex items-center gap-0.5 text-[9px] font-semibold text-amber-600 dark:text-amber-400"
+                                                title="Faker Definition belum tersimpan untuk endpoint ini"
+                                            >
+                                                <AlertCircleIcon className="h-2.5 w-2.5" />
+                                                No Def
+                                            </span>
+                                        ) }
+                                    </label>
+                                </div>
+                            );
+                        })() }
 
                         {/* 3. Toggle Cache Switch */ }
                         <div className="flex items-center gap-2 border-l pl-4 border-border">

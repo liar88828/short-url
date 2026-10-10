@@ -419,4 +419,63 @@ class FakerDefinitionServiceTest extends TestCase
         $this->assertSame('fallback', $result['source']);
         $this->assertArrayHasKey('data', $result);
     }
+
+    public function test_generate_php_array_code_with_hierarchical_target_arrays(): void
+    {
+        $fields = [
+            ['key' => 'status', 'faker_method' => "fake()->boolean(90) ? 'success' : 'error'"],
+            ['key' => 'id', 'faker_method' => '(string) Str::uuid7()', 'parent_key' => 'data'],
+            ['key' => 'kode', 'faker_method' => '$kode = strtoupper(fake()->unique()->lexify(\'???\'))', 'parent_key' => 'data'],
+            ['key' => 'keterangan', 'faker_method' => 'strtolower($kode)', 'parent_key' => 'data'],
+            ['key' => 'deleted_at', 'faker_method' => 'null', 'parent_key' => 'data'],
+            ['key' => 'created_at', 'faker_method' => "fake()->dateTimeBetween('-2 years', '-6 months')->format('Y-m-d\\TH:i:s.u\\Z')", 'parent_key' => 'data'],
+            ['key' => 'updated_at', 'faker_method' => "fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d\\TH:i:s.u\\Z')", 'parent_key' => 'data'],
+            ['key' => 'jenis_tagihan', 'faker_method' => "fake()->randomElement(['Perkuliahan', 'Registrasi', 'Wisuda', 'KKN', 'Praktikum', 'Asrama'])", 'parent_key' => 'data'],
+            ['key' => 'account_id', 'faker_method' => '$kode', 'parent_key' => 'data'],
+            // level 1
+            ['key' => 'id', 'faker_method' => '(string) Str::uuid7()', 'parent_key' => 'komponen'],
+            ['key' => 'nama', 'faker_method' => "'Komponen ' . \$i . ' ' . fake()->word()", 'parent_key' => 'komponen'],
+            ['key' => 'nominal', 'faker_method' => 'fake()->numberBetween(1, 50) * 100000', 'parent_key' => 'komponen'],
+            // level 2
+            ['key' => 'id', 'faker_method' => '(string) Str::uuid7()', 'parent_key' => 'cicilan'],
+            ['key' => 'cicilan_ke', 'faker_method' => '$ke', 'parent_key' => 'cicilan'],
+            ['key' => 'nominal', 'faker_method' => 'fake()->numberBetween(1, 20) * 100000', 'parent_key' => 'cicilan'],
+            ['key' => 'jatuh_tempo', 'faker_method' => "fake()->dateTimeBetween('now', '+1 year')->format('Y-m-d')", 'parent_key' => 'cicilan'],
+            ['key' => 'status', 'faker_method' => "fake()->randomElement(['lunas', 'belum_lunas', 'terlambat'])", 'parent_key' => 'cicilan'],
+        ];
+
+        $targetArrays = ['data', 'komponen', 'cicilan'];
+
+        $phpCode = $this->service->generatePhpArrayCode($fields, $targetArrays, 10);
+
+        $this->assertStringContainsString("'status'", $phpCode);
+        $this->assertStringContainsString("fake()->boolean(90) ? 'success' : 'error'", $phpCode);
+        $this->assertStringContainsString("'data'          => collect(range(1, 10))->map(fn () => [", $phpCode);
+        $this->assertStringContainsString('// loop level 1', $phpCode);
+        $this->assertStringContainsString("'komponen' => collect(range(1, fake()->numberBetween(2, 4)))->map(fn (\$i) => [", $phpCode);
+        $this->assertStringContainsString('// loop level 2', $phpCode);
+        $this->assertStringContainsString("'cicilan' => collect(range(1, fake()->numberBetween(1, 3)))->map(fn (\$ke) => [", $phpCode);
+    }
+
+    public function test_store_or_update_persists_target_arrays(): void
+    {
+        $schema = SchemaPayload::factory()->create();
+
+        $data = [
+            'schema_payload_id' => $schema->id,
+            'label' => 'Nested Target Arrays',
+            'faker_fields' => [
+                ['key' => 'status', 'faker_method' => "'success'"],
+                ['key' => 'id', 'faker_method' => '(string) Str::uuid7()', 'parent_key' => 'data'],
+                ['key' => 'nama', 'faker_method' => "'Komponen ' . \$i", 'parent_key' => 'komponen'],
+            ],
+            'target_arrays' => ['data', 'komponen'],
+        ];
+
+        $result = $this->service->storeOrUpdate($data);
+
+        $this->assertInstanceOf(FakerDefinition::class, $result);
+        $this->assertSame(['data', 'komponen'], $result->target_arrays);
+        $this->assertStringContainsString('// loop level 1', $result->php_code);
+    }
 }

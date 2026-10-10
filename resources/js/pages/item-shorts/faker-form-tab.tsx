@@ -263,6 +263,7 @@ export function FakerFormTab ( {
                         is_array_item: f.isArrayItem || Boolean( f.parentKey ),
                         depth: f.depth || 0,
                     } ) ),
+                    target_arrays: Array.from( new Set( fields.map( ( f ) => f.parentKey ).filter( Boolean ) ) ),
                     php_code: codeToSave,
                     sample_output: sampleOutput,
                     item_count: validCount,

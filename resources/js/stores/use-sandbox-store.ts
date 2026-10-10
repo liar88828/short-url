@@ -93,7 +93,7 @@ const initialState: SandboxState = {
     token: '',
     requestBody: '{\n  "message": "Hello from Sandbox!"\n}',
     activeTab: 'headers',
-    autoSaveSchema: true,
+    autoSaveSchema: false,
     savedSchemaInfo: null,
     loading: false,
     response: null,
@@ -266,20 +266,21 @@ export const useSandboxStore = create<SandboxState & SandboxActions>( ( set, get
         const clean = cleanSubPath.split( '?' )[ 0 ].replace( /^\/+|\/+$/g, '' );
         const base = clean.replace( /^(fake\/|\/fake|fake$)|(\/fake$)/gi, '' );
 
+        const isMatch = ( sp: { sub_path?: string | null } ) =>
+        {
+            const spClean = ( sp.sub_path || '' ).replace( /^\/+|\/+$/g, '' );
+            return (
+                spClean === clean ||
+                spClean === base ||
+                ( spClean === '' && ( clean === '' || clean === 'fake' ) )
+            );
+        };
+
         return (
             selectedItem.schema_payloads.find(
-                ( sp ) =>
-                    ( sp.sub_path === clean ||
-                        sp.sub_path === base ||
-                        ( sp.sub_path === '' && ( clean === '' || clean === 'fake' ) ) ) &&
-                    sp.http_method.toUpperCase() === method.toUpperCase()
+                ( sp ) => isMatch( sp ) && sp.http_method.toUpperCase() === method.toUpperCase()
             ) ??
-            selectedItem.schema_payloads.find(
-                ( sp ) =>
-                    sp.sub_path === clean ||
-                    sp.sub_path === base ||
-                    ( sp.sub_path === '' && ( clean === '' || clean === 'fake' ) )
-            ) ??
+            selectedItem.schema_payloads.find( ( sp ) => isMatch( sp ) ) ??
             null
         );
     },

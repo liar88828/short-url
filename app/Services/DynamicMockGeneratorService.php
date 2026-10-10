@@ -32,6 +32,41 @@ class DynamicMockGeneratorService
             $count = $itemCount ?? $fakerDef->item_count ?: 3;
             $isArray = (bool) ($fakerDef->is_array ?? true);
 
+            $targetStructure = $fakerDef->sample_output
+                ?: $schemaPayload->response_schema
+                ?: $schemaPayload->mock_response;
+
+            if ($targetStructure) {
+                $fieldMap = [];
+                foreach ($fakerDef->faker_fields as $f) {
+                    $fKey = (string) ($f['key'] ?? '');
+                    $parentKey = (string) ($f['parent_key'] ?? $f['parentKey'] ?? '');
+                    $method = (string) ($f['faker_method'] ?? $f['fakerMethod'] ?? '');
+                    if ($fKey !== '') {
+                        $fieldMap[$fKey] = $method;
+                        if ($parentKey !== '') {
+                            $fieldMap["{$parentKey}.{$fKey}"] = $method;
+                        }
+                    }
+                }
+
+                $countConfig = $count;
+                if (! empty($fakerDef->target_arrays)) {
+                    $countConfig = [];
+                    foreach ($fakerDef->target_arrays as $t) {
+                        $tKey = is_array($t) ? ($t['key'] ?? '') : (string) $t;
+                        if ($tKey !== '') {
+                            $countConfig[$tKey] = is_array($t) && isset($t['count']) ? (int) $t['count'] : ($tKey === 'data' ? $count : 2);
+                        }
+                    }
+                }
+
+                $nested = $this->generateNestedFromStructure($targetStructure, $fieldMap, $countConfig);
+                if ($nested !== null) {
+                    return $nested;
+                }
+            }
+
             return $this->generateFromFakerFields($fakerDef->faker_fields, $count, $isArray);
         }
 
@@ -117,6 +152,10 @@ class DynamicMockGeneratorService
     {
         $clean = trim($methodStr);
 
+        if (str_contains($clean, 'Str::uuid7()') || $clean === '(string) Str::uuid7()') {
+            return (string) Str::uuid7();
+        }
+
         if ($clean === '(string) Str::uuid()' || str_contains($clean, 'Str::uuid()') || $clean === 'fake()->uuid()') {
             return (string) Str::uuid();
         }
@@ -129,12 +168,99 @@ class DynamicMockGeneratorService
             return 'success';
         }
 
-        if (str_contains($clean, 'dateTimeBetween') || str_contains($clean, 'dateTime') || str_contains($clean, 'toIso8601String')) {
-            if (str_contains($clean, '-2 years')) {
-                return now()->subDays(rand(30, 700))->subHours(rand(1, 23))->subMinutes(rand(1, 59))->toIso8601String();
+        if (str_contains($clean, 'boolean(90) ? \'success\' : \'error\'') || (str_contains($clean, 'boolean') && str_contains($clean, "'success'"))) {
+            return rand(1, 100) <= 90 ? 'success' : 'error';
+        }
+
+        if (str_contains($clean, 'lexify')) {
+            $lex = $this->faker->lexify('???');
+            if (str_contains($clean, 'strtoupper')) {
+                return strtoupper($lex);
+            }
+            if (str_contains($clean, 'strtolower')) {
+                return strtolower($lex);
             }
 
-            return now()->subDays(rand(1, 30))->subHours(rand(1, 23))->subMinutes(rand(1, 59))->toIso8601String();
+            return $lex;
+        }
+
+        if ($clean === 'strtolower($kode)') {
+            return strtolower($this->faker->lexify('???'));
+        }
+
+        if ($clean === '$kode') {
+            return strtoupper($this->faker->lexify('???'));
+        }
+
+        if ($clean === '$ke' || $clean === '$i') {
+            return $index + 1;
+        }
+
+        if (str_contains($clean, 'Komponen') && str_contains($clean, 'word()')) {
+            return 'Komponen '.($index + 1).' '.$this->faker->word();
+        }
+
+        if (str_contains($clean, 'randomElement')) {
+            if (preg_match("/randomElement\(\[(.*?)\]\)/s", $clean, $m)) {
+                $rawItems = array_map(function ($item) {
+                    return trim($item, " \t\n\r\0\x0B'\"");
+                }, explode(',', $m[1]));
+                if (! empty($rawItems)) {
+                    return $this->faker->randomElement($rawItems);
+                }
+            }
+        }
+
+        if (str_contains($clean, 'numberBetween') && str_contains($clean, '*')) {
+            if (preg_match('/numberBetween\((\d+),\s*(\d+)\)\s*\*\s*(\d+)/', $clean, $m)) {
+                return rand((int) $m[1], (int) $m[2]) * (int) $m[3];
+            }
+        }
+
+        if (str_contains($clean, 'dateTimeBetween') || str_contains($clean, 'dateTime') || str_contains($clean, 'toIso8601String')) {
+            $format = null;
+            if (preg_match("/format\(['\"](.*?)['\"]\)/", $clean, $fm)) {
+                $format = $fm[1];
+            }
+
+            if (str_contains($clean, '-2 years')) {
+                $dt = now()->subDays(rand(180, 720))->subHours(rand(1, 23))->subMinutes(rand(1, 59));
+            } elseif (str_contains($clean, '+1 year') || str_contains($clean, '+')) {
+                $dt = now()->addDays(rand(1, 365))->addHours(rand(1, 23));
+            } elseif (str_contains($clean, '-6 months')) {
+                $dt = now()->subDays(rand(1, 180))->subHours(rand(1, 23));
+            } else {
+                $dt = now()->subDays(rand(1, 30))->subHours(rand(1, 23));
+            }
+
+            if ($format !== null) {
+                return $dt->format($format);
+            }
+
+            return $dt->toIso8601String();
+        }
+
+        if (preg_match("/^['\"](.*?)['\"]$/", $clean, $lm)) {
+            return $lm[1];
+        }
+
+        if (str_contains($clean, "'req_'")) {
+            return 'req_'.$this->faker->lexify('????????');
+        }
+
+        if (str_contains($clean, 'randomFloat')) {
+            return round($this->faker->randomFloat(2, 10, 1000), 2);
+        }
+
+        if (str_contains($clean, 'bothify')) {
+            if (preg_match("/bothify\(['\"](.*?)['\"]\)/", $clean, $m)) {
+                $both = $this->faker->bothify($m[1]);
+                if (str_contains($clean, "'ORD-'")) {
+                    return 'ORD-'.$both;
+                }
+
+                return $both;
+            }
         }
 
         if (str_contains($clean, 'numerify')) {
@@ -351,7 +477,9 @@ class DynamicMockGeneratorService
                         $result[$k] = $this->generateNestedFromStructure($v, $fieldMap, $arrayCount, $scopedKey);
                     }
                 } else {
-                    $rule = $fieldMap[$scopedKey] ?? $fieldMap[$k] ?? null;
+                    $lastParent = str_contains($parentPath, '.') ? substr($parentPath, strrpos($parentPath, '.') + 1) : $parentPath;
+                    $immediateScopedKey = $lastParent !== '' ? "{$lastParent}.{$k}" : (string) $k;
+                    $rule = $fieldMap[$scopedKey] ?? $fieldMap[$immediateScopedKey] ?? $fieldMap[$k] ?? null;
                     if ($rule !== null) {
                         $result[$k] = $this->evaluateFakerMethod($rule, (string) $k);
                     } else {

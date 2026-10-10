@@ -563,33 +563,128 @@ function formatIsoWithTz(date: Date): string {
  */
 export function generatePhpArrayCode(
     fields: FakerFieldRule[],
-    arrayCounts: Record<string, number> = {}
+    arrayCounts: Record<string, number> = {},
+    targetArrays?: string[] | Array<{ key: string; parent?: string | null; range?: string; level?: number; var?: string }>
 ): string {
-    const rootFields = fields.filter((f) => !f.parentKey);
-    const nestedGroups: Record<string, FakerFieldRule[]> = {};
-
+    const fieldsByParent = new Map<string | null, FakerFieldRule[]>();
     for (const f of fields) {
-        if (f.parentKey) {
-            if (!nestedGroups[f.parentKey]) nestedGroups[f.parentKey] = [];
-            nestedGroups[f.parentKey].push(f);
+        const pk = f.parentKey?.trim() || null;
+        if (!fieldsByParent.has(pk)) {
+            fieldsByParent.set(pk, []);
         }
+        fieldsByParent.get(pk)!.push(f);
     }
 
-    const lines: string[] = [];
+    // Discover or normalize target arrays
+    const rawTargets: Array<{ key: string; parent?: string | null; range?: string; level?: number; var?: string }> = [];
+    if (targetArrays && targetArrays.length > 0) {
+        let prevKey: string | null = null;
+        targetArrays.forEach((item, index) => {
+            if (typeof item === 'string') {
+                const level = index;
+                const range = level === 0 ? `1, ${arrayCounts[item] ?? 10}` : (level === 1 ? '1, fake()->numberBetween(2, 4)' : '1, fake()->numberBetween(1, 3)');
+                const v = level === 0 ? '' : (level === 1 ? '$i' : (level === 2 ? '$ke' : '$item'));
+                rawTargets.push({
+                    key: item,
+                    parent: index === 0 ? null : prevKey,
+                    level,
+                    range,
+                    var: v,
+                });
+                prevKey = item;
+            } else {
+                rawTargets.push({
+                    key: item.key,
+                    parent: item.parent !== undefined ? item.parent : (index === 0 ? null : prevKey),
+                    level: item.level ?? index,
+                    range: item.range ?? (index === 0 ? `1, ${arrayCounts[item.key] ?? 10}` : (index === 1 ? '1, fake()->numberBetween(2, 4)' : '1, fake()->numberBetween(1, 3)')),
+                    var: item.var ?? (index === 0 ? '' : (index === 1 ? '$i' : (index === 2 ? '$ke' : '$item'))),
+                });
+                prevKey = item.key;
+            }
+        });
+    } else {
+        const discoveredKeys: string[] = [];
+        for (const f of fields) {
+            const pk = f.parentKey?.trim();
+            if (pk && !discoveredKeys.includes(pk)) {
+                discoveredKeys.push(pk);
+            }
+        }
 
-    // 1. Root fields
-    for (const f of rootFields) {
-        lines.push(`    '${f.key}' => ${f.fakerMethod},`);
+        let prevKey: string | null = null;
+        discoveredKeys.forEach((key, index) => {
+            const level = index;
+            const count = arrayCounts[key] ?? (level === 0 ? 10 : 2);
+            const range = level === 0 ? `1, ${count}` : (level === 1 ? '1, fake()->numberBetween(2, 4)' : '1, fake()->numberBetween(1, 3)');
+            const v = level === 0 ? '' : (level === 1 ? '$i' : (level === 2 ? '$ke' : '$item'));
+            rawTargets.push({
+                key,
+                parent: index === 0 ? null : prevKey,
+                level,
+                range,
+                var: v,
+            });
+            prevKey = key;
+        });
     }
 
-    // 2. Nested array groups
-    for (const [parentName, childFields] of Object.entries(nestedGroups)) {
-        const count = arrayCounts[parentName] !== undefined ? arrayCounts[parentName] : 2;
-        const childLines = childFields.map((cf) => `        '${cf.key}' => ${cf.fakerMethod},`);
-        lines.push(`    '${parentName}' => collect(range(1, ${count}))->map(fn () => [\n${childLines.join('\n')}\n    ])->all(),`);
+    if (rawTargets.length === 0) {
+        const lines = fields.map((f) => `    '${f.key}' => ${f.fakerMethod},`);
+        return `[\n${lines.join('\n')}\n]`;
     }
 
-    return `[\n${lines.join('\n')}\n]`;
+    const targetsByKey = new Map(rawTargets.map((t) => [t.key, t]));
+    const childrenByParent = new Map<string | null, string[]>();
+    for (const t of rawTargets) {
+        const p = t.parent || null;
+        if (!childrenByParent.has(p)) {
+            childrenByParent.set(p, []);
+        }
+        childrenByParent.get(p)!.push(t.key);
+    }
+
+    const renderLevel = (currentParent: string | null, indentSpaces: number): string[] => {
+        const lines: string[] = [];
+        const pad = ' '.repeat(indentSpaces);
+        const currFields = fieldsByParent.get(currentParent) || [];
+
+        let maxKeyLen = 0;
+        for (const f of currFields) {
+            if (f.key.length > maxKeyLen) {
+                maxKeyLen = f.key.length;
+            }
+        }
+
+        for (const f of currFields) {
+            const paddedKey = `'${f.key}'`.padEnd(Math.max(15, maxKeyLen + 2));
+            lines.push(`${pad}${paddedKey} => ${f.fakerMethod},`);
+        }
+
+        const childTargets = childrenByParent.get(currentParent) || [];
+        for (const targetKey of childTargets) {
+            const target = targetsByKey.get(targetKey)!;
+            const level = target.level ?? 0;
+            const range = target.range || `1, ${arrayCounts[targetKey] ?? 10}`;
+            const v = target.var || '';
+            const fnSig = v !== '' ? `fn (${v}) => [` : 'fn () => [';
+
+            if (level > 0) {
+                lines.push('');
+                lines.push(`${pad}// loop level ${level}`);
+            }
+
+            const childLines = renderLevel(targetKey, indentSpaces + 4);
+            const inner = childLines.join('\n');
+            const targetPadKey = level === 0 ? `'${targetKey}'`.padEnd(Math.max(15, maxKeyLen + 2)) : `'${targetKey}'`;
+            lines.push(`${pad}${targetPadKey} => collect(range(${range}))->map(${fnSig}\n${inner}\n${pad}])->all(),`);
+        }
+
+        return lines;
+    };
+
+    const rootLines = renderLevel(null, 4);
+    return `[\n${rootLines.join('\n')}\n]`;
 }
 
 /**
@@ -625,39 +720,46 @@ export function generateMockFromFields(
 export function suggestFakerMethodForValue(
     fieldName: string,
     sampleValue?: unknown,
-    propSchema?: unknown
+    propSchema?: unknown,
+    parentKey?: string
 ): string {
     const key = fieldName.toLowerCase();
     const schemaObj = (typeof propSchema === 'object' && propSchema !== null) ? (propSchema as Record<string, unknown>) : null;
 
+    if (key === 'status' && !parentKey) return "fake()->boolean(90) ? 'success' : 'error'";
+    if (key === 'status' && parentKey === 'cicilan') return "fake()->randomElement(['lunas', 'belum_lunas', 'terlambat'])";
+
     // Direct Schema format / type checks
-    if (schemaObj?.format === 'uuid') return '(string) Str::uuid()';
+    if (schemaObj?.format === 'uuid') return '(string) Str::uuid7()';
     if (schemaObj?.type === 'null') return 'null';
     if (schemaObj?.format === 'date-time' || schemaObj?.format === 'date') {
         if (key.includes('update') || key.includes('modified') || key.includes('edit')) {
-            return "fake()->dateTimeBetween($created, 'now')";
+            return "fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d\\TH:i:s.u\\Z')";
         }
-        return "$created = fake()->dateTimeBetween('-2 years', '-1 month')";
+        return "fake()->dateTimeBetween('-2 years', '-6 months')->format('Y-m-d\\TH:i:s.u\\Z')";
     }
 
     // Explicit Key rules
-    if (key === 'status') return "'success'";
-    if (key === 'id') return '(string) Str::uuid()';
-    if (key === 'uuid' || key.endsWith('_uuid')) return '(string) Str::uuid()';
+    if (key === 'id') return '(string) Str::uuid7()';
+    if (key === 'uuid' || key.endsWith('_uuid')) return '(string) Str::uuid7()';
     if (typeof sampleValue === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sampleValue)) {
-        return '(string) Str::uuid()';
+        return '(string) Str::uuid7()';
     }
 
-    if (key === 'kode' || key === 'code') return "fake()->unique()->numerify('###')";
-    if (key.includes('kode_') || key.includes('code_')) return "fake()->bothify('KD-#####')";
-
-    if (key === 'keterangan' || key === 'keterangan_tagihan' || key === 'description_short') return 'fake()->sentence(3)';
+    if (key === 'kode' || key === 'code') return "$kode = strtoupper(fake()->unique()->lexify('???'))";
+    if (key === 'keterangan' || key === 'keterangan_tagihan') return 'strtolower($kode)';
     if (key.includes('deleted_at') || sampleValue === null) return 'null';
-    if (key.includes('created_at') || key.includes('created_date')) return "$created = fake()->dateTimeBetween('-2 years', '-1 month')";
-    if (key.includes('updated_at') || key.includes('modified_at')) return "fake()->dateTimeBetween($created, 'now')";
+    if (key.includes('created_at') || key.includes('created_date')) return "fake()->dateTimeBetween('-2 years', '-6 months')->format('Y-m-d\\TH:i:s.u\\Z')";
+    if (key.includes('updated_at') || key.includes('modified_at')) return "fake()->dateTimeBetween('-6 months', 'now')->format('Y-m-d\\TH:i:s.u\\Z')";
 
-    if (key === 'jenis_tagihan' || key === 'jenis' || key.includes('jenis_tagihan')) return 'fake()->word()';
-    if (key === 'account_id' || key === 'no_rekening' || key === 'nomor_rekening' || key.includes('account_id')) return "fake()->numerify('4.1.##.###')";
+    if (key === 'jenis_tagihan' || key === 'jenis' || key.includes('jenis_tagihan')) return "fake()->randomElement(['Perkuliahan', 'Registrasi', 'Wisuda', 'KKN', 'Praktikum', 'Asrama'])";
+    if (key === 'account_id') return '$kode';
+
+    if (key === 'nama' && parentKey === 'komponen') return "'Komponen ' . $i . ' ' . fake()->word()";
+    if (key === 'nominal' && parentKey === 'komponen') return 'fake()->numberBetween(1, 50) * 100000';
+    if (key === 'nominal' && parentKey === 'cicilan') return 'fake()->numberBetween(1, 20) * 100000';
+    if (key === 'cicilan_ke') return '$ke';
+    if (key === 'jatuh_tempo') return "fake()->dateTimeBetween('now', '+1 year')->format('Y-m-d')";
 
     if (key === 'is_active' || key === 'is_enabled' || key === 'flag' || key === 'active_flag') return "fake()->randomElement([0, 1])";
     if (sampleValue === 0 || sampleValue === 1) return "fake()->randomElement([0, 1])";
@@ -727,7 +829,7 @@ export function extractAllLeafFields(
                     if (!results.has(uniqueKey)) {
                         results.set(uniqueKey, {
                             key,
-                            fakerMethod: suggestFakerMethodForValue(key, undefined, p),
+                            fakerMethod: suggestFakerMethodForValue(key, undefined, p, parentKey),
                             parentKey: parentKey || undefined,
                             isArrayItem: parentKey !== '',
                             depth,
@@ -761,7 +863,7 @@ export function extractAllLeafFields(
                 if (!results.has(uniqueKey)) {
                     results.set(uniqueKey, {
                         key,
-                        fakerMethod: suggestFakerMethodForValue(key, val),
+                        fakerMethod: suggestFakerMethodForValue(key, val, undefined, parentKey),
                         parentKey: parentKey || undefined,
                         isArrayItem: parentKey !== '',
                         depth,

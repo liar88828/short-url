@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
     'schema_payload_id',
     'label',
     'faker_fields',
+    'target_arrays',
     'php_code',
     'sample_output',
     'item_count',
@@ -57,6 +58,7 @@ class FakerDefinition extends Model
         return [
             'schema_payload_id' => 'integer',
             'faker_fields' => 'array',
+            'target_arrays' => 'array',
             'sample_output' => 'array',
             'item_count' => 'integer',
             'is_array' => 'boolean',

@@ -84,7 +84,13 @@ export function useToggleSchemaMock(hookOptions?: UseToggleSchemaMockHookOptions
         useFaker: boolean,
         options?: UseToggleSchemaMockOptions
     ) => {
-        if (variant === 'sandbox' && useFaker && !schema.faker_definition_id) {
+        const hasFakerDef = Boolean(
+            schema.faker_definition_id ??
+            (schema as any).faker_definition?.id ??
+            (schema as any).fakerDefinition?.id
+        );
+
+        if (variant === 'sandbox' && useFaker && !hasFakerDef) {
             toast.error('Faker Definition belum ditemukan untuk endpoint ini.', {
                 description: 'Buka tab "Faker Form" di dialog Schema dan klik "Simpan ke Faker Definitions" terlebih dahulu.',
                 duration: 6000,
