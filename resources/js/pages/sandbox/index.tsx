@@ -503,10 +503,11 @@ export default function Sandbox ( { itemShorts }: Props )
                                 <div className="flex flex-col sm:flex-row gap-2">
                                     <Select
                                         value={ method }
-                                        onOpenChange={ ( e ) => setMethod( e.target.value as HttpMethod ) }
-                                        className={ getMethodColor( method ) }
+                                        onValueChange={ ( val ) => setMethod( val as HttpMethod ) }
                                     >
-                                        <SelectValue placeholder="Select a method" />
+                                        <SelectTrigger className={ `w-full sm:w-[110px] font-mono font-semibold text-xs ${ getMethodColor( method ) }` }>
+                                            <SelectValue placeholder="Select a method" />
+                                        </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="GET">GET</SelectItem>
                                             <SelectItem value="POST">POST</SelectItem>
@@ -723,10 +724,12 @@ export default function Sandbox ( { itemShorts }: Props )
             </div>
 
             {/* Generate Schema & Mock Payload Modal */ }
-            <GenerateSchemaModal
-                open={ modalOpen }
-                onOpenChange={ setModalOpen }
-            />
+            { modalOpen && (
+                <GenerateSchemaModal
+                    open={ modalOpen }
+                    onOpenChange={ setModalOpen }
+                />
+            ) }
         </>
     );
 }

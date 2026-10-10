@@ -16,6 +16,19 @@ class FakerDefinitionController extends Controller
     ) {}
 
     /**
+     * Get details of a faker definition by id or related entity parameters.
+     */
+    public function show(Request $request): JsonResponse
+    {
+        $fakerDef = $this->fakerDefinitionService->findDefinition($request->all());
+
+        return response()->json([
+            'success' => $fakerDef !== null,
+            'faker_definition' => $fakerDef,
+        ]);
+    }
+
+    /**
      * Store or update a faker definition for an item short.
      */
     public function store(FakerDefinitionData $data, Request $request): JsonResponse|RedirectResponse

@@ -36,6 +36,7 @@ class SchemaPayloadController extends Controller
         $itemShorts = $this->itemShortService->getItemShortsList();
         $stats = $this->schemaPayloadService->getStats();
 
+        // dd('test');
         return Inertia::render('schemas/index', [
             'schemas' => $schemas,
             'itemShorts' => $itemShorts,

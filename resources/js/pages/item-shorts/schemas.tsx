@@ -9,7 +9,7 @@ import { destroy as destroySchemaPayload } from '@/actions/App/Http/Controllers/
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CopyButton } from '@/components/copy-button';
-import { SandboxGenerateSchemaModal } from '@/pages/sandbox/sandbox-generate-schema-modal';
+import GenerateSchemaModal from '@/pages/sandbox/sandbox-generate-schema-modal';
 import { toast } from 'sonner';
 import
     {
@@ -353,11 +353,13 @@ export default function ItemShortSchemas ( { itemShort: initialItemShort, schema
             </div>
 
             {/* Modal Create & Edit Schema / Mock */}
-            <SandboxGenerateSchemaModal
-                open={ modalOpen }
-                onOpenChange={ setModalOpen }
-                onSuccess={ () => mutate() }
-            />
+            { modalOpen && (
+                <GenerateSchemaModal
+                    open={ modalOpen }
+                    onOpenChange={ setModalOpen }
+                    onSuccess={ () => mutate() }
+                />
+            ) }
         </>
     );
 }

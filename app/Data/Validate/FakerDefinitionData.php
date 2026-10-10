@@ -46,7 +46,7 @@ class FakerDefinitionData extends Data
         #[Nullable]
         public mixed $sample_output = null,
 
-        #[Nullable, IntegerType, Min(1), Max(100)]
+        #[Nullable, IntegerType, Min(1), Max(500)]
         public ?int $item_count = 3,
 
         #[Nullable, BooleanType]

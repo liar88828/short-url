@@ -27,6 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('schema-payloads/{schemaPayload}/toggle-mock', [SchemaPayloadController::class, 'toggleMock'])->name('schema-payloads.toggle-mock');
     Route::delete('schema-payloads/{schemaPayload}', [SchemaPayloadController::class, 'destroy'])->name('schema-payloads.destroy');
 
+    Route::get('faker-definitions', [FakerDefinitionController::class, 'show'])->name('faker-definitions.show');
     Route::post('faker-definitions', [FakerDefinitionController::class, 'store'])->name('faker-definitions.store');
     Route::post('faker-definitions/generate', [FakerDefinitionController::class, 'generate'])->name('faker-definitions.generate');
     Route::delete('faker-definitions/{fakerDefinition}', [FakerDefinitionController::class, 'destroy'])->name('faker-definitions.destroy');

@@ -35,10 +35,9 @@ return new class extends Migration
             // Discoverable — name for UI listing
             $table->string('label')->nullable();                // human-readable label for this schema
             $table->text('notes')->nullable();                  // admin notes / description
-            $table->boolean('is_cache')->default(false)->after('use_faker');
-            $table->boolean('use_faker')->default(false)->after('is_mock_enabled');
-            $table->json('mock_faker')->nullable()->after('use_faker');
-            $table->foreignId('faker_definition_id')->nullable()->after('mock_faker')->constrained('faker_definitions')->nullOnDelete();
+            $table->boolean('use_faker')->default(false);
+            $table->boolean('is_cache')->default(false);
+            $table->json('mock_faker')->nullable();
 
             $table->timestamps();
 

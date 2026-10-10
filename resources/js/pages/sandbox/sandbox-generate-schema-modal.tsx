@@ -437,6 +437,11 @@ export default function GenerateSchemaModal ( {
         </Button>
     );
 
+    if ( !modalOpen )
+    {
+        return null;
+    }
+
     return (
         <Dialog open={ modalOpen } onOpenChange={ handleClose }>
             <DialogContent className="min-w-5xl max-h-[92vh] overflow-y-auto">
@@ -522,6 +527,11 @@ export default function GenerateSchemaModal ( {
                     <FakerFormTab
                         source={ isSandbox ? 'sandbox' : undefined }
                         itemShortId={ activeItem?.id }
+                        schemaPayloadId={ editingSchema?.id }
+                        fakerDefinitionId={ editingSchema?.faker_definition?.id ?? editingSchema?.faker_definition_id }
+                        subPath={ currentSubPath }
+                        httpMethod={ currentMethod }
+                        label={ schemaLabel }
                         onApplyMockJson={ ( mockJson ) =>
                         {
                             setMockResponseJson( mockJson );

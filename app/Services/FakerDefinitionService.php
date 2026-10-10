@@ -17,6 +17,44 @@ class FakerDefinitionService
     }
 
     /**
+     * Find a faker definition by ID, schema_payload_id, or item_short_id + sub_path + http_method.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function findDefinition(array $params): ?FakerDefinition
+    {
+        $id = $params['id'] ?? $params['faker_definition_id'] ?? null;
+        if ($id) {
+            $fakerDef = FakerDefinition::find($id);
+            if ($fakerDef) {
+                return $fakerDef;
+            }
+        }
+
+        $schemaPayloadId = $params['schema_payload_id'] ?? null;
+        if ($schemaPayloadId) {
+            $fakerDef = FakerDefinition::where('schema_payload_id', $schemaPayloadId)->first();
+            if ($fakerDef) {
+                return $fakerDef;
+            }
+        }
+
+        $itemShortId = $params['item_short_id'] ?? null;
+        if ($itemShortId) {
+            $subPath = ltrim((string) ($params['sub_path'] ?? ''), '/');
+            $httpMethod = strtoupper((string) ($params['http_method'] ?? 'GET'));
+
+            return FakerDefinition::whereHas('schemaPayload', function ($q) use ($itemShortId, $subPath, $httpMethod) {
+                $q->where('item_short_id', $itemShortId)
+                    ->where('sub_path', $subPath)
+                    ->where('http_method', $httpMethod);
+            })->first();
+        }
+
+        return null;
+    }
+
+    /**
      * Generate dynamic mock JSON data based on provided request parameters, schema, or faker definition.
      *
      * @param  array<string, mixed>  $params
