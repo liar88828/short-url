@@ -671,7 +671,7 @@ class FakerDefinitionService
         }
 
         if (is_string($value)) {
-            if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $value)) {
+            if (preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/', $value)) {
                 return ['type' => 'string', 'format' => 'date-time'];
             }
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
@@ -874,7 +874,7 @@ class FakerDefinitionService
                 }
             } else {
                 $format = null;
-                if (is_string($val) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $val)) {
+                if (is_string($val) && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/', $val)) {
                     $format = 'date-time';
                 }
 

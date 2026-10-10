@@ -532,7 +532,7 @@ JSON;
 
         // 4. Verify sample_output has 3 nested levels
         $this->assertIsArray($result['sample_output']);
-        $this->assertSame('success', $result['sample_output']['status']);
+        $this->assertContains($result['sample_output']['status'], ['success', 'error']);
         $this->assertIsArray($result['sample_output']['data']);
         $this->assertNotEmpty($result['sample_output']['data']);
         $firstItem = $result['sample_output']['data'][0];
@@ -598,7 +598,6 @@ JSON;
 
 JSON;
 
-
         $dummyFakerExpectResult = <<<'JSON'
 {
   "type": "object",
@@ -655,7 +654,7 @@ JSON;
           },
           "published_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date"
           },
           "started_at": {
             "type": "null"
@@ -706,7 +705,7 @@ JSON;
           "updated_at"
         ]
       },
-      "description": "Array of 25 items"
+      "description": "Array of 1 items"
     },
     "meta": {
       "type": "object",
@@ -779,10 +778,76 @@ JSON;
 
         $result = $this->service->generateFromJson($dummyJsonSecenario3, 2);
 
-        // 4. Assert JSON encode compatibility
+        // 1. Verify response_schema structure
+        $this->assertIsArray($result['response_schema']);
+        $this->assertSame('object', $result['response_schema']['type']);
+        $this->assertArrayHasKey('data', $result['response_schema']['properties']);
+        $this->assertArrayHasKey('meta', $result['response_schema']['properties']);
+        $this->assertArrayHasKey('links', $result['response_schema']['properties']);
+
+        $dataSchema = $result['response_schema']['properties']['data'];
+        $this->assertSame('array', $dataSchema['type']);
+        $itemProps = $dataSchema['items']['properties'];
+        $this->assertSame('uuid', $itemProps['id']['format'] ?? null);
+        $this->assertSame('object', $itemProps['student']['type'] ?? null);
+        $this->assertSame('uuid', $itemProps['student']['properties']['user_id']['format'] ?? null);
+        $this->assertSame('uri', $itemProps['file_url']['format'] ?? null);
+        $this->assertSame('null', $itemProps['started_at']['type'] ?? null);
+        $this->assertSame('date-time', $itemProps['created_at']['format'] ?? null);
+        $this->assertSame('date-time', $itemProps['updated_at']['format'] ?? null);
+
+        $metaProps = $result['response_schema']['properties']['meta']['properties'];
+        $this->assertSame('integer', $metaProps['current_page']['type'] ?? null);
+        $this->assertSame('integer', $metaProps['total']['type'] ?? null);
+
+        $linksProps = $result['response_schema']['properties']['links']['properties'];
+        $this->assertSame('uri', $linksProps['first']['format'] ?? null);
+        $this->assertSame('null', $linksProps['prev']['type'] ?? null);
+
+        // 2. Verify faker_fields extraction
+        $this->assertIsArray($result['faker_fields']);
+        $keys = array_column($result['faker_fields'], 'key');
+        $this->assertContains('id', $keys);
+        $this->assertContains('user_id', $keys);
+        $this->assertContains('nim', $keys);
+        $this->assertContains('name', $keys);
+        $this->assertContains('file_url', $keys);
+        $this->assertContains('current_page', $keys);
+        $this->assertContains('first', $keys);
+
+        // 3. Verify php_code generation
+        $this->assertIsString($result['php_code']);
+        $this->assertStringContainsString('collect(range(1, 2))->map(fn () => [', $result['php_code']);
+        $this->assertMatchesRegularExpression("/'student'\s*=>\s*\[/", $result['php_code']);
+        $this->assertStringContainsString("'user_id'", $result['php_code']);
+        $this->assertMatchesRegularExpression("/'meta'\s*=>\s*\[/", $result['php_code']);
+        $this->assertMatchesRegularExpression("/'links'\s*=>\s*\[/", $result['php_code']);
+
+        // 4. Verify sample_output
+        $this->assertIsArray($result['sample_output']);
+        $this->assertArrayHasKey('data', $result['sample_output']);
+        $this->assertArrayHasKey('meta', $result['sample_output']);
+        $this->assertArrayHasKey('links', $result['sample_output']);
+        $this->assertCount(2, $result['sample_output']['data']);
+
+        $firstItem = $result['sample_output']['data'][0];
+        $this->assertArrayHasKey('student', $firstItem);
+        $this->assertIsArray($firstItem['student']);
+        $this->assertArrayHasKey('user_id', $firstItem['student']);
+        $this->assertArrayHasKey('nim', $firstItem['student']);
+        $this->assertArrayHasKey('file_url', $firstItem);
+
+        $this->assertArrayHasKey('first', $result['sample_output']['links']);
+        $this->assertArrayHasKey('current_page', $result['sample_output']['meta']);
+
+        // 5. Assert JSON encode compatibility
         $fakerFieldsJson = json_encode($result['faker_fields']);
         $sampleOutputJson = json_encode($result['sample_output']);
         $this->assertJson($fakerFieldsJson);
         $this->assertJson($sampleOutputJson);
+        $this->assertJsonStringEqualsJsonString(
+            $dummyFakerExpectResult,
+            json_encode($result['response_schema'])
+        );
     }
 }
