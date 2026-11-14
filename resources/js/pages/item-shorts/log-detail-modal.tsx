@@ -6,21 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CopyButton } from '@/components/copy-button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-    ArrowRightLeftIcon,
-    CheckCircle2Icon,
-    ClockIcon,
-    GlobeIcon,
-    HistoryIcon,
-    KeyIcon,
-    LayersIcon,
-    RefreshCwIcon,
-    ServerIcon,
-    ShieldAlertIcon,
-    SparklesIcon,
-    TerminalIcon,
-    XCircleIcon,
-} from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GatewayTranslationPanel } from './gateway-translation-panel';
+import { ArrowRightLeftIcon, CheckCircle2Icon, ClockIcon, GlobeIcon, HistoryIcon, LayersIcon, RefreshCwIcon, ServerIcon, ShieldAlertIcon, SparklesIcon, XCircleIcon } from 'lucide-react';
 import type { ItemShort, UrlAccessLog } from '@/types';
 
 export interface SchemaPayload {
@@ -111,21 +99,21 @@ export function FormattedJsonView({ raw }: { raw: string | null }) {
 
     if (formatted !== null) {
         return (
-            <div className="relative">
+            <div className="relative min-w-0">
                 <div className="absolute top-2 right-2 z-10">
                     <CopyButton text={formatted} label="Salin JSON" />
                 </div>
-                <pre className="max-h-[380px] overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-200 dark:bg-zinc-900">{formatted}</pre>
+                <pre className="max-h-[380px] max-w-full overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-200 dark:bg-zinc-900">{formatted}</pre>
             </div>
         );
     }
 
     return (
-        <div className="relative">
+        <div className="relative min-w-0">
             <div className="absolute top-2 right-2 z-10">
                 <CopyButton text={raw} label="Salin Teks" />
             </div>
-            <pre className="max-h-[380px] overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-200 dark:bg-zinc-900">{raw}</pre>
+            <pre className="max-h-[380px] max-w-full overflow-x-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-200 dark:bg-zinc-900">{raw}</pre>
         </div>
     );
 }
@@ -148,7 +136,7 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
 
     return (
         <Dialog open={log !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] min-w-5xl overflow-y-auto">
+            <DialogContent className="max-h-[90vh] w-full max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-3xl">
                 <DialogHeader>
                     <div className="flex items-center gap-2">
                         <HistoryIcon className="h-5 w-5 text-primary" />
@@ -161,7 +149,7 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                 </DialogHeader>
 
                 {log && (
-                    <div className="flex flex-col gap-5 pt-2">
+                    <div className="flex min-w-0 flex-col gap-5 pt-2">
                         {/* Status & Method row */}
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3">
                             <div className="flex items-center gap-2">
@@ -190,8 +178,8 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                         )}
 
                         {/* Gateway Translation View (Short URL & Token -> Target Original URL & Token) */}
-                        <div className="flex flex-col gap-3.5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-sm">
-                            <div className="flex items-center justify-between border-b pb-2.5">
+                        <div className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 p-4 shadow-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
                                 <div className="flex items-center gap-2">
                                     <div className="rounded-md bg-primary/10 p-1.5 text-primary">
                                         <ArrowRightLeftIcon className="h-4 w-4" />
@@ -206,163 +194,105 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                 </Badge>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                                {/* 1. INBOUND: Client / Short Gateway */}
-                                <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-blue-600 uppercase dark:text-blue-400">
-                                            <GlobeIcon className="h-3.5 w-3.5" />
-                                            1. Request Masuk (Client Gateway)
-                                        </span>
-                                        <Badge variant="secondary" className="border-blue-500/20 bg-blue-500/10 text-[10px] text-blue-600 dark:text-blue-400">
-                                            Inbound
-                                        </Badge>
-                                    </div>
+                            <Tabs defaultValue="inbound" className="w-full min-w-0">
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="inbound">
+                                        <GlobeIcon />
+                                        1. Request Masuk (Inbound)
+                                    </TabsTrigger>
+                                    <TabsTrigger value="outbound">
+                                        <ServerIcon />
+                                        2. Target Backend (Outbound)
+                                    </TabsTrigger>
+                                </TabsList>
 
-                                    {/* Inbound Short Gateway URL */}
-                                    <div className="flex flex-col gap-1">
-                                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                            <span>Gateway Calling URL:</span>
-                                            <CopyButton
-                                                text={`${typeof window !== 'undefined' ? window.location.origin : ''}/api/${itemShort.short_url}${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`}
-                                                label="Salin URL"
-                                            />
-                                        </div>
-                                        <div className="rounded-md border bg-background px-3 py-2 font-mono text-xs break-all text-foreground">
-                                            <span className="text-muted-foreground">
-                                                {typeof window !== 'undefined' ? window.location.origin : ''}
-                                                /api/
-                                            </span>
-                                            <span className="font-semibold text-primary">{itemShort.short_url}</span>
-                                            {log.sub_path ? `/${log.sub_path}` : ''}
-                                            {log.query_string ? <span className="text-muted-foreground">?{log.query_string}</span> : ''}
-                                        </div>
-                                    </div>
-
-                                    {/* Inbound Client Token */}
-                                    <div className="flex flex-col gap-1">
-                                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <KeyIcon className="h-3 w-3 text-amber-500" />
-                                                Client Bearer Token (short_token):
-                                            </span>
-                                            {itemShort.short_token && <CopyButton text={itemShort.short_token} label="Salin Token" />}
-                                        </div>
-                                        <div className="rounded-md border bg-background px-3 py-2 font-mono text-xs break-all text-foreground">
-                                            {itemShort.short_token ?? <span className="text-muted-foreground italic">Tidak tersedia</span>}
-                                        </div>
-                                    </div>
-
-                                    {/* Inbound cURL Sample */}
+                                <TabsContent value="inbound" className="min-w-0">
                                     {(() => {
-                                        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://short-url.test';
-                                        const inboundUrl = `${origin}/api/${itemShort.short_url}${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
-                                        const inboundCurl = `curl -k -X ${log.http_method} "${inboundUrl}" \\\n  -H "Authorization: Bearer ${itemShort.short_token ?? 'YOUR_SHORT_TOKEN'}" \\\n  -H "Accept: application/json"`;
+                                        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                                        const pathSuffix = `${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
+                                        const inboundUrl = `${origin}/api/${itemShort.short_url}${pathSuffix}`;
+                                        const curlOrigin = origin || 'https://short-url.test';
+                                        const inboundCurl = `curl -k -X ${log.http_method} "${curlOrigin}/api/${itemShort.short_url}${pathSuffix}" \\\n  -H "Authorization: Bearer ${itemShort.short_token ?? 'YOUR_SHORT_TOKEN'}" \\\n  -H "Accept: application/json"`;
 
                                         return (
-                                            <div className="flex flex-col gap-1">
-                                                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                                    <span className="flex items-center gap-1">
-                                                        <TerminalIcon className="h-3 w-3 text-blue-500" />
-                                                        Contoh cURL Gateway:
-                                                    </span>
-                                                    <CopyButton text={inboundCurl} label="Salin cURL" />
-                                                </div>
-                                                <pre className="overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950 p-2.5 font-mono text-[11px] leading-relaxed text-zinc-200 dark:bg-zinc-900">
-                                                    {inboundCurl}
-                                                </pre>
-                                            </div>
-                                        );
-                                    })()}
-                                </div>
-
-                                {/* 2. OUTBOUND: Original Target Backend */}
-                                <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3.5">
-                                    <div className="flex items-center justify-between">
-                                        <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
-                                            <ServerIcon className="h-3.5 w-3.5" />
-                                            2. Diteruskan ke (Original Target Backend)
-                                        </span>
-                                        <Badge variant="secondary" className="border-emerald-500/20 bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-400">
-                                            Outbound Target
-                                        </Badge>
-                                    </div>
-
-                                    {/* Outbound Target URL */}
-                                    <div className="flex flex-col gap-1">
-                                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                            <span>Original Destination URL:</span>
-                                            {(log.target_url || itemShort.master_url?.original_url) && (
-                                                <CopyButton
-                                                    text={
-                                                        log.target_url ??
-                                                        `${itemShort.master_url?.original_url}${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`
-                                                    }
-                                                    label="Salin URL"
-                                                />
-                                            )}
-                                        </div>
-                                        <div className="rounded-md border bg-background px-3 py-2 font-mono text-xs break-all text-foreground">
-                                            {log.target_url ??
-                                                (itemShort.master_url ? (
+                                            <GatewayTranslationPanel
+                                                icon={<GlobeIcon className="h-3.5 w-3.5" />}
+                                                title="1. Request Masuk (Client Gateway)"
+                                                titleClassName="text-blue-600 dark:text-blue-400"
+                                                badgeLabel="Inbound"
+                                                badgeClassName="border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                                                urlLabel="Gateway Calling URL:"
+                                                copyUrl={inboundUrl}
+                                                urlContent={
                                                     <>
-                                                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{itemShort.master_url.original_url}</span>
+                                                        <span className="text-muted-foreground">{origin}/api/</span>
+                                                        <span className="font-semibold text-primary">{itemShort.short_url}</span>
                                                         {log.sub_path ? `/${log.sub_path}` : ''}
                                                         {log.query_string ? <span className="text-muted-foreground">?{log.query_string}</span> : ''}
                                                     </>
-                                                ) : (
-                                                    '-'
-                                                ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Outbound Original Token */}
-                                    <div className="flex flex-col gap-1">
-                                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <KeyIcon className="h-3 w-3 text-emerald-500" />
-                                                Original Bearer Token (original_token):
-                                            </span>
-                                            {itemShort.master_url?.original_token && <CopyButton text={itemShort.master_url.original_token} label="Salin Token" />}
-                                        </div>
-                                        <div className="rounded-md border bg-background px-3 py-2 font-mono text-xs break-all text-foreground">
-                                            {itemShort.master_url?.original_token ?? <span className="text-muted-foreground italic">Tidak tersedia / Terproteksi</span>}
-                                        </div>
-                                    </div>
-
-                                    {/* Outbound cURL Sample */}
-                                    {(() => {
-                                        const targetUrl =
-                                            log.target_url ?? `${itemShort.master_url?.original_url ?? ''}${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
-                                        const outboundCurl = `curl -k -X ${log.http_method} "${targetUrl}" \\\n  -H "Authorization: Bearer ${itemShort.master_url?.original_token ?? 'ORIGINAL_TOKEN'}" \\\n  -H "Accept: application/json"`;
-
-                                        return (
-                                            <div className="flex flex-col gap-1">
-                                                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                                                    <span className="flex items-center gap-1">
-                                                        <TerminalIcon className="h-3 w-3 text-emerald-500" />
-                                                        Contoh cURL Target Langsung:
-                                                    </span>
-                                                    <CopyButton text={outboundCurl} label="Salin cURL" />
-                                                </div>
-                                                <pre className="overflow-x-auto rounded-md border border-zinc-800 bg-zinc-950 p-2.5 font-mono text-[11px] leading-relaxed text-zinc-200 dark:bg-zinc-900">
-                                                    {outboundCurl}
-                                                </pre>
-                                            </div>
+                                                }
+                                                tokenLabel="Client Bearer Token (short_token):"
+                                                tokenIconClassName="text-amber-500"
+                                                token={itemShort.short_token}
+                                                tokenFallback="Tidak tersedia"
+                                                curlLabel="Contoh cURL Gateway:"
+                                                curlIconClassName="text-blue-500"
+                                                curlCommand={inboundCurl}
+                                            />
                                         );
                                     })()}
-                                </div>
-                            </div>
+                                </TabsContent>
+
+                                <TabsContent value="outbound" className="min-w-0">
+                                    {(() => {
+                                        const pathSuffix = `${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
+                                        const fallbackUrl = itemShort.master_url?.original_url ? `${itemShort.master_url.original_url}${pathSuffix}` : null;
+                                        const targetUrl = log.target_url ?? fallbackUrl;
+                                        const outboundCurl = `curl -k -X ${log.http_method} "${targetUrl ?? ''}" \\\n  -H "Authorization: Bearer ${itemShort.master_url?.original_token ?? 'ORIGINAL_TOKEN'}" \\\n  -H "Accept: application/json"`;
+
+                                        return (
+                                            <GatewayTranslationPanel
+                                                icon={<ServerIcon className="h-3.5 w-3.5" />}
+                                                title="2. Diteruskan ke (Original Target Backend)"
+                                                titleClassName="text-emerald-600 dark:text-emerald-400"
+                                                badgeLabel="Outbound Target"
+                                                badgeClassName="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                                urlLabel="Original Destination URL:"
+                                                copyUrl={targetUrl}
+                                                urlContent={
+                                                    log.target_url ??
+                                                    (itemShort.master_url ? (
+                                                        <>
+                                                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{itemShort.master_url.original_url}</span>
+                                                            {log.sub_path ? `/${log.sub_path}` : ''}
+                                                            {log.query_string ? <span className="text-muted-foreground">?{log.query_string}</span> : ''}
+                                                        </>
+                                                    ) : (
+                                                        '-'
+                                                    ))
+                                                }
+                                                tokenLabel="Original Bearer Token (original_token):"
+                                                tokenIconClassName="text-emerald-500"
+                                                token={itemShort.master_url?.original_token}
+                                                tokenFallback="Tidak tersedia / Terproteksi"
+                                                curlLabel="Contoh cURL Target Langsung:"
+                                                curlIconClassName="text-emerald-500"
+                                                curlCommand={outboundCurl}
+                                            />
+                                        );
+                                    })()}
+                                </TabsContent>
+                            </Tabs>
                         </div>
 
                         {/* Request Info Grid */}
                         <div className="grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
-                            <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-3">
+                            <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-3">
                                 <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">Sub Path yang Dipanggil</span>
-                                <span className="font-mono font-semibold text-foreground">{log.sub_path ? `/${log.sub_path}` : '(root path)'}</span>
+                                <span className="font-mono font-semibold break-all text-foreground">{log.sub_path ? `/${log.sub_path}` : '(root path)'}</span>
                             </div>
 
-                            <div className="flex flex-col gap-1.5 rounded-lg border bg-card p-3">
+                            <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-3">
                                 <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">Full Request Path</span>
                                 <span className="truncate font-mono text-foreground" title={log.request_path}>
                                     /{log.request_path}

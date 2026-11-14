@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\GlobalSetting;
 use App\Models\ItemShort;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
@@ -21,6 +22,10 @@ class UrlAccessLogger
         string $reason,
         int $status
     ): void {
+        if (! GlobalSetting::current()->is_log_enabled) {
+            return;
+        }
+
         $shortCode = (string) $request->route('shortCode', '');
 
         UrlAccessLog::create([
@@ -56,6 +61,10 @@ class UrlAccessLogger
         int $startMs,
         string $responseBody = ''
     ): void {
+        if (! GlobalSetting::current()->is_log_enabled) {
+            return;
+        }
+
         $subPath = $this->extractSubPath($request->path(), $itemShort->short_url);
 
         // Look up a matching SchemaPayload for this sub-path + method so the log

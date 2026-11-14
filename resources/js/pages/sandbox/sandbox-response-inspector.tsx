@@ -50,6 +50,18 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
                             <ClockIcon className="h-3 w-3" />
                             {response.timeMs} ms
                         </span>
+                        {response.headers['x-gateway-cache'] && (
+                            <Badge
+                                variant="secondary"
+                                className={`font-mono text-[10px] ${
+                                    response.headers['x-gateway-cache'] === 'HIT'
+                                        ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                        : 'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                }`}
+                            >
+                                Cache: {response.headers['x-gateway-cache']}
+                            </Badge>
+                        )}
                         {savedSchemaInfo && (
                             <Badge className="flex items-center gap-1 border-emerald-500/20 bg-emerald-500/10 text-[11px] text-emerald-600 dark:text-emerald-400">
                                 <CheckCircle2Icon className="h-3 w-3" />

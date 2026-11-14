@@ -2,14 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\GlobalSetting;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class GatewayService
 {
@@ -52,6 +54,7 @@ class GatewayService
         'content-encoding',
         'content-length',
         'connection',
+        'keep-alive',
     ];
 
     public function __construct(
@@ -85,29 +88,19 @@ class GatewayService
         $cleanSubPath = explode('?', $rawSubPath)[0];
         $cleanSubPath = trim($cleanSubPath, '/');
 
-        // Find matching schema payload for this endpoint
-        $schemaPayload = SchemaPayload::where('item_short_id', $itemShort->id)
-            ->where('http_method', $method)
-            ->where('sub_path', $cleanSubPath)
-            ->first();
-
-        if (! $schemaPayload) {
-            $schemaPayload = SchemaPayload::where('item_short_id', $itemShort->id)
-                ->where('sub_path', $cleanSubPath)
-                ->first();
-        }
+        $globalSetting = GlobalSetting::current();
 
         $isBypassCache = $request->header('X-No-Cache') === 'true'
             || $request->header('X-Bypass-Cache') === 'true'
             || $request->query('no_cache') === '1'
             || $request->query('no_cache') === 'true';
 
-        $isCacheEnabled = ! $isBypassCache && (bool) ($schemaPayload?->is_cache && in_array($method, ['GET', 'HEAD'], true));
+        $isCacheEnabled = $globalSetting->is_cache_enabled && ! $isBypassCache;
         $cacheKey = $isCacheEnabled
-            ? "gateway_cache:{$itemShort->id}:{$method}:".md5($cleanSubPath.'?'.(string) $request->getQueryString())
+            ? "gateway_cache:{$itemShort->id}:{$method}:".md5($cleanSubPath.'?'.(string) $request->getQueryString().'|'.$request->getContent())
             : null;
 
-        if ($isCacheEnabled && $cacheKey && Cache::has($cacheKey)) {
+        if ($isCacheEnabled && $cacheKey) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached)) {
                 $cachedBody = (string) ($cached['body'] ?? '');
@@ -135,17 +128,48 @@ class GatewayService
 
             $response = $pendingRequest->send($method, $targetUrl);
 
+            $handlerStats = $response->handlerStats();
+            $redirectCount = (int) ($handlerStats['redirect_count'] ?? 0);
+            $effectiveUrl = (string) ($response->effectiveUri() ?? $targetUrl);
+
+            if ($response->redirect() || $redirectCount > 0 || $effectiveUrl !== $targetUrl) {
+                Log::info('Gateway upstream redirect', [
+                    'short_code' => $shortCode,
+                    'item_short_id' => $itemShort->id,
+                    'method' => $method,
+                    'target_url' => $targetUrl,
+                    'effective_url' => $effectiveUrl,
+                    'status' => $response->status(),
+                    'location' => $response->header('Location') ?: null,
+                    'redirect_count' => $redirectCount,
+                ]);
+            }
+
+            if ($response->failed()) {
+                Log::warning('Gateway upstream error response', [
+                    'short_code' => $shortCode,
+                    'item_short_id' => $itemShort->id,
+                    'method' => $method,
+                    'target_url' => $targetUrl,
+                    'effective_url' => $effectiveUrl,
+                    'status' => $response->status(),
+                    'body_preview' => mb_substr($response->body(), 0, 500),
+                ]);
+            }
+
             $responseHeaders = collect($response->headers())
-                ->except(self::EXCLUDED_RESPONSE_HEADERS)
-                ->map(fn (array $values) => $values[0])
+                ->reject(fn (array $values, string $name): bool => in_array(strtolower($name), self::EXCLUDED_RESPONSE_HEADERS, true))
+                ->map(fn (array $values): string => $values[0])
                 ->all();
 
             if ($isCacheEnabled && $cacheKey && $response->successful()) {
+                $ttlSeconds = max(1, (int) ($globalSetting->cache_ttl_seconds ?? 600));
+
                 Cache::put($cacheKey, [
                     'body' => $response->body(),
                     'status' => $response->status(),
                     'headers' => $responseHeaders,
-                ], now()->addMinutes(10));
+                ], now()->addSeconds($ttlSeconds));
             }
 
             $this->logger->logSuccess($request, $itemShort, $targetUrl, $response->status(), $startMs, $response->body());
@@ -159,12 +183,36 @@ class GatewayService
 
             return $resp;
         } catch (ConnectionException $e) {
+            Log::error('Gateway connection failed', [
+                'short_code' => $shortCode,
+                'item_short_id' => $itemShort->id,
+                'method' => $method,
+                'target_url' => $targetUrl,
+                'error' => $e->getMessage(),
+            ]);
+
             $this->logger->logSuccess($request, $itemShort, $targetUrl, 502, $startMs);
 
             return response()->json([
                 'message' => 'Gateway error: Could not reach the target server.',
                 'error' => $e->getMessage(),
             ], 502);
+        } catch (Throwable $e) {
+            Log::error('Gateway unexpected error', [
+                'short_code' => $shortCode,
+                'item_short_id' => $itemShort->id,
+                'method' => $method,
+                'target_url' => $targetUrl,
+                'exception' => $e::class,
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->logger->logSuccess($request, $itemShort, $targetUrl, 500, $startMs);
+
+            return response()->json([
+                'message' => 'Gateway error: An unexpected error occurred.',
+                'error' => $e->getMessage(),
+            ], 500);
         }
     }
 
@@ -194,8 +242,8 @@ class GatewayService
     public function buildUpstreamHeaders(Request $request, MasterUrl $masterUrl): array
     {
         $headers = collect($request->headers->all())
-            ->except(self::EXCLUDED_REQUEST_HEADERS)
-            ->map(fn (array $values) => $values[0])
+            ->reject(fn (array $values, string $name): bool => in_array(strtolower($name), self::EXCLUDED_REQUEST_HEADERS, true))
+            ->map(fn (array $values): string => $values[0])
             ->all();
 
         $accept = $request->header('Accept');

@@ -25,7 +25,10 @@ export const SandboxEndpointToolbar: React.FC = () => {
     const sandboxStore = useSandboxStore();
 
     const availableEndpoints = sandboxStore.getAvailableEndpoints();
-    const cleanSubPath = sandboxStore.getCleanSubPath();
+    const cleanSubPath = sandboxStore
+        .getCleanSubPath()
+        .split('?')[0]
+        .replace(/^\/+|\/+$/g, '');
     const method = sandboxStore.method;
 
     const onSelectEndpoint = (subPathVal: string, methodVal?: string) => {
@@ -45,7 +48,7 @@ export const SandboxEndpointToolbar: React.FC = () => {
                     Endpoint Tersimpan:
                 </span>
                 {availableEndpoints.map((ep, idx) => {
-                    const isCurrent = cleanSubPath === ep.sub_path.replace(/^\/+/, '') && method === ep.method;
+                    const isCurrent = cleanSubPath === ep.sub_path.replace(/^\/+|\/+$/g, '') && method.toUpperCase() === ep.method.toUpperCase();
 
                     return (
                         <button

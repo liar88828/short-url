@@ -743,10 +743,44 @@ describe('Sandbox', () => {
             });
         });
 
-        it('does not post when auto-save is off', async () => {
+        it('saves the endpoint without schema when auto-save is off and endpoint is not yet saved', async () => {
+            const user = userEvent.setup();
+            mockFetch(201, '{}');
+            renderPage({
+                getSelectedItem: () => item,
+                getCleanSubPath: () => '/orders/?page=2',
+                autoSaveSchema: false,
+            });
+
+            await send(user);
+
+            expect(routerPost).toHaveBeenCalledTimes(1);
+            expect(lastPost().data).toEqual({
+                item_short_id: 1,
+                sub_path: 'orders',
+                http_method: 'GET',
+                response_schema: null,
+                is_validated: false,
+                label: 'Endpoint /orders',
+            });
+
+            lastPost().options.onSuccess();
+            expect(toastSuccess).toHaveBeenCalledWith('Endpoint tersimpan ke database!', {
+                description: 'GET /orders ditambahkan ke Available Endpoints',
+            });
+        });
+
+        it('does not post again when auto-save is off and endpoint is already in schema_payloads', async () => {
             const user = userEvent.setup();
             mockFetch(200, '{}');
-            renderPage({ getSelectedItem: () => item, autoSaveSchema: false });
+            renderPage({
+                getSelectedItem: () => ({
+                    ...item,
+                    schema_payloads: [schema],
+                }),
+                getCleanSubPath: () => 'users',
+                autoSaveSchema: false,
+            });
 
             await send(user);
 
@@ -763,14 +797,26 @@ describe('Sandbox', () => {
             expect(routerPost).not.toHaveBeenCalled();
         });
 
-        it('does not post for a non-JSON response', async () => {
+        it('saves endpoint without schema for a non-JSON 2xx response when not yet saved', async () => {
             const user = userEvent.setup();
-            mockFetch(200, 'plain text');
-            renderPage({ getSelectedItem: () => item });
+            mockFetch(201, 'Created');
+            renderPage({
+                getSelectedItem: () => item,
+                getCleanSubPath: () => 'webhooks',
+                method: 'POST',
+            });
 
             await send(user);
 
-            expect(routerPost).not.toHaveBeenCalled();
+            expect(routerPost).toHaveBeenCalledTimes(1);
+            expect(lastPost().data).toEqual({
+                item_short_id: 1,
+                sub_path: 'webhooks',
+                http_method: 'POST',
+                response_schema: null,
+                is_validated: false,
+                label: 'Endpoint /webhooks',
+            });
         });
 
         it('does not post without a selected item', async () => {

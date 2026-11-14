@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('label')->nullable();
             $table->json('faker_fields');
             $table->json('target_arrays')->nullable();
+            
             $table->text('php_code')->nullable();
             $table->json('sample_output')->nullable();
             $table->integer('item_count')->default(3);

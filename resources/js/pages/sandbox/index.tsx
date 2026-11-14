@@ -18,6 +18,7 @@ import type { ItemShort } from '@/types';
 import { useSandboxStore } from '@/stores/use-sandbox-store';
 import type { HttpMethod } from '@/stores/use-sandbox-store';
 import GenerateSchemaModal from './sandbox-generate-schema-modal';
+import { Input } from '@/components/ui/input';
 
 const nowMs = (): number => performance.now();
 
@@ -141,34 +142,52 @@ export default function Sandbox({ itemShorts }: Props) {
                 isJson,
             });
 
-            // Automatically save response schema to database if request succeeded and autoSaveSchema is enabled
-            if (res.status >= 200 && res.status < 300 && isJson && selectedItem && autoSaveSchema) {
-                try {
-                    const inferred = inferJsonSchema(parsedJson);
+            // Automatically save endpoint (and response schema when enabled) to database if request succeeded (2xx)
+            if (res.status >= 200 && res.status < 300 && selectedItem) {
+                const endpointSubPath = cleanSubPath.split('?')[0].replace(/^\/+|\/+$/g, '');
+                const alreadySavedEndpoint = (selectedItem.schema_payloads ?? []).some((sp) => {
+                    const spClean = (sp.sub_path || '').split('?')[0].replace(/^\/+|\/+$/g, '');
 
-                    router.post(
-                        storeSchemaPayload().url,
-                        {
-                            item_short_id: selectedItem.id,
-                            sub_path: cleanSubPath,
-                            http_method: method,
-                            response_schema: inferred,
-                            is_validated: true,
-                            label: cleanSubPath ? `Endpoint /${cleanSubPath}` : `Endpoint Root /${shortCode}`,
-                        } as Parameters<typeof router.post>[1],
-                        {
-                            preserveScroll: true,
-                            preserveState: true,
-                            onSuccess: () => {
-                                setSavedSchemaInfo({ savedAt: new Date() });
-                                toast.success('Response Schema otomatis tersimpan ke database!', {
-                                    description: `${method} /${cleanSubPath || '(root)'} tersimpan di tabel schema_payloads`,
-                                });
+                    return spClean === endpointSubPath && (sp.http_method || 'GET').toUpperCase() === method.toUpperCase();
+                });
+
+                const shouldSaveSchema = autoSaveSchema && isJson;
+
+                if (shouldSaveSchema || !alreadySavedEndpoint) {
+                    try {
+                        const inferred = shouldSaveSchema ? inferJsonSchema(parsedJson) : null;
+                        const label = endpointSubPath ? `Endpoint /${endpointSubPath}` : `Endpoint Root /${shortCode}`;
+
+                        router.post(
+                            storeSchemaPayload().url,
+                            {
+                                item_short_id: selectedItem.id,
+                                sub_path: endpointSubPath,
+                                http_method: method,
+                                response_schema: inferred,
+                                is_validated: shouldSaveSchema,
+                                label,
+                            } as Parameters<typeof router.post>[1],
+                            {
+                                preserveScroll: true,
+                                preserveState: true,
+                                onSuccess: () => {
+                                    if (shouldSaveSchema) {
+                                        setSavedSchemaInfo({ savedAt: new Date() });
+                                        toast.success('Response Schema otomatis tersimpan ke database!', {
+                                            description: `${method} /${endpointSubPath || '(root)'} tersimpan di tabel schema_payloads`,
+                                        });
+                                    } else {
+                                        toast.success('Endpoint tersimpan ke database!', {
+                                            description: `${method} /${endpointSubPath || '(root)'} ditambahkan ke Available Endpoints`,
+                                        });
+                                    }
+                                },
                             },
-                        },
-                    );
-                } catch (schemaErr) {
-                    console.error('Failed to infer or auto-save schema:', schemaErr);
+                        );
+                    } catch (schemaErr) {
+                        console.error('Failed to infer or auto-save schema:', schemaErr);
+                    }
                 }
             }
         } catch (err: unknown) {
@@ -307,9 +326,9 @@ export default function Sandbox({ itemShorts }: Props) {
                                         Mode: Real / Target Server
                                     </span>
                                 </div>
-                                <div className="flex flex-col gap-2 sm:flex-row">
+                                <div className="grid grid-cols-1 items-end gap-2">
                                     <Select value={method} onValueChange={(val) => setMethod(val as HttpMethod)}>
-                                        <SelectTrigger className={`w-full font-mono text-xs font-semibold sm:w-[110px] ${getMethodColor(method)}`}>
+                                        <SelectTrigger className={`w-full ${getMethodColor(method)}`}>
                                             <SelectValue placeholder="Select a method" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -322,26 +341,15 @@ export default function Sandbox({ itemShorts }: Props) {
                                     </Select>
 
                                     {/* Path & Sub-path Input */}
-                                    <div className="flex flex-1 items-center rounded-md border bg-background px-3 py-1.5 text-sm shadow-xs">
-                                        <span className="font-mono text-xs text-muted-foreground select-none">/</span>
-                                        <input
-                                            type="text"
-                                            value={shortCode}
-                                            onChange={(e) => setShortCode(e.target.value)}
-                                            placeholder="short_code"
-                                            className="w-32 bg-transparent px-1 font-mono text-xs font-semibold text-primary focus:outline-none"
-                                            title="Short code"
-                                        />
-                                        <span className="font-mono text-xs text-muted-foreground select-none">/</span>
-                                        <input
-                                            type="text"
-                                            value={subPath}
-                                            onChange={(e) => setSubPath(e.target.value)}
-                                            placeholder="sub-path?query=1"
-                                            className="flex-1 bg-transparent px-1 font-mono text-xs text-foreground focus:outline-none"
-                                            title="Sub-path atau query opsional"
-                                        />
-                                    </div>
+                                    <Input value={shortCode} onChange={(e) => setShortCode(e.target.value)} placeholder="short_code" title="Short code" />
+                                    <Input
+                                        type="text"
+                                        value={subPath}
+                                        onChange={(e) => setSubPath(e.target.value)}
+                                        placeholder="sub-path?query=1"
+                                        className="flex-1 bg-transparent px-1 font-mono text-xs text-foreground focus:outline-none"
+                                        title="Sub-path atau query opsional"
+                                    />
 
                                     {/* Select Endpoint Dropdown */}
                                     {availableEndpoints.length > 0 && (
@@ -358,10 +366,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                                 }
                                             }}
                                         >
-                                            <SelectTrigger
-                                                className="h-9 w-full max-w-[280px] cursor-pointer bg-background px-3 text-xs font-medium shadow-xs transition-colors hover:bg-muted/30 sm:w-auto"
-                                                title="Pilih endpoint yang sudah terdaftar di schema / whitelist"
-                                            >
+                                            <SelectTrigger className="w-full" title="Pilih endpoint yang sudah terdaftar di schema / whitelist">
                                                 <SelectValue placeholder={`Pilih Endpoint (${availableEndpoints.length})...`} />
                                             </SelectTrigger>
                                             <SelectContent>

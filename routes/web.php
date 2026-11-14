@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\ItemShortController;
 use App\Http\Controllers\MasterUrlController;
 use App\Http\Controllers\SandboxController;
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('schema-payloads/{schemaPayload}', [SchemaPayloadController::class, 'destroy'])->name('schema-payloads.destroy');
 
     Route::get('sandbox', [SandboxController::class, 'index'])->name('sandbox');
+    Route::get('global-settings', [GlobalSettingController::class, 'index'])->name('global-settings.index');
+    Route::patch('global-settings', [GlobalSettingController::class, 'update'])->name('global-settings.update');
 
     Route::redirect('short-urls', '/master-urls')->name('short-urls.index');
 });

@@ -62,7 +62,7 @@ return new class extends Migration
             Schema::table('schema_payloads', function (Blueprint $table) {
                 $table->foreignId('faker_definition_id')
                     ->nullable()
-                    ->after('mock_faker')
+                    ->after('is_cache')
                     ->constrained('faker_definitions')
                     ->nullOnDelete();
             });

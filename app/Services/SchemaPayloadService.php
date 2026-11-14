@@ -91,7 +91,8 @@ class SchemaPayloadService
             $data = SchemaPayloadData::from($data);
         }
 
-        $subPath = ltrim((string) ($data->sub_path ?? ''), '/');
+        $rawSubPath = ltrim((string) ($data->sub_path ?? ''), '/');
+        $subPath = trim(explode('?', $rawSubPath)[0], '/');
         $httpMethod = strtoupper($data->http_method);
         $itemShortId = (int) $data->item_short_id;
 
@@ -112,6 +113,12 @@ class SchemaPayloadService
                     'validated_at' => $isValidated ? now() : $existing->validated_at,
                     'label' => $data->label ?? $existing->label,
                     'notes' => $data->notes ?? $existing->notes,
+                ]);
+            } elseif ($existing->response_schema === null && $data->response_schema !== null) {
+                $existing->update([
+                    'response_schema' => $data->response_schema,
+                    'validated_by' => $isValidated ? $userId : $existing->validated_by,
+                    'validated_at' => ($isValidated && $existing->validated_at === null) ? now() : $existing->validated_at,
                 ]);
             }
             $schemaPayload = $existing;

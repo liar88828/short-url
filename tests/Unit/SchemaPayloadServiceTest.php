@@ -210,6 +210,33 @@ class SchemaPayloadServiceTest extends TestCase
         ]);
     }
 
+    public function test_store_or_update_normalizes_query_string_and_slashes_and_backfills_null_schema(): void
+    {
+        $first = $this->service->storeOrUpdate(new SchemaPayloadData(
+            item_short_id: $this->itemShort->id,
+            sub_path: '/users/?page=1',
+            http_method: 'GET',
+            response_schema: null,
+            is_validated: false,
+            label: 'Endpoint /users',
+        ), $this->user->id);
+
+        $this->assertSame('users', $first->sub_path);
+        $this->assertNull($first->response_schema);
+
+        $second = $this->service->storeOrUpdate(new SchemaPayloadData(
+            item_short_id: $this->itemShort->id,
+            sub_path: 'users?page=2',
+            http_method: 'GET',
+            response_schema: ['type' => 'object'],
+            is_validated: true,
+        ), $this->user->id);
+
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame(['type' => 'object'], $second->response_schema);
+        $this->assertNotNull($second->validated_at);
+    }
+
     public function test_store_or_update_updates_existing_when_id_matches(): void
     {
         $existing = SchemaPayload::factory()->create([
