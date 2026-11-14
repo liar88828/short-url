@@ -58,17 +58,9 @@ class SchemaPayloadTest extends TestCase
                         'data' => ['type' => 'array'],
                     ],
                 ],
-                'mock_response' => [
-                    'status' => 'success',
-                    'data' => [
-                        ['id' => 1, 'name' => 'John Doe'],
-                    ],
-                ],
-                'mock_status_code' => 200,
-                'is_mock_enabled' => true,
                 'is_validated' => true,
                 'label' => 'List Users Schema',
-                'notes' => 'Mock data for listing users',
+                'notes' => 'Schema for listing users',
             ]);
 
         $response->assertRedirect();
@@ -78,8 +70,6 @@ class SchemaPayloadTest extends TestCase
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'users/list',
             'http_method' => 'GET',
-            'mock_status_code' => 200,
-            'is_mock_enabled' => true,
             'validated_by' => $this->user->id,
             'label' => 'List Users Schema',
         ]);
@@ -87,7 +77,6 @@ class SchemaPayloadTest extends TestCase
         $schema = SchemaPayload::where('item_short_id', $this->itemShort->id)->first();
         $this->assertNotNull($schema);
         $this->assertNotNull($schema->validated_at);
-        $this->assertTrue($schema->isMockReady());
     }
 
     public function test_storing_schema_links_matching_past_access_logs(): void
@@ -107,8 +96,7 @@ class SchemaPayloadTest extends TestCase
                 'item_short_id' => $this->itemShort->id,
                 'sub_path' => 'master-data',
                 'http_method' => 'GET',
-                'mock_response' => ['result' => 'ok'],
-                'is_mock_enabled' => true,
+                'response_schema' => ['type' => 'object'],
                 'is_validated' => true,
             ]);
 
@@ -122,8 +110,6 @@ class SchemaPayloadTest extends TestCase
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'delete-me',
             'http_method' => 'POST',
-            'mock_status_code' => 200,
-            'is_mock_enabled' => false,
         ]);
 
         $response = $this->actingAs($this->user)
@@ -149,8 +135,6 @@ class SchemaPayloadTest extends TestCase
             'sub_path' => 'api/products',
             'http_method' => 'GET',
             'label' => 'Products List',
-            'mock_status_code' => 200,
-            'is_mock_enabled' => true,
         ]);
 
         $response = $this->actingAs($this->user)
@@ -170,44 +154,13 @@ class SchemaPayloadTest extends TestCase
         $this->assertInstanceOf(Response::class, $directResponse);
     }
 
-    public function test_authenticated_user_can_toggle_mock_mode_between_real_and_fake(): void
-    {
-        $schema = SchemaPayload::create([
-            'item_short_id' => $this->itemShort->id,
-            'sub_path' => 'switch-test',
-            'http_method' => 'GET',
-            'mock_status_code' => 200,
-            'is_mock_enabled' => false,
-        ]);
-
-        // Toggle to fake/mock
-        $response = $this->actingAs($this->user)
-            ->patch(route('schema-payloads.toggle-mock', $schema), [
-                'is_mock_enabled' => true,
-            ]);
-
-        $response->assertRedirect();
-        $this->assertTrue($schema->fresh()->is_mock_enabled);
-
-        // Toggle back to real
-        $response = $this->actingAs($this->user)
-            ->patch(route('schema-payloads.toggle-mock', $schema), [
-                'is_mock_enabled' => false,
-            ]);
-
-        $response->assertRedirect();
-        $this->assertFalse($schema->fresh()->is_mock_enabled);
-    }
-
     public function test_existing_endpoint_schema_is_not_replaced_or_updated_without_explicit_id(): void
     {
         $existing = SchemaPayload::create([
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'protected-endpoint',
             'http_method' => 'GET',
-            'mock_response' => ['initial' => 'original_mock_data'],
-            'mock_status_code' => 200,
-            'is_mock_enabled' => true,
+            'response_schema' => ['type' => 'object', 'properties' => ['initial' => ['type' => 'string']]],
             'label' => 'Original Label',
         ]);
 
@@ -217,17 +170,15 @@ class SchemaPayloadTest extends TestCase
                 'item_short_id' => $this->itemShort->id,
                 'sub_path' => 'protected-endpoint',
                 'http_method' => 'GET',
-                'mock_response' => ['new_data' => 'should_not_overwrite'],
-                'mock_status_code' => 201,
+                'response_schema' => ['type' => 'object', 'properties' => ['new_data' => ['type' => 'string']]],
                 'label' => 'Overwritten Label Attempt',
             ]);
 
         $response->assertRedirect();
 
         $existing->refresh();
-        $this->assertSame(['initial' => 'original_mock_data'], $existing->mock_response);
+        $this->assertSame(['type' => 'object', 'properties' => ['initial' => ['type' => 'string']]], $existing->response_schema);
         $this->assertSame('Original Label', $existing->label);
-        $this->assertSame(200, $existing->mock_status_code);
     }
 
     public function test_existing_endpoint_schema_can_be_updated_when_explicit_id_is_provided(): void
@@ -236,7 +187,7 @@ class SchemaPayloadTest extends TestCase
             'item_short_id' => $this->itemShort->id,
             'sub_path' => 'editable-endpoint',
             'http_method' => 'GET',
-            'mock_response' => ['initial' => 'original'],
+            'response_schema' => ['type' => 'object', 'properties' => ['initial' => ['type' => 'string']]],
             'label' => 'Old Label',
         ]);
 
@@ -246,14 +197,14 @@ class SchemaPayloadTest extends TestCase
                 'item_short_id' => $this->itemShort->id,
                 'sub_path' => 'editable-endpoint',
                 'http_method' => 'GET',
-                'mock_response' => ['updated' => 'new_value'],
+                'response_schema' => ['type' => 'object', 'properties' => ['updated' => ['type' => 'string']]],
                 'label' => 'Updated Label',
             ]);
 
         $response->assertRedirect();
 
         $existing->refresh();
-        $this->assertSame(['updated' => 'new_value'], $existing->mock_response);
+        $this->assertSame(['type' => 'object', 'properties' => ['updated' => ['type' => 'string']]], $existing->response_schema);
         $this->assertSame('Updated Label', $existing->label);
     }
 }

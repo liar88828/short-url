@@ -1,51 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { dashboard, sandbox } from '@/routes';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { CopyButton } from '@/components/copy-button';
 import { SandboxResponseInspector } from '@/pages/sandbox/sandbox-response-inspector';
 import { SandboxRequestTabs } from '@/pages/sandbox/sandbox-request-tabs';
 import { SandboxEndpointToolbar } from '@/pages/sandbox/sandbox-endpoint-toolbar';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
-import
-{
-    FlaskConicalIcon,
-    SendIcon,
-    PlayIcon,
-    ClockIcon,
-    ServerIcon,
-    ShieldCheckIcon,
-    AlertCircleIcon,
-    CheckCircle2Icon,
-    CodeIcon,
-    LayersIcon,
-    KeyIcon,
-    RefreshCwIcon,
-    HistoryIcon,
-    SparklesIcon,
-    FileCodeIcon,
-    Settings2Icon,
-    CheckIcon,
-    ZapIcon,
-} from 'lucide-react';
-import { ItemShort } from '@/types';
-import { useSandboxStore, type HttpMethod } from '@/stores/use-sandbox-store';
+import { FlaskConicalIcon, SendIcon, ServerIcon, ShieldCheckIcon, CheckCircle2Icon, RefreshCwIcon, HistoryIcon, SparklesIcon, ZapIcon } from 'lucide-react';
+import type { ItemShort } from '@/types';
+import { useSandboxStore } from '@/stores/use-sandbox-store';
+import type { HttpMethod } from '@/stores/use-sandbox-store';
 import GenerateSchemaModal from './sandbox-generate-schema-modal';
+
+const nowMs = (): number => performance.now();
 
 type Props = {
     itemShorts: ItemShort[];
 };
 
-export default function Sandbox ( { itemShorts }: Props )
-{
+export default function Sandbox({ itemShorts }: Props) {
+    const [now] = useState(() => Date.now());
     const {
         selectedItemId,
         method,
@@ -59,8 +40,6 @@ export default function Sandbox ( { itemShorts }: Props )
         setMethod,
         setShortCode,
         setSubPath,
-        setToken,
-        setRequestBody,
         setAutoSaveSchema,
         setSavedSchemaInfo,
         setLoading,
@@ -71,67 +50,55 @@ export default function Sandbox ( { itemShorts }: Props )
         getSelectedItem,
         getCleanSubPath,
         getRequestUrlPath,
-        getFullRequestUrl,
         getAvailableEndpoints,
         getActiveEndpointSchema,
         getSelectedEndpointValue,
-        getIsFakeModeActive,
     } = useSandboxStore();
 
-    const [ modalOpen, setModalOpen ] = useState( false );
+    const [modalOpen, setModalOpen] = useState(false);
 
-    useEffect( () =>
-    {
-        setItemShorts( itemShorts );
-    }, [ itemShorts, setItemShorts ] );
+    useEffect(() => {
+        setItemShorts(itemShorts);
+    }, [itemShorts, setItemShorts]);
 
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const selectedItem = getSelectedItem();
     const cleanSubPath = getCleanSubPath();
     const requestUrlPath = getRequestUrlPath();
-    const fullRequestUrl = getFullRequestUrl( origin );
     const availableEndpoints = getAvailableEndpoints();
     const activeEndpointSchema = getActiveEndpointSchema();
     const selectedEndpointValue = getSelectedEndpointValue();
-    const isFakeModeActive = getIsFakeModeActive();
 
-    const handleSelectEndpoint = ( subPathVal: string, methodVal?: string ) =>
-    {
-        selectEndpoint( subPathVal, methodVal );
-        toast.info( `Endpoint dipilih: ${ methodVal || method } /${ subPathVal || '(root)' }` );
+    const handleSelectEndpoint = (subPathVal: string, methodVal?: string) => {
+        selectEndpoint(subPathVal, methodVal);
+        toast.info(`Endpoint dipilih: ${methodVal || method} /${subPathVal || '(root)'}`);
     };
 
-    const handleSendRequest = async ( bypassCache: boolean = false ) =>
-    {
-        if ( !shortCode )
-        {
-            alert( 'Silakan tentukan short code URL terlebih dahulu.' );
+    const handleSendRequest = async (bypassCache: boolean = false) => {
+        if (!shortCode) {
+            alert('Silakan tentukan short code URL terlebih dahulu.');
+
             return;
         }
 
-        setLoading( true );
-        setSavedSchemaInfo( null );
-        const startTime = performance.now();
+        setLoading(true);
+        setSavedSchemaInfo(null);
+        const startTime = nowMs();
 
-        try
-        {
+        try {
             const headers: Record<string, string> = {
                 Accept: 'application/json',
             };
 
-            if ( token )
-            {
-                headers[ 'Authorization' ] = `Bearer ${ token }`;
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
             }
 
-            if ( bypassCache )
-            {
-                headers[ 'X-No-Cache' ] = 'true';
+            if (bypassCache) {
+                headers['X-No-Cache'] = 'true';
             }
 
-            if ( [ 'POST', 'PUT', 'PATCH' ].includes( method ) )
-            {
-                headers[ 'Content-Type' ] = 'application/json';
+            if (['POST', 'PUT', 'PATCH'].includes(method)) {
+                headers['Content-Type'] = 'application/json';
             }
 
             const fetchOptions: RequestInit = {
@@ -139,51 +106,45 @@ export default function Sandbox ( { itemShorts }: Props )
                 headers,
             };
 
-            if ( [ 'POST', 'PUT', 'PATCH' ].includes( method ) && requestBody )
-            {
+            if (['POST', 'PUT', 'PATCH'].includes(method) && requestBody) {
                 fetchOptions.body = requestBody;
             }
 
-            const res = await fetch( requestUrlPath, fetchOptions );
-            const endTime = performance.now();
-            const timeMs = Math.round( endTime - startTime );
+            const res = await fetch(requestUrlPath, fetchOptions);
+            const endTime = nowMs();
+            const timeMs = Math.round(endTime - startTime);
 
             const resHeaders: Record<string, string> = {};
-            res.headers.forEach( ( val, key ) =>
-            {
-                resHeaders[ key ] = val;
-            } );
+            res.headers.forEach((val, key) => {
+                resHeaders[key] = val;
+            });
 
             const text = await res.text();
             let isJson = false;
             let formattedBody = text;
             let parsedJson: unknown = null;
 
-            try
-            {
-                parsedJson = JSON.parse( text );
-                formattedBody = JSON.stringify( parsedJson, null, 2 );
+            try {
+                parsedJson = JSON.parse(text);
+                formattedBody = JSON.stringify(parsedJson, null, 2);
                 isJson = true;
-            } catch
-            {
+            } catch {
                 isJson = false;
             }
 
-            setResponse( {
+            setResponse({
                 status: res.status,
-                statusText: res.statusText || ( res.ok ? 'OK' : 'Error' ),
+                statusText: res.statusText || (res.ok ? 'OK' : 'Error'),
                 timeMs,
                 headers: resHeaders,
                 body: formattedBody,
                 isJson,
-            } );
+            });
 
             // Automatically save response schema to database if request succeeded and autoSaveSchema is enabled
-            if ( res.status >= 200 && res.status < 300 && isJson && selectedItem && autoSaveSchema )
-            {
-                try
-                {
-                    const inferred = inferJsonSchema( parsedJson );
+            if (res.status >= 200 && res.status < 300 && isJson && selectedItem && autoSaveSchema) {
+                try {
+                    const inferred = inferJsonSchema(parsedJson);
 
                     router.post(
                         storeSchemaPayload().url,
@@ -191,53 +152,44 @@ export default function Sandbox ( { itemShorts }: Props )
                             item_short_id: selectedItem.id,
                             sub_path: cleanSubPath,
                             http_method: method,
-                            response_schema: inferred as any,
-                            mock_response: parsedJson as any,
-                            mock_status_code: res.status,
-                            is_mock_enabled: false,
+                            response_schema: inferred,
                             is_validated: true,
-                            label: cleanSubPath ? `Endpoint /${ cleanSubPath }` : `Endpoint Root /${ shortCode }`,
-                        },
+                            label: cleanSubPath ? `Endpoint /${cleanSubPath}` : `Endpoint Root /${shortCode}`,
+                        } as Parameters<typeof router.post>[1],
                         {
                             preserveScroll: true,
                             preserveState: true,
-                            onSuccess: () =>
-                            {
-                                setSavedSchemaInfo( { savedAt: new Date() } );
-                                toast.success( 'Response Schema otomatis tersimpan ke database!', {
-                                    description: `${ method } /${ cleanSubPath || '(root)' } tersimpan di tabel schema_payloads`,
-                                } );
+                            onSuccess: () => {
+                                setSavedSchemaInfo({ savedAt: new Date() });
+                                toast.success('Response Schema otomatis tersimpan ke database!', {
+                                    description: `${method} /${cleanSubPath || '(root)'} tersimpan di tabel schema_payloads`,
+                                });
                             },
-                        }
+                        },
                     );
-                } catch ( schemaErr )
-                {
-                    console.error( 'Failed to infer or auto-save schema:', schemaErr );
+                } catch (schemaErr) {
+                    console.error('Failed to infer or auto-save schema:', schemaErr);
                 }
             }
-        } catch ( err: unknown )
-        {
-            const endTime = performance.now();
-            const timeMs = Math.round( endTime - startTime );
+        } catch (err: unknown) {
+            const endTime = nowMs();
+            const timeMs = Math.round(endTime - startTime);
 
-            setResponse( {
+            setResponse({
                 status: 0,
                 statusText: 'Network / Client Error',
                 timeMs,
                 headers: {},
                 body: err instanceof Error ? err.message : 'Unknown connection error',
                 isJson: false,
-            } );
-        } finally
-        {
-            setLoading( false );
+            });
+        } finally {
+            setLoading(false);
         }
     };
 
-    const getMethodColor = ( m: HttpMethod ) =>
-    {
-        switch ( m )
-        {
+    const getMethodColor = (m: HttpMethod) => {
+        switch (m) {
             case 'GET':
                 return 'bg-blue-500/10 text-blue-600 border-blue-200 dark:border-blue-900';
             case 'POST':
@@ -256,129 +208,108 @@ export default function Sandbox ( { itemShorts }: Props )
             <Head title="Sandbox API Tester" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                {/* Header */ }
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-3">
-                        <div className="bg-primary/10 text-primary p-2.5 rounded-xl">
+                        <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                             <FlaskConicalIcon className="h-6 w-6" />
                         </div>
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight">API Gateway Sandbox</h1>
-                            <p className="text-muted-foreground mt-0.5 text-sm">
-                                Simulasi pemanggilan endpoint gateway dari Sistem Magang ke Sistem Rahasia
-                            </p>
+                            <p className="mt-0.5 text-sm text-muted-foreground">Simulasi pemanggilan endpoint gateway dari Sistem Magang ke Sistem Rahasia</p>
                         </div>
                     </div>
 
-                    {/* Quick Preset Selector & Log Button */ }
-                    { itemShorts.length > 0 && (
-                        <div className="flex items-center gap-2 flex-wrap">
+                    {/* Quick Preset Selector & Log Button */}
+                    {itemShorts.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
                             <div className="flex items-center gap-2">
-                                <Label htmlFor="preset-select" className="text-xs text-muted-foreground whitespace-nowrap">
+                                <Label htmlFor="preset-select" className="text-xs whitespace-nowrap text-muted-foreground">
                                     Pilih Short URL:
                                 </Label>
                                 <select
                                     id="preset-select"
-                                    value={ selectedItemId }
-                                    onChange={ ( e ) => selectPreset( e.target.value ) }
-                                    className="border-input bg-background ring-offset-background text-xs h-9 rounded-md border px-3 py-1 font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                                    value={selectedItemId}
+                                    onChange={(e) => selectPreset(e.target.value)}
+                                    className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium shadow-xs ring-offset-background focus:ring-2 focus:ring-primary focus:outline-none"
                                 >
-                                    { itemShorts.map( ( item ) => (
-                                        <option key={ item.id } value={ item.id.toString() }>
-                                            /{ item.short_url } &mdash; { item.short_name }
+                                    {itemShorts.map((item) => (
+                                        <option key={item.id} value={item.id.toString()}>
+                                            /{item.short_url} &mdash; {item.short_name}
                                         </option>
-                                    ) ) }
+                                    ))}
                                 </select>
                             </div>
-                            { selectedItem && (
+                            {selectedItem && (
                                 <Button variant="outline" size="sm" className="h-9 text-xs" asChild>
-                                    <Link href={ itemLogs( selectedItem.id ).url }>
+                                    <Link href={itemLogs(selectedItem.id).url}>
                                         <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
                                         Log / Riwayat
                                     </Link>
                                 </Button>
-                            ) }
+                            )}
                         </div>
-                    ) }
+                    )}
                 </div>
 
-                {/* Target Mapping Info Banner */ }
-                { selectedItem && selectedItem.master_url && (
-                    <div className="rounded-xl border bg-muted/30 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <ShieldCheckIcon className="text-primary h-4 w-4 shrink-0" />
+                {/* Target Mapping Info Banner */}
+                {selectedItem && selectedItem.master_url && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/30 px-4 py-3 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <ShieldCheckIcon className="h-4 w-4 shrink-0 text-primary" />
                             <span>
-                                Gateway <strong className="font-mono text-primary">/{ selectedItem.short_url }</strong> akan mem-proxy ke:{ ' ' }
-                                <strong className="font-semibold text-foreground">{ selectedItem.master_url.original_name }</strong> (
-                                <code className="text-muted-foreground">{ selectedItem.master_url.original_url }</code>)
+                                Gateway <strong className="font-mono text-primary">/{selectedItem.short_url}</strong> akan mem-proxy ke:{' '}
+                                <strong className="font-semibold text-foreground">{selectedItem.master_url.original_name}</strong> (
+                                <code className="text-muted-foreground">{selectedItem.master_url.original_url}</code>)
                             </span>
                         </div>
-                        <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex flex-wrap items-center gap-2">
                             <div className="flex items-center gap-1">
-                                <span className="text-muted-foreground font-medium">Metode:</span>
-                                { selectedItem.allow_method && selectedItem.allow_method.length > 0 ? (
-                                    selectedItem.allow_method.map( ( m ) => (
-                                        <Badge key={ m } variant="secondary" className="font-mono text-[10px] px-1.5 py-0">
-                                            { m }
+                                <span className="font-medium text-muted-foreground">Metode:</span>
+                                {selectedItem.allow_method && selectedItem.allow_method.length > 0 ? (
+                                    selectedItem.allow_method.map((m) => (
+                                        <Badge key={m} variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                                            {m}
                                         </Badge>
-                                    ) )
+                                    ))
                                 ) : (
-                                    <Badge variant="secondary" className="font-mono text-[10px] px-1.5 py-0">
+                                    <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
                                         ALL
                                     </Badge>
-                                ) }
+                                )}
                             </div>
-                            { selectedItem.expired_at && (
-                                <Badge variant={ new Date( selectedItem.expired_at ) < new Date() ? 'destructive' : 'secondary' }>
-                                    { new Date( selectedItem.expired_at ) < new Date() ? 'Status: Expired' : 'Status: Active' }
+                            {selectedItem.expired_at && (
+                                <Badge variant={new Date(selectedItem.expired_at).getTime() < now ? 'destructive' : 'secondary'}>
+                                    {new Date(selectedItem.expired_at).getTime() < now ? 'Status: Expired' : 'Status: Active'}
                                 </Badge>
-                            ) }
-                            <Button variant="outline" size="sm" className="h-6 text-[11px] px-2" asChild>
-                                <Link href={ itemLogs( selectedItem.id ).url }>
+                            )}
+                            <Button variant="outline" size="sm" className="h-6 px-2 text-[11px]" asChild>
+                                <Link href={itemLogs(selectedItem.id).url}>
                                     <HistoryIcon className="mr-1 h-3 w-3 text-primary" />
                                     Buka Log Lengkap
                                 </Link>
                             </Button>
                         </div>
                     </div>
-                ) }
+                )}
 
-                {/* Request Builder & Response Grid */ }
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {/* Left Column: Request Configuration (7 cols) */ }
-                    <div className="lg:col-span-7 flex flex-col gap-4">
+                {/* Request Builder & Response Grid */}
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                    {/* Left Column: Request Configuration (7 cols) */}
+                    <div className="flex flex-col gap-4 lg:col-span-7">
                         <div className="rounded-xl border bg-card p-5 shadow-sm">
-                            {/* URL & Method Bar */ }
+                            {/* URL & Method Bar */}
                             <div className="flex flex-col gap-3">
                                 <div className="flex items-center justify-between">
-                                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                        Endpoint Gateway
-                                    </Label>
-                                    { isFakeModeActive ? (
-                                        activeEndpointSchema?.use_faker || Boolean( activeEndpointSchema?.mock_faker ) ? (
-                                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20" title="Gateway menyajikan mock dari Faker generator">
-                                                <SparklesIcon className="h-3 w-3" />
-                                                Mode: Mock Faker
-                                            </span>
-                                        ) : (
-                                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20" title="Gateway menyajikan mock dari static response body">
-                                                <FileCodeIcon className="h-3 w-3" />
-                                                Mode: Mock Response
-                                            </span>
-                                        )
-                                    ) : (
-                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                                            <ServerIcon className="h-3 w-3" />
-                                            Mode: Real / Target Server
-                                        </span>
-                                    ) }
+                                    <Label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Endpoint Gateway</Label>
+                                    <span className="inline-flex items-center gap-1.5 rounded border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                                        <ServerIcon className="h-3 w-3" />
+                                        Mode: Real / Target Server
+                                    </span>
                                 </div>
-                                <div className="flex flex-col sm:flex-row gap-2">
-                                    <Select
-                                        value={ method }
-                                        onValueChange={ ( val ) => setMethod( val as HttpMethod ) }
-                                    >
-                                        <SelectTrigger className={ `w-full sm:w-[110px] font-mono font-semibold text-xs ${ getMethodColor( method ) }` }>
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <Select value={method} onValueChange={(val) => setMethod(val as HttpMethod)}>
+                                        <SelectTrigger className={`w-full font-mono text-xs font-semibold sm:w-[110px] ${getMethodColor(method)}`}>
                                             <SelectValue placeholder="Select a method" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -390,93 +321,78 @@ export default function Sandbox ( { itemShorts }: Props )
                                         </SelectContent>
                                     </Select>
 
-                                    {/* Path & Sub-path Input */ }
-                                    <div className="flex-1 flex items-center border rounded-md bg-background px-3 py-1.5 text-sm shadow-xs">
-                                        <span className="text-muted-foreground select-none font-mono text-xs">/</span>
+                                    {/* Path & Sub-path Input */}
+                                    <div className="flex flex-1 items-center rounded-md border bg-background px-3 py-1.5 text-sm shadow-xs">
+                                        <span className="font-mono text-xs text-muted-foreground select-none">/</span>
                                         <input
                                             type="text"
-                                            value={ shortCode }
-                                            onChange={ ( e ) => setShortCode( e.target.value ) }
+                                            value={shortCode}
+                                            onChange={(e) => setShortCode(e.target.value)}
                                             placeholder="short_code"
-                                            className="w-32 bg-transparent font-mono text-xs font-semibold text-primary focus:outline-none px-1"
+                                            className="w-32 bg-transparent px-1 font-mono text-xs font-semibold text-primary focus:outline-none"
                                             title="Short code"
                                         />
-                                        <span className="text-muted-foreground select-none font-mono text-xs">/</span>
+                                        <span className="font-mono text-xs text-muted-foreground select-none">/</span>
                                         <input
                                             type="text"
-                                            value={ subPath }
-                                            onChange={ ( e ) => setSubPath( e.target.value ) }
+                                            value={subPath}
+                                            onChange={(e) => setSubPath(e.target.value)}
                                             placeholder="sub-path?query=1"
-                                            className="flex-1 bg-transparent font-mono text-xs text-foreground focus:outline-none px-1"
+                                            className="flex-1 bg-transparent px-1 font-mono text-xs text-foreground focus:outline-none"
                                             title="Sub-path atau query opsional"
                                         />
                                     </div>
 
-                                    {/* Select Endpoint Dropdown */ }
-                                    { availableEndpoints.length > 0 && (
+                                    {/* Select Endpoint Dropdown */}
+                                    {availableEndpoints.length > 0 && (
                                         <Select
-                                            value={ selectedEndpointValue }
-                                            onValueChange={ ( val ) =>
-                                            {
-                                                if ( !val ) return;
-                                                const idx = parseInt( val, 10 );
-                                                const ep = availableEndpoints[ idx ];
-                                                if ( ep )
-                                                {
-                                                    handleSelectEndpoint( ep.sub_path, ep.method );
+                                            value={selectedEndpointValue}
+                                            onValueChange={(val) => {
+                                                if (!val) return;
+
+                                                const idx = parseInt(val, 10);
+                                                const ep = availableEndpoints[idx];
+
+                                                if (ep) {
+                                                    handleSelectEndpoint(ep.sub_path, ep.method);
                                                 }
-                                            } }
+                                            }}
                                         >
                                             <SelectTrigger
-                                                className="h-9 px-3 text-xs font-medium sm:w-auto w-full max-w-[280px] bg-background cursor-pointer hover:bg-muted/30 transition-colors shadow-xs"
+                                                className="h-9 w-full max-w-[280px] cursor-pointer bg-background px-3 text-xs font-medium shadow-xs transition-colors hover:bg-muted/30 sm:w-auto"
                                                 title="Pilih endpoint yang sudah terdaftar di schema / whitelist"
                                             >
-                                                <SelectValue placeholder={ `Pilih Endpoint (${ availableEndpoints.length })...` } />
+                                                <SelectValue placeholder={`Pilih Endpoint (${availableEndpoints.length})...`} />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                { availableEndpoints.map( ( ep, idx ) =>
-                                                {
-                                                    const mockLabel = ep.is_mock_enabled
-                                                        ? ( ep.use_faker || Boolean( ep.mock_faker ) ? '(Mock Faker)' : '(Mock Response)' )
-                                                        : '';
+                                                {availableEndpoints.map((ep, idx) => {
                                                     return (
-                                                        <SelectItem key={ `${ ep.method }-${ ep.sub_path }-${ idx }` } value={ String( idx ) } className="text-xs">
+                                                        <SelectItem key={`${ep.method}-${ep.sub_path}-${idx}`} value={String(idx)} className="text-xs">
                                                             <div className="flex items-center gap-1.5 truncate">
-                                                                <span className="font-semibold font-mono text-[11px]">[{ ep.method }]</span>
-                                                                <span>/{ ep.sub_path || '(root)' }</span>
-                                                                { mockLabel && (
-                                                                    <span
-                                                                        className={ `text-[10px] font-semibold px-1 rounded ${ ep.use_faker || Boolean( ep.mock_faker )
-                                                                            ? 'text-purple-600 dark:text-purple-400 bg-purple-500/10'
-                                                                            : 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10'
-                                                                            }` }
-                                                                    >
-                                                                        { mockLabel }
-                                                                    </span>
-                                                                ) }
-                                                                { ep.label && <span className="text-muted-foreground truncate">— { ep.label }</span> }
+                                                                <span className="font-mono text-[11px] font-semibold">[{ep.method}]</span>
+                                                                <span>/{ep.sub_path || '(root)'}</span>
+                                                                {ep.label && <span className="truncate text-muted-foreground">— {ep.label}</span>}
                                                             </div>
                                                         </SelectItem>
                                                     );
-                                                } ) }
+                                                })}
                                             </SelectContent>
                                         </Select>
-                                    ) }
+                                    )}
 
-
-                                    {/* Send Buttons */ }
-                                    { activeEndpointSchema?.is_cache ? (
-                                        <div className="flex items-center gap-1.5 shrink-0 sm:w-auto w-full">
+                                    {/* Send Buttons */}
+                                    {activeEndpointSchema?.is_cache ? (
+                                        <div className="flex w-full shrink-0 items-center gap-1.5 sm:w-auto">
                                             {/* Normal Send (Bypass / Tidak di-cache database) */}
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                onClick={ () => handleSendRequest( true ) }
-                                                disabled={ loading }
-                                                className="font-semibold shadow-xs flex-1 sm:flex-initial text-xs h-9"
+                                                onClick={() => handleSendRequest(true)}
+                                                disabled={loading}
+                                                className="h-9 flex-1 text-xs font-semibold shadow-xs sm:flex-initial"
                                                 title="Kirim request langsung ke backend (tanpa membaca / menyimpan ke cache database)"
                                             >
-                                                { loading ? (
+                                                {loading ? (
                                                     <>
                                                         <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                                                         Mengirim...
@@ -486,18 +402,18 @@ export default function Sandbox ( { itemShorts }: Props )
                                                         <SendIcon className="mr-1.5 h-3.5 w-3.5" />
                                                         Kirim (No Cache)
                                                     </>
-                                                ) }
+                                                )}
                                             </Button>
 
                                             {/* Orange Send (Otomatis disimpan di Cache Database) */}
                                             <Button
                                                 type="button"
-                                                onClick={ () => handleSendRequest( false ) }
-                                                disabled={ loading }
-                                                className="font-semibold shadow-xs flex-1 sm:flex-initial text-xs h-9 bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-700 text-white"
+                                                onClick={() => handleSendRequest(false)}
+                                                disabled={loading}
+                                                className="h-9 flex-1 bg-amber-600 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 sm:flex-initial dark:bg-amber-600 dark:hover:bg-amber-700"
                                                 title="Kirim request dengan fitur Cache aktif (respon otomatis disimpan dan disajikan dari database cache server)"
                                             >
-                                                { loading ? (
+                                                {loading ? (
                                                     <>
                                                         <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                                                         Mengirim...
@@ -507,18 +423,18 @@ export default function Sandbox ( { itemShorts }: Props )
                                                         <ZapIcon className="mr-1.5 h-3.5 w-3.5 fill-amber-200 text-amber-100" />
                                                         Kirim (Cache DB)
                                                     </>
-                                                ) }
+                                                )}
                                             </Button>
                                         </div>
                                     ) : (
                                         <Button
                                             type="button"
-                                            onClick={ () => handleSendRequest( false ) }
-                                            disabled={ loading }
-                                            className="sm:w-auto w-full font-semibold shadow-xs shrink-0"
+                                            onClick={() => handleSendRequest(false)}
+                                            disabled={loading}
+                                            className="w-full shrink-0 font-semibold shadow-xs sm:w-auto"
                                             title="Kirim request langsung ke endpoint API"
                                         >
-                                            { loading ? (
+                                            {loading ? (
                                                 <>
                                                     <RefreshCwIcon className="mr-2 h-4 w-4 animate-spin" />
                                                     Mengirim...
@@ -528,54 +444,46 @@ export default function Sandbox ( { itemShorts }: Props )
                                                     <SendIcon className="mr-2 h-4 w-4" />
                                                     Kirim
                                                 </>
-                                            ) }
+                                            )}
                                         </Button>
-                                    ) }
-
+                                    )}
                                 </div>
 
-                                {/* Quick Endpoint Badges/Pills & Mock Controls */ }
+                                {/* Quick Endpoint Badges/Pills */}
                                 <SandboxEndpointToolbar />
 
-                                {/* Auto-save Schema Toggle & Feedback */ }
-                                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 px-1 text-xs">
+                                {/* Auto-save Schema Toggle & Feedback */}
+                                <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 text-xs">
                                     <div className="flex items-center gap-2">
-                                        <Checkbox
-                                            id="auto-save-schema"
-                                            checked={ autoSaveSchema }
-                                            onCheckedChange={ ( c ) => setAutoSaveSchema( Boolean( c ) ) }
-                                        />
-                                        <label
-                                            htmlFor="auto-save-schema"
-                                            className="text-xs text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-1.5 select-none"
-                                        >
+                                        <Checkbox id="auto-save-schema" checked={autoSaveSchema} onCheckedChange={(c) => setAutoSaveSchema(Boolean(c))} />
+                                        <label htmlFor="auto-save-schema" className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground select-none hover:text-foreground">
                                             <SparklesIcon className="h-3.5 w-3.5 text-primary" />
                                             Otomatis simpan <span className="font-semibold text-foreground">Response Schema</span> ke database saat request sukses (2xx)
                                         </label>
                                     </div>
-                                    { savedSchemaInfo && (
-                                        <span className="text-emerald-600 dark:text-emerald-400 font-mono text-[11px] flex items-center gap-1">
+                                    {savedSchemaInfo && (
+                                        <span className="flex items-center gap-1 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
                                             <CheckCircle2Icon className="h-3.5 w-3.5" />
-                                            Schema tersimpan ({ savedSchemaInfo.savedAt.toLocaleTimeString( 'id-ID' ) })
+                                            Schema tersimpan ({savedSchemaInfo.savedAt.toLocaleTimeString('id-ID')})
                                         </span>
-                                    ) }
+                                    )}
                                 </div>
                             </div>
 
-                            {/* Request Config Tabs (Headers, Body, cURL) */ }
+                            {/* Request Config Tabs (Headers, Body, cURL) */}
                             <SandboxRequestTabs />
                         </div>
                     </div>
 
-                    {/* Right Column: Live Response Inspector (5 cols) */ }
-                    <div className="lg:col-span-5 flex flex-col gap-4">
-                        <SandboxResponseInspector onOpenGenerateSchema={ () => setModalOpen( true ) } />
+                    {/* Right Column: Live Response Inspector (5 cols) */}
+                    <div className="flex flex-col gap-4 lg:col-span-5">
+                        <SandboxResponseInspector onOpenGenerateSchema={() => setModalOpen(true)} />
                     </div>
                 </div>
             </div>
 
-            {/* Generate Schema & Mock Payload Modal */ }
-            { modalOpen && ( <GenerateSchemaModal  onOpenChange={ setModalOpen } /> ) }
+            {/* Generate Schema Payload Modal */}
+            {modalOpen && <GenerateSchemaModal onOpenChange={setModalOpen} />}
         </>
     );
 }

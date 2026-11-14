@@ -56,15 +56,14 @@ class GatewayService
 
     public function __construct(
         public UrlAccessLogger $logger,
-        public DynamicMockGeneratorService $mockGenerator,
     ) {}
 
     /**
      * Forward the incoming request to the target destination (MasterUrl original_url).
      *
-     * - Serves a validated mock response if one exists for this subPath and method.
-     * - Otherwise replaces Authorization with original_token from the MasterUrl record.
+     * - Replaces Authorization with original_token from the MasterUrl record.
      * - Preserves HTTP method, sub-path, query string, and request body.
+     * - Serves cached responses when caching is enabled on the matching SchemaPayload.
      * - Logs every request (success or upstream error) to url_access_logs.
      */
     public function forward(Request $request, string $shortCode, string $subPath = ''): Response
@@ -81,44 +80,20 @@ class GatewayService
         // Start time for duration logging (milliseconds)
         $startMs = (int) (hrtime(true) / 1_000_000);
 
-        // Normalize sub-path and detect explicit fake/mock request
+        // Normalize sub-path
         $rawSubPath = ltrim($subPath, '/');
         $cleanSubPath = explode('?', $rawSubPath)[0];
         $cleanSubPath = trim($cleanSubPath, '/');
 
-        $isExplicitFake = $request->has('fake')
-            || $request->has('mock')
-            || $request->header('X-Fake') === 'true'
-            || $request->header('X-Mock') === 'true'
-            || str_starts_with($cleanSubPath, 'fake/')
-            || str_ends_with($cleanSubPath, '/fake')
-            || $cleanSubPath === 'fake'
-            || str_contains($rawSubPath, 'fake');
-
-        $baseSubPath = $cleanSubPath;
-        if ($cleanSubPath === 'fake') {
-            $baseSubPath = '';
-        } elseif (str_starts_with($cleanSubPath, 'fake/')) {
-            $baseSubPath = substr($cleanSubPath, 5);
-        } elseif (str_ends_with($cleanSubPath, '/fake')) {
-            $baseSubPath = substr($cleanSubPath, 0, -5);
-        }
-
         // Find matching schema payload for this endpoint
         $schemaPayload = SchemaPayload::where('item_short_id', $itemShort->id)
             ->where('http_method', $method)
-            ->where(function ($query) use ($cleanSubPath, $baseSubPath) {
-                $query->where('sub_path', $cleanSubPath)
-                    ->orWhere('sub_path', $baseSubPath);
-            })
+            ->where('sub_path', $cleanSubPath)
             ->first();
 
         if (! $schemaPayload) {
             $schemaPayload = SchemaPayload::where('item_short_id', $itemShort->id)
-                ->where(function ($query) use ($cleanSubPath, $baseSubPath) {
-                    $query->where('sub_path', $cleanSubPath)
-                        ->orWhere('sub_path', $baseSubPath);
-                })
+                ->where('sub_path', $cleanSubPath)
                 ->first();
         }
 
@@ -129,7 +104,7 @@ class GatewayService
 
         $isCacheEnabled = ! $isBypassCache && (bool) ($schemaPayload?->is_cache && in_array($method, ['GET', 'HEAD'], true));
         $cacheKey = $isCacheEnabled
-            ? "gateway_cache:{$itemShort->id}:{$method}:".md5($cleanSubPath.'?'.(string) $request->getQueryString().($request->header('X-Use-Faker') === 'true' ? ':faker' : ''))
+            ? "gateway_cache:{$itemShort->id}:{$method}:".md5($cleanSubPath.'?'.(string) $request->getQueryString())
             : null;
 
         if ($isCacheEnabled && $cacheKey && Cache::has($cacheKey)) {
@@ -145,51 +120,6 @@ class GatewayService
                     ->withHeaders($cachedHeaders)
                     ->header('X-Gateway-Cache', 'HIT');
             }
-        }
-
-        if ($schemaPayload && ($schemaPayload->isMockReady() || ($isExplicitFake && $schemaPayload->mock_response !== null))) {
-            $mockStatus = $schemaPayload->mock_status_code ?: 200;
-
-            // Check if dynamic Faker generation is requested
-            $isFakerMode = (bool) $schemaPayload->use_faker
-                || ! empty($schemaPayload->mock_faker)
-                || $request->header('X-Use-Faker') === 'true'
-                || $request->query('use_faker') === '1'
-                || $request->query('use_faker') === 'true';
-
-            if ($isFakerMode) {
-                // Generate completely random and dynamic data on every request
-                $dynamicData = $this->mockGenerator->generate($schemaPayload);
-                $mockBody = json_encode($dynamicData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-                $mockType = 'faker';
-            } else {
-                // Static mock response
-                $mockBody = is_array($schemaPayload->mock_response)
-                    ? json_encode($schemaPayload->mock_response, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-                    : (string) ($schemaPayload->mock_response ?? '');
-                $mockType = 'static';
-            }
-
-            if ($isCacheEnabled && $cacheKey && $mockStatus >= 200 && $mockStatus < 300) {
-                Cache::put($cacheKey, [
-                    'body' => $mockBody,
-                    'status' => $mockStatus,
-                    'headers' => ['Content-Type' => 'application/json'],
-                ], now()->addMinutes(10));
-            }
-
-            $this->logger->logSuccess($request, $itemShort, $targetUrl, $mockStatus, $startMs, $mockBody);
-
-            $resp = response($mockBody, $mockStatus)
-                ->header('Content-Type', 'application/json')
-                ->header('X-Mock-Response', 'true')
-                ->header('X-Mock-Type', $mockType);
-
-            if ($isCacheEnabled) {
-                $resp->header('X-Gateway-Cache', 'MISS');
-            }
-
-            return $resp;
         }
 
         try {

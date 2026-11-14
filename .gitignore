@@ -30,3 +30,4 @@ yarn-error.log
 .agents/*
 storage/framework/lsp-*
  
+.vitest/

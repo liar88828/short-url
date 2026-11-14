@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vite-plus/test';
 import { renderHook, act } from '@testing-library/react';
 import { useDebounceInertia } from '@/hooks/use-debounce-inertia';
 import { router } from '@inertiajs/react';
@@ -24,7 +24,7 @@ describe('useDebounceInertia', () => {
             useDebounceInertia({
                 url: '/test-url',
                 params: { search: '', category: '' },
-            })
+            }),
         );
 
         expect(router.get).not.toHaveBeenCalled();
@@ -38,7 +38,7 @@ describe('useDebounceInertia', () => {
                     params: { search },
                     delay: 400,
                 }),
-            { initialProps: { search: '' } }
+            { initialProps: { search: '' } },
         );
 
         // Update prop
@@ -56,11 +56,7 @@ describe('useDebounceInertia', () => {
             vi.advanceTimersByTime(250);
         });
         expect(router.get).toHaveBeenCalledTimes(1);
-        expect(router.get).toHaveBeenCalledWith(
-            '/test-url',
-            { search: 'query' },
-            { preserveState: true, replace: true }
-        );
+        expect(router.get).toHaveBeenCalledWith('/test-url', { search: 'query' }, { preserveState: true, replace: true });
     });
 
     it('immediately calls router.get when an immediate key changes', () => {
@@ -72,17 +68,13 @@ describe('useDebounceInertia', () => {
                     delay: 400,
                     immediateKeys: ['method'],
                 }),
-            { initialProps: { method: 'GET', search: '' } }
+            { initialProps: { method: 'GET', search: '' } },
         );
 
         rerender({ method: 'POST', search: '' });
 
         expect(router.get).toHaveBeenCalledTimes(1);
-        expect(router.get).toHaveBeenCalledWith(
-            '/test-url',
-            { search: undefined, method: 'POST' },
-            { preserveState: true, replace: true }
-        );
+        expect(router.get).toHaveBeenCalledWith('/test-url', { search: undefined, method: 'POST' }, { preserveState: true, replace: true });
     });
 
     it('fires immediately when trigger() is called', () => {
@@ -93,7 +85,7 @@ describe('useDebounceInertia', () => {
                     params: { search },
                     delay: 400,
                 }),
-            { initialProps: { search: 'initial' } }
+            { initialProps: { search: 'initial' } },
         );
 
         rerender({ search: 'instant' });
@@ -103,11 +95,7 @@ describe('useDebounceInertia', () => {
             result.current.trigger();
         });
 
-        expect(router.get).toHaveBeenCalledWith(
-            '/test-url',
-            { search: 'instant' },
-            { preserveState: true, replace: true }
-        );
+        expect(router.get).toHaveBeenCalledWith('/test-url', { search: 'instant' }, { preserveState: true, replace: true });
     });
 
     it('resets and sends custom or empty params on reset()', () => {
@@ -115,17 +103,13 @@ describe('useDebounceInertia', () => {
             useDebounceInertia({
                 url: '/test-url',
                 params: { search: 'active' },
-            })
+            }),
         );
 
         act(() => {
             result.current.reset();
         });
 
-        expect(router.get).toHaveBeenCalledWith(
-            '/test-url',
-            {},
-            { preserveState: true, replace: true }
-        );
+        expect(router.get).toHaveBeenCalledWith('/test-url', {}, { preserveState: true, replace: true });
     });
 });

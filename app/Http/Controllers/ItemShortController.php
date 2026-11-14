@@ -131,7 +131,7 @@ class ItemShortController extends Controller
     }
 
     /**
-     * Display schema payloads & mock management for the specified item short URL.
+     * Display schema payloads for the specified item short URL.
      */
     public function schemas(Request $request, ItemShort $itemShort): Response|JsonResponse
     {

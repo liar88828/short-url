@@ -10,11 +10,15 @@ export function useClipboard(): UseClipboardReturn {
 
     const copy: CopyFn = async (text) => {
         const success = await copyToClipboard(text);
+
         if (success) {
             setCopiedText(text);
+
             return true;
         }
+
         setCopiedText(null);
+
         return false;
     };
 
@@ -22,4 +26,3 @@ export function useClipboard(): UseClipboardReturn {
 }
 
 export { useCopy, copyToClipboard };
-

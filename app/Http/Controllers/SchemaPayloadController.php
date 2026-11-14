@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Data\Validate\SchemaPayloadData;
-use App\Data\Validate\ToggleMockData;
 use App\Models\SchemaPayload;
 use App\Services\ItemShortService;
 use App\Services\SchemaPayloadService;
@@ -21,7 +20,7 @@ class SchemaPayloadController extends Controller
     ) {}
 
     /**
-     * Display a listing of all endpoint schema payloads & mocks across URL gateways.
+     * Display a listing of all endpoint schema payloads across URL gateways.
      */
     public function index(Request $request): Response
     {
@@ -29,7 +28,7 @@ class SchemaPayloadController extends Controller
             'search' => (string) $request->query('search', ''),
             'method' => (string) $request->query('method', ''),
             'item_short_id' => (string) $request->query('item_short_id', ''),
-            'mock_status' => (string) $request->query('mock_status', ''),
+            'status' => (string) $request->query('status', ''),
         ];
 
         $schemas = $this->schemaPayloadService->getPaginatedSchemas($filters);
@@ -46,7 +45,7 @@ class SchemaPayloadController extends Controller
     }
 
     /**
-     * Store or update a schema payload / mock response for an item short URL.
+     * Store or update a schema payload for an item short URL.
      */
     public function store(SchemaPayloadData $data, Request $request): RedirectResponse|JsonResponse
     {
@@ -57,38 +56,12 @@ class SchemaPayloadController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => 'Schema Payload & Mock Response berhasil disimpan.',
+                'message' => 'Schema Payload berhasil disimpan.',
                 'schema_payload' => $schemaPayload,
             ]);
         }
 
-        return back()->with('success', 'Schema Payload & Mock Response berhasil disimpan.');
-    }
-
-    /**
-     * Toggle the mock mode (Real Target Source vs Fake Mock Data) for the schema payload.
-     */
-    public function toggleMock(ToggleMockData $data, SchemaPayload $schemaPayload, Request $request): RedirectResponse|JsonResponse
-    {
-        $updatedSchema = $this->schemaPayloadService->toggleMock(
-            $schemaPayload,
-            $data,
-            userId: $request->user()?->id
-        );
-
-        $message = $updatedSchema->is_mock_enabled
-            ? 'Endpoint dialihkan ke data Fake / Mock.'
-            : 'Endpoint dialihkan ke sumber Real / Asli.';
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'message' => $message,
-                'is_mock_enabled' => $updatedSchema->is_mock_enabled,
-                'schema_payload' => $updatedSchema,
-            ]);
-        }
-
-        return back()->with('success', $message);
+        return back()->with('success', 'Schema Payload berhasil disimpan.');
     }
 
     /**

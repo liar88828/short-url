@@ -1,17 +1,12 @@
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
 export interface SchemaPayload {
     id: number;
     item_short_id: number;
     sub_path: string;
-    http_method: string;
-    response_schema: Record<string, any> | null;
-    mock_response: any | null;
-    mock_faker?: any | null;
-    mock_status_code: number;
-    mock_enabled: boolean;
-    is_mock_enabled: boolean;
-    use_faker?: boolean;
+    http_method: HttpMethod;
+    response_schema: Record<string, unknown> | null;
     is_cache?: boolean;
-    faker_definition_id?: number | null;
     validated_by?: number | null;
     validated_at: string | null;
     label: string | null;

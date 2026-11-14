@@ -4,16 +4,7 @@ import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import
-{
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from '@/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { dashboard, sandbox, tutorial } from '@/routes';
 import { index as masterUrlsIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
@@ -60,15 +51,14 @@ const footerNavItems: NavItem[] = [
     },
 ];
 
-export function AppSidebar ()
-{
+export function AppSidebar() {
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={ dashboard() } prefetch>
+                            <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -77,11 +67,11 @@ export function AppSidebar ()
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={ mainNavItems } />
+                <NavMain items={mainNavItems} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={ footerNavItems } className="mt-auto" />
+                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

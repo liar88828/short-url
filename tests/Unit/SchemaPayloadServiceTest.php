@@ -3,13 +3,11 @@
 namespace Tests\Unit;
 
 use App\Data\Validate\SchemaPayloadData;
-use App\Data\Validate\ToggleMockData;
 use App\Models\ItemShort;
 use App\Models\MasterUrl;
 use App\Models\SchemaPayload;
 use App\Models\UrlAccessLog;
 use App\Models\User;
-use App\Services\FakerDefinitionService;
 use App\Services\SchemaPayloadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,8 +26,7 @@ class SchemaPayloadServiceTest extends TestCase
     {
         parent::setUp();
 
-        $fakerService = new FakerDefinitionService;
-        $this->service = new SchemaPayloadService($fakerService);
+        $this->service = new SchemaPayloadService;
 
         $this->user = User::factory()->create();
 
@@ -103,32 +100,22 @@ class SchemaPayloadServiceTest extends TestCase
         $this->assertSame($this->itemShort->id, $result->items()[0]->item_short_id);
     }
 
-    public function test_get_paginated_schemas_filters_by_mock_status(): void
+    public function test_get_paginated_schemas_filters_by_status(): void
     {
         SchemaPayload::factory()->create([
             'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => true,
             'validated_at' => now(),
         ]);
         SchemaPayload::factory()->create([
             'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => false,
             'validated_at' => null,
         ]);
 
-        $mockEnabled = $this->service->getPaginatedSchemas(['mock_status' => 'mock_enabled']);
-        $this->assertCount(1, $mockEnabled->items());
-        $this->assertTrue($mockEnabled->items()[0]->is_mock_enabled);
-
-        $mockDisabled = $this->service->getPaginatedSchemas(['mock_status' => 'mock_disabled']);
-        $this->assertCount(1, $mockDisabled->items());
-        $this->assertFalse($mockDisabled->items()[0]->is_mock_enabled);
-
-        $validated = $this->service->getPaginatedSchemas(['mock_status' => 'validated']);
+        $validated = $this->service->getPaginatedSchemas(['status' => 'validated']);
         $this->assertCount(1, $validated->items());
         $this->assertNotNull($validated->items()[0]->validated_at);
 
-        $unvalidated = $this->service->getPaginatedSchemas(['mock_status' => 'unvalidated']);
+        $unvalidated = $this->service->getPaginatedSchemas(['status' => 'unvalidated']);
         $this->assertCount(1, $unvalidated->items());
         $this->assertNull($unvalidated->items()[0]->validated_at);
     }
@@ -166,12 +153,10 @@ class SchemaPayloadServiceTest extends TestCase
     {
         $schema1 = SchemaPayload::factory()->create([
             'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => true,
             'validated_at' => now(),
         ]);
         $schema2 = SchemaPayload::factory()->create([
             'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => false,
             'validated_at' => null,
         ]);
 
@@ -191,7 +176,6 @@ class SchemaPayloadServiceTest extends TestCase
         $stats = $this->service->getStats();
 
         $this->assertSame(2, $stats['total']);
-        $this->assertSame(1, $stats['mock_enabled']);
         $this->assertSame(1, $stats['validated']);
         $this->assertSame(1, $stats['total_hits']);
     }
@@ -207,9 +191,6 @@ class SchemaPayloadServiceTest extends TestCase
             sub_path: 'api/v1/orders',
             http_method: 'POST',
             response_schema: ['type' => 'object'],
-            mock_response: ['status' => 'created'],
-            mock_status_code: 201,
-            is_mock_enabled: true,
             is_validated: true,
             label: 'Create Order Endpoint',
             notes: 'Notes about order creation',
@@ -220,8 +201,6 @@ class SchemaPayloadServiceTest extends TestCase
         $this->assertInstanceOf(SchemaPayload::class, $schema);
         $this->assertSame('api/v1/orders', $schema->sub_path);
         $this->assertSame('POST', $schema->http_method);
-        $this->assertSame(201, $schema->mock_status_code);
-        $this->assertTrue($schema->is_mock_enabled);
         $this->assertSame($this->user->id, $schema->validated_by);
         $this->assertNotNull($schema->validated_at);
         $this->assertDatabaseHas('schema_payloads', [
@@ -238,7 +217,6 @@ class SchemaPayloadServiceTest extends TestCase
             'sub_path' => 'orders/details',
             'http_method' => 'GET',
             'label' => 'Old Label',
-            'mock_status_code' => 200,
         ]);
 
         $data = new SchemaPayloadData(
@@ -246,8 +224,7 @@ class SchemaPayloadServiceTest extends TestCase
             item_short_id: $this->itemShort->id,
             sub_path: 'orders/details',
             http_method: 'GET',
-            mock_response: ['updated' => true],
-            mock_status_code: 202,
+            response_schema: ['type' => 'object', 'properties' => ['updated' => ['type' => 'boolean']]],
             label: 'New Updated Label',
         );
 
@@ -255,7 +232,7 @@ class SchemaPayloadServiceTest extends TestCase
 
         $this->assertSame($existing->id, $updated->id);
         $this->assertSame('New Updated Label', $updated->label);
-        $this->assertSame(202, $updated->mock_status_code);
+        $this->assertSame(['type' => 'object', 'properties' => ['updated' => ['type' => 'boolean']]], $updated->response_schema);
     }
 
     public function test_store_or_update_links_unlinked_past_access_logs(): void
@@ -274,58 +251,13 @@ class SchemaPayloadServiceTest extends TestCase
             item_short_id: $this->itemShort->id,
             sub_path: 'orders/history',
             http_method: 'GET',
-            mock_response: ['history' => []],
+            response_schema: ['type' => 'object'],
         );
 
         $schema = $this->service->storeOrUpdate($data);
 
         $log->refresh();
         $this->assertSame($schema->id, $log->schema_payload_id);
-    }
-
-    // ==========================================
-    // toggleMock()
-    // ==========================================
-
-    public function test_toggle_mock_enables_and_validates_schema(): void
-    {
-        $schema = SchemaPayload::factory()->create([
-            'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => false,
-            'validated_at' => null,
-            'validated_by' => null,
-        ]);
-
-        $toggled = $this->service->toggleMock($schema, true, ['data' => 'mocked'], $this->user->id);
-
-        $this->assertTrue($toggled->is_mock_enabled);
-        $this->assertSame($this->user->id, $toggled->validated_by);
-        $this->assertNotNull($toggled->validated_at);
-        $this->assertSame(['data' => 'mocked'], $toggled->mock_response);
-    }
-
-    public function test_toggle_mock_with_toggle_mock_data_dto(): void
-    {
-        $schema = SchemaPayload::factory()->create([
-            'item_short_id' => $this->itemShort->id,
-            'is_mock_enabled' => false,
-            'use_faker' => false,
-            'is_cache' => false,
-        ]);
-
-        $dto = new ToggleMockData(
-            is_mock_enabled: true,
-            use_faker: true,
-            is_cache: true,
-            mock_response: ['mode' => 'faker'],
-        );
-
-        $toggled = $this->service->toggleMock($schema, $dto, null, $this->user->id);
-
-        $this->assertTrue($toggled->is_mock_enabled);
-        $this->assertTrue($toggled->use_faker);
-        $this->assertTrue($toggled->is_cache);
-        $this->assertSame(['mode' => 'faker'], $toggled->mock_response);
     }
 
     public function test_delete_removes_schema_payload(): void

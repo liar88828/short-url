@@ -26,7 +26,6 @@ class DashboardService
         $activeItemShorts = ItemShort::active()->count();
 
         $totalSchemas = SchemaPayload::count();
-        $mockEnabledSchemas = SchemaPayload::where('is_mock_enabled', true)->count();
         $validatedSchemas = SchemaPayload::whereNotNull('validated_at')->count();
 
         $totalRequests = UrlAccessLog::count();
@@ -38,22 +37,21 @@ class DashboardService
         $avgDuration = UrlAccessLog::whereNotNull('duration_ms')->avg('duration_ms');
         $avgDurationMs = $avgDuration !== null ? round((float) $avgDuration, 1) : 0.0;
 
-        $mockHitsCount = UrlAccessLog::whereNotNull('schema_payload_id')->count();
-        $realHitsCount = $totalRequests - $mockHitsCount;
+        $schemaHitsCount = UrlAccessLog::whereNotNull('schema_payload_id')->count();
+        $directHitsCount = $totalRequests - $schemaHitsCount;
 
         return [
             'total_master_urls' => $totalMasterUrls,
             'total_item_shorts' => $totalItemShorts,
             'active_item_shorts' => $activeItemShorts,
             'total_schemas' => $totalSchemas,
-            'mock_enabled_schemas' => $mockEnabledSchemas,
             'validated_schemas' => $validatedSchemas,
             'total_requests' => $totalRequests,
             'today_requests' => $todayRequests,
             'success_rate' => $successRate,
             'avg_duration_ms' => $avgDurationMs,
-            'mock_hits' => $mockHitsCount,
-            'real_hits' => $realHitsCount,
+            'schema_hits' => $schemaHitsCount,
+            'direct_hits' => $directHitsCount,
         ];
     }
 
@@ -115,7 +113,7 @@ class DashboardService
                     'request_path' => $log->request_path,
                     'response_status' => $log->response_status,
                     'duration_ms' => $log->duration_ms,
-                    'is_mock' => $log->schema_payload_id !== null,
+                    'has_schema' => $log->schema_payload_id !== null,
                     'accessed_at' => $log->accessed_at?->toISOString(),
                 ];
             });
@@ -130,14 +128,13 @@ class DashboardService
     {
         return ItemShort::with([
             'masterUrl:id,original_name,original_url',
-            'schemaPayloads:id,item_short_id,sub_path,http_method,is_mock_enabled',
+            'schemaPayloads:id,item_short_id,sub_path,http_method',
         ])
             ->withCount('urlAccessLogs')
             ->latest()
             ->limit($limit)
             ->get()
             ->map(function (ItemShort $item) {
-                $mockCount = $item->schemaPayloads->where('is_mock_enabled', true)->count();
                 $totalSchemas = $item->schemaPayloads->count();
 
                 return [
@@ -148,7 +145,6 @@ class DashboardService
                     'target_url' => $item->masterUrl?->original_url,
                     'total_logs' => $item->url_access_logs_count,
                     'total_schemas' => $totalSchemas,
-                    'mock_count' => $mockCount,
                     'expired_at' => $item->expired_at?->toISOString(),
                     'is_expired' => $item->isExpired(),
                 ];

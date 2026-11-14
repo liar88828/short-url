@@ -10,23 +10,18 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, LinkIcon, RefreshCwIcon } from 'lucide-react';
 import { generateToken } from '@/lib/generateToken';
 import { ALL_METHODS } from '@/lib/constant';
-import { MasterUrlOption } from '@/types';
-
-
+import type { MasterUrlOption } from '@/types';
 
 type Props = {
     masterUrls: MasterUrlOption[];
     selectedMasterUrlId: number | null;
 };
 
-
 export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Props) {
     const [allowedMethods, setAllowedMethods] = useState<string[]>(ALL_METHODS);
 
     const toggleMethod = (method: string) => {
-        setAllowedMethods((prev) =>
-            prev.includes(method) ? prev.filter((m) => m !== method) : [...prev, method]
-        );
+        setAllowedMethods((prev) => (prev.includes(method) ? prev.filter((m) => m !== method) : [...prev, method]));
     };
 
     return (
@@ -44,9 +39,7 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                     </Button>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Tambah Short URL Item</h1>
-                        <p className="text-muted-foreground mt-0.5 text-sm">
-                            Buat gateway short URL baru yang terhubung ke Master URL target
-                        </p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">Buat gateway short URL baru yang terhubung ke Master URL target</p>
                     </div>
                 </div>
 
@@ -61,45 +54,37 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                     <select
                                         id="master_url_id"
                                         name="master_url_id"
-                                        defaultValue={selectedMasterUrlId ?? (masterUrls[0]?.id ?? '')}
-                                        className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:ring-ring flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        defaultValue={selectedMasterUrlId ?? masterUrls[0]?.id ?? ''}
+                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background transition-colors placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                         required
                                     >
-                                        <option value="" disabled>-- Pilih Master URL --</option>
+                                        <option value="" disabled>
+                                            -- Pilih Master URL --
+                                        </option>
                                         {masterUrls.map((master) => (
                                             <option key={master.id} value={master.id}>
                                                 {master.original_name} ({master.original_url})
                                             </option>
                                         ))}
                                     </select>
-                                    {errors.master_url_id && <p className="text-destructive text-sm">{errors.master_url_id}</p>}
+                                    {errors.master_url_id && <p className="text-sm text-destructive">{errors.master_url_id}</p>}
                                 </div>
 
                                 {/* Short Name */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_name">Nama Short URL Item</Label>
-                                    <Input
-                                        id="short_name"
-                                        name="short_name"
-                                        placeholder="Contoh: Akses Tim Magang Frontend"
-                                        autoFocus
-                                    />
-                                    {errors.short_name && <p className="text-destructive text-sm">{errors.short_name}</p>}
+                                    <Input id="short_name" name="short_name" placeholder="Contoh: Akses Tim Magang Frontend" autoFocus />
+                                    {errors.short_name && <p className="text-sm text-destructive">{errors.short_name}</p>}
                                 </div>
 
                                 {/* Short URL (Code) */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_url">Short Code / Path Gateway</Label>
-                                    <Input
-                                        id="short_url"
-                                        name="short_url"
-                                        placeholder="Contoh: magang-frontend"
-                                        pattern="[a-zA-Z0-9_-]+"
-                                    />
-                                    <p className="text-muted-foreground text-xs">
-                                        Hanya huruf, angka, dash (-), dan underscore (_). Akses via: <code className="bg-muted rounded px-1">/{'{short_url}'}</code>
+                                    <Input id="short_url" name="short_url" placeholder="Contoh: magang-frontend" pattern="[a-zA-Z0-9_-]+" />
+                                    <p className="text-xs text-muted-foreground">
+                                        Hanya huruf, angka, dash (-), dan underscore (_). Akses via: <code className="rounded bg-muted px-1">/{'{short_url}'}</code>
                                     </p>
-                                    {errors.short_url && <p className="text-destructive text-sm">{errors.short_url}</p>}
+                                    {errors.short_url && <p className="text-sm text-destructive">{errors.short_url}</p>}
                                 </div>
 
                                 {/* Allowed Methods (allow_method array) */}
@@ -109,41 +94,26 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                         {ALL_METHODS.map((m) => (
                                             <label
                                                 key={m}
-                                                className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5 select-none ${
+                                                className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors select-none ${
                                                     allowedMethods.includes(m)
-                                                        ? 'border-primary bg-primary/10 text-primary font-bold'
+                                                        ? 'border-primary bg-primary/10 font-bold text-primary'
                                                         : 'border-muted bg-muted/30 text-muted-foreground hover:border-muted-foreground/40'
                                                 }`}
                                             >
-                                                <input
-                                                    type="checkbox"
-                                                    name="allow_method[]"
-                                                    value={m}
-                                                    checked={allowedMethods.includes(m)}
-                                                    onChange={() => toggleMethod(m)}
-                                                    className="sr-only"
-                                                />
+                                                <input type="checkbox" name="allow_method[]" value={m} checked={allowedMethods.includes(m)} onChange={() => toggleMethod(m)} className="sr-only" />
                                                 <span>{m}</span>
                                             </label>
                                         ))}
                                     </div>
-                                    <p className="text-muted-foreground text-xs">
-                                        Klien hanya dapat memanggil gateway menggunakan metode HTTP yang dipilih.
-                                    </p>
-                                    {errors.allow_method && <p className="text-destructive text-sm">{errors.allow_method}</p>}
+                                    <p className="text-xs text-muted-foreground">Klien hanya dapat memanggil gateway menggunakan metode HTTP yang dipilih.</p>
+                                    {errors.allow_method && <p className="text-sm text-destructive">{errors.allow_method}</p>}
                                 </div>
 
                                 {/* Short Token */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_token">Client Token (short_token)</Label>
                                     <div className="flex gap-2">
-                                        <Input
-                                            id="short_token"
-                                            name="short_token"
-                                            placeholder="Token yang diberikan ke klien"
-                                            defaultValue={generateToken()}
-                                            className="font-mono text-sm"
-                                        />
+                                        <Input id="short_token" name="short_token" placeholder="Token yang diberikan ke klien" defaultValue={generateToken()} className="font-mono text-sm" />
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -151,30 +121,25 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                             title="Generate token baru"
                                             onClick={() => {
                                                 const input = document.getElementById('short_token') as HTMLInputElement;
+
                                                 if (input) input.value = generateToken();
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    <p className="text-muted-foreground text-xs">
-                                        Token ini digunakan pemanggil sebagai <code className="bg-muted rounded px-1">Authorization: Bearer &lt;token&gt;</code>
+                                    <p className="text-xs text-muted-foreground">
+                                        Token ini digunakan pemanggil sebagai <code className="rounded bg-muted px-1">Authorization: Bearer &lt;token&gt;</code>
                                     </p>
-                                    {errors.short_token && <p className="text-destructive text-sm">{errors.short_token}</p>}
+                                    {errors.short_token && <p className="text-sm text-destructive">{errors.short_token}</p>}
                                 </div>
 
                                 {/* Expired At */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="expired_at">Tanggal Kadaluarsa (opsional)</Label>
-                                    <Input
-                                        id="expired_at"
-                                        name="expired_at"
-                                        type="datetime-local"
-                                    />
-                                    <p className="text-muted-foreground text-xs">
-                                        Kosongkan jika tidak ada batas waktu kadaluarsa.
-                                    </p>
-                                    {errors.expired_at && <p className="text-destructive text-sm">{errors.expired_at}</p>}
+                                    <Input id="expired_at" name="expired_at" type="datetime-local" />
+                                    <p className="text-xs text-muted-foreground">Kosongkan jika tidak ada batas waktu kadaluarsa.</p>
+                                    {errors.expired_at && <p className="text-sm text-destructive">{errors.expired_at}</p>}
                                 </div>
 
                                 {/* Actions */}

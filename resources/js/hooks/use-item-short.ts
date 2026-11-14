@@ -9,12 +9,14 @@ export interface UseItemShortOptions {
 
 export function isItemExpired(expiredAt: string | null): boolean {
     if (!expiredAt) return false;
+
     return new Date(expiredAt) < new Date();
 }
 
 export function useItemShort() {
     const deleteItem = (id: number, options?: UseItemShortOptions) => {
         const message = options?.confirmMessage ?? 'Yakin ingin menghapus Short URL item ini?';
+
         if (confirm(message)) {
             router.delete(itemDestroy(id).url, {
                 preserveScroll: true,

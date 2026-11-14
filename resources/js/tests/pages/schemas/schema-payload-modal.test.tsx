@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { SchemaPayloadModal } from '@/pages/schemas/schema-payload-modal';
 import type { ItemShort, SchemaPayload } from '@/types';
 
@@ -33,8 +33,13 @@ type PostOptions = {
     onError?: (errors: Record<string, string>) => void;
 };
 
-function lastPost(): { url: string; data: Record<string, unknown>; options: PostOptions } {
+function lastPost(): {
+    url: string;
+    data: Record<string, unknown>;
+    options: PostOptions;
+} {
     const [url, data, options] = routerPost.mock.calls[routerPost.mock.calls.length - 1];
+
     return { url, data, options };
 }
 
@@ -56,11 +61,10 @@ const editingSchema: SchemaPayload = {
     item_short_id: 42,
     sub_path: 'users',
     http_method: 'POST',
-    response_schema: { type: 'object', properties: { name: { type: 'string' } } },
-    mock_response: { name: 'Budi' },
-    mock_status_code: 201,
-    mock_enabled: true,
-    is_mock_enabled: false,
+    response_schema: {
+        type: 'object',
+        properties: { name: { type: 'string' } },
+    },
     validated_at: '2024-02-02T00:00:00Z',
     label: 'Users Endpoint',
     notes: 'Catatan user',
@@ -78,26 +82,13 @@ function renderModal({ open = true, editing = null }: RenderOptions = {}) {
     const onClose = vi.fn();
     const onSuccess = vi.fn();
 
-    render(
-        <SchemaPayloadModal
-            open={open}
-            onOpenChange={onOpenChange}
-            onClose={onClose}
-            onSuccess={onSuccess}
-            itemShort={itemShort}
-            editingSchema={editing}
-        />,
-    );
+    render(<SchemaPayloadModal open={open} onOpenChange={onOpenChange} onClose={onClose} onSuccess={onSuccess} itemShort={itemShort} editingSchema={editing} />);
 
     return { onOpenChange, onClose, onSuccess };
 }
 
 function schemaTextarea(): HTMLTextAreaElement {
     return screen.getByLabelText(/Format JSON Schema/) as HTMLTextAreaElement;
-}
-
-function mockTextarea(): HTMLTextAreaElement {
-    return screen.getByLabelText(/Payload Respons Tiruan/) as HTMLTextAreaElement;
 }
 
 async function openTab(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
@@ -123,7 +114,7 @@ describe('SchemaPayloadModal', () => {
             renderModal();
 
             expect(screen.getByRole('dialog')).toBeInTheDocument();
-            expect(screen.getByText('Buat Schema Payload & Mock Response')).toBeInTheDocument();
+            expect(screen.getByText('Buat Schema Payload')).toBeInTheDocument();
             expect(screen.getByLabelText('HTTP Method')).toHaveValue('GET');
             expect(screen.getByLabelText(/Sub Path Endpoint/)).toHaveValue('');
             expect(screen.getByText('/magang/')).toBeInTheDocument();
@@ -132,8 +123,6 @@ describe('SchemaPayloadModal', () => {
             expect(inferred).toBeTypeOf('object');
 
             await openTab(user, /Validasi & Pengaturan/);
-            expect(screen.getByLabelText(/Mock HTTP Status Code/)).toHaveValue(200);
-            expect(screen.getByRole('checkbox', { name: /Aktifkan Mock Response/ })).toBeChecked();
             expect(screen.getByRole('checkbox', { name: /Validasi & Setujui/ })).toBeChecked();
         });
 
@@ -141,63 +130,57 @@ describe('SchemaPayloadModal', () => {
             const user = userEvent.setup();
             renderModal({ editing: editingSchema });
 
-            expect(screen.getByText('Edit Schema Payload & Mock Response')).toBeInTheDocument();
+            expect(screen.getByText('Edit Schema Payload')).toBeInTheDocument();
             expect(screen.getByLabelText('HTTP Method')).toHaveValue('POST');
             expect(screen.getByLabelText(/Sub Path Endpoint/)).toHaveValue('users');
             expect(JSON.parse(schemaTextarea().value)).toEqual(editingSchema.response_schema);
 
-            await openTab(user, /Mock Response & Faker Generator/);
-            expect(JSON.parse(mockTextarea().value)).toEqual({ name: 'Budi' });
-
             await openTab(user, /Validasi & Pengaturan/);
-            expect(screen.getByLabelText(/Mock HTTP Status Code/)).toHaveValue(201);
             expect(screen.getByLabelText(/Label \/ Nama Endpoint/)).toHaveValue('Users Endpoint');
             expect(screen.getByLabelText(/Catatan \/ Dokumentasi/)).toHaveValue('Catatan user');
-            expect(screen.getByRole('checkbox', { name: /Aktifkan Mock Response/ })).not.toBeChecked();
             expect(screen.getByRole('checkbox', { name: /Validasi & Setujui/ })).toBeChecked();
         });
 
         it('falls back to default JSON when the editing schema has none', async () => {
             const user = userEvent.setup();
             renderModal({
-                editing: { ...editingSchema, response_schema: null, mock_response: null, validated_at: null },
+                editing: {
+                    ...editingSchema,
+                    response_schema: null,
+                    validated_at: null,
+                },
             });
 
-            expect(JSON.parse(schemaTextarea().value)).toEqual({ type: 'object' });
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            expect(JSON.parse(mockTextarea().value)).toEqual({ message: 'Mock response' });
+            expect(JSON.parse(schemaTextarea().value)).toEqual({
+                type: 'object',
+            });
 
             await openTab(user, /Validasi & Pengaturan/);
             expect(screen.getByRole('checkbox', { name: /Validasi & Setujui/ })).not.toBeChecked();
         });
 
-        it('switches between the three tabs', async () => {
+        it('switches between the two tabs', async () => {
             const user = userEvent.setup();
             renderModal();
 
             expect(screen.getByLabelText(/Format JSON Schema/)).toBeInTheDocument();
 
-            await openTab(user, /Mock Response & Faker Generator/);
-            expect(screen.getByLabelText(/Payload Respons Tiruan/)).toBeInTheDocument();
-            expect(screen.queryByLabelText(/Format JSON Schema/)).not.toBeInTheDocument();
-
             await openTab(user, /Validasi & Pengaturan/);
-            expect(screen.getByLabelText(/Mock HTTP Status Code/)).toBeInTheDocument();
-            expect(screen.queryByLabelText(/Payload Respons Tiruan/)).not.toBeInTheDocument();
+            expect(screen.getByLabelText(/Label \/ Nama Endpoint/)).toBeInTheDocument();
+            expect(screen.queryByLabelText(/Format JSON Schema/)).not.toBeInTheDocument();
 
             await openTab(user, /Inferred JSON Schema/);
             expect(screen.getByLabelText(/Format JSON Schema/)).toBeInTheDocument();
         });
 
-        it('shows the gateway path preview with the cleaned sub path in settings', async () => {
-            const user = userEvent.setup();
+        it('shows the sub path input in the header', () => {
             renderModal();
 
-            fireEvent.change(screen.getByLabelText(/Sub Path Endpoint/), { target: { value: '/master-prodi' } });
-            await openTab(user, /Validasi & Pengaturan/);
+            fireEvent.change(screen.getByLabelText(/Sub Path Endpoint/), {
+                target: { value: '/master-prodi' },
+            });
 
-            expect(screen.getByText('/magang/master-prodi')).toBeInTheDocument();
+            expect(screen.getByLabelText(/Sub Path Endpoint/)).toHaveValue('/master-prodi');
         });
     });
 
@@ -218,7 +201,9 @@ describe('SchemaPayloadModal', () => {
             const user = userEvent.setup();
             renderModal();
 
-            fireEvent.change(schemaTextarea(), { target: { value: '{"type":"object"}' } });
+            fireEvent.change(schemaTextarea(), {
+                target: { value: '{"type":"object"}' },
+            });
             await user.click(screen.getByRole('button', { name: 'Format JSON' }));
 
             expect(schemaTextarea()).toHaveValue('{\n  "type": "object"\n}');
@@ -229,96 +214,13 @@ describe('SchemaPayloadModal', () => {
             const user = userEvent.setup();
             renderModal();
 
-            fireEvent.change(schemaTextarea(), { target: { value: '{bad json' } });
+            fireEvent.change(schemaTextarea(), {
+                target: { value: '{bad json' },
+            });
             await user.click(screen.getByRole('button', { name: 'Format JSON' }));
 
             expect(toastError).toHaveBeenCalledWith('JSON Schema tidak valid');
             expect(schemaTextarea()).toHaveValue('{bad json');
-        });
-
-        it('formats the mock JSON', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: '{"a":1}' } });
-            await user.click(screen.getByRole('button', { name: 'Format JSON' }));
-
-            expect(mockTextarea()).toHaveValue('{\n  "a": 1\n}');
-        });
-
-        it('reports an error when formatting an invalid mock', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: 'nope' } });
-            await user.click(screen.getByRole('button', { name: 'Format JSON' }));
-
-            expect(toastError).toHaveBeenCalledWith('JSON Mock tidak valid');
-        });
-
-        it('infers the schema from the mock payload', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: '{"age": 30}' } });
-            await openTab(user, /Inferred JSON Schema/);
-            await user.click(screen.getByRole('button', { name: /Ekstrak dari Mock/ }));
-
-            const schema = JSON.parse(schemaTextarea().value);
-            expect(schema.properties.age).toBeDefined();
-            expect(toastSuccess).toHaveBeenCalledWith('JSON Schema berhasil diekstrak ulang dari Mock Payload!');
-        });
-
-        it('reports an error when inferring from an invalid mock', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: 'not json' } });
-            await openTab(user, /Inferred JSON Schema/);
-            await user.click(screen.getByRole('button', { name: /Ekstrak dari Mock/ }));
-
-            expect(toastError).toHaveBeenCalledWith('Format JSON Mock tidak valid.');
-        });
-    });
-
-    describe('fake data generation', () => {
-        it('generates fake data from the schema and jumps to the mock tab', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await user.click(screen.getByRole('button', { name: /Generate Fake Data dari Schema Ini/ }));
-
-            expect(mockTextarea()).toBeInTheDocument();
-            expect(() => JSON.parse(mockTextarea().value)).not.toThrow();
-            expect(toastSuccess).toHaveBeenCalledWith('Data tiruan (Faker) berhasil digenerate (3 baris/elemen)!');
-        });
-
-        it('uses the selected item count', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            await user.selectOptions(screen.getByTitle('Jumlah elemen array generator'), '5');
-            await user.click(screen.getByRole('button', { name: 'Generate Fake Data' }));
-
-            expect(toastSuccess).toHaveBeenCalledWith('Data tiruan (Faker) berhasil digenerate (5 baris/elemen)!');
-        });
-
-        it('shows an error and stays on the schema tab when the schema is invalid', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            fireEvent.change(schemaTextarea(), { target: { value: '{bad' } });
-            await user.click(screen.getByRole('button', { name: /Generate Fake Data dari Schema Ini/ }));
-
-            expect(toastError).toHaveBeenCalledWith(
-                'Format JSON Schema tidak valid. Silakan perbaiki sintaks schema terlebih dahulu.',
-            );
-            expect(screen.getByLabelText(/Format JSON Schema/)).toBeInTheDocument();
         });
     });
 
@@ -328,16 +230,20 @@ describe('SchemaPayloadModal', () => {
             renderModal();
 
             await user.selectOptions(screen.getByLabelText('HTTP Method'), 'PUT');
-            fireEvent.change(screen.getByLabelText(/Sub Path Endpoint/), { target: { value: '  /users/list  ' } });
-            fireEvent.change(schemaTextarea(), { target: { value: '{"type":"array"}' } });
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: '[1,2]' } });
+            fireEvent.change(screen.getByLabelText(/Sub Path Endpoint/), {
+                target: { value: '  /users/list  ' },
+            });
+            fireEvent.change(schemaTextarea(), {
+                target: { value: '{"type":"array"}' },
+            });
 
             await openTab(user, /Validasi & Pengaturan/);
-            fireEvent.change(screen.getByLabelText(/Mock HTTP Status Code/), { target: { value: '404' } });
-            fireEvent.change(screen.getByLabelText(/Label \/ Nama Endpoint/), { target: { value: 'List Users' } });
-            fireEvent.change(screen.getByLabelText(/Catatan \/ Dokumentasi/), { target: { value: 'Catatan baru' } });
+            fireEvent.change(screen.getByLabelText(/Label \/ Nama Endpoint/), {
+                target: { value: 'List Users' },
+            });
+            fireEvent.change(screen.getByLabelText(/Catatan \/ Dokumentasi/), {
+                target: { value: 'Catatan baru' },
+            });
             await user.click(screen.getByRole('checkbox', { name: /Validasi & Setujui/ }));
 
             await user.click(screen.getByRole('button', { name: /Simpan Schema Payload/ }));
@@ -351,9 +257,6 @@ describe('SchemaPayloadModal', () => {
                 sub_path: 'users/list',
                 http_method: 'PUT',
                 response_schema: { type: 'array' },
-                mock_response: [1, 2],
-                mock_status_code: 404,
-                is_mock_enabled: true,
                 is_validated: false,
                 label: 'List Users',
                 notes: 'Catatan baru',
@@ -371,8 +274,6 @@ describe('SchemaPayloadModal', () => {
             expect(data.id).toBe(9);
             expect(data.sub_path).toBe('users');
             expect(data.http_method).toBe('POST');
-            expect(data.mock_status_code).toBe(201);
-            expect(data.is_mock_enabled).toBe(false);
             expect(data.is_validated).toBe(true);
         });
 
@@ -385,17 +286,6 @@ describe('SchemaPayloadModal', () => {
 
             expect(routerPost).not.toHaveBeenCalled();
             expect(toastError).toHaveBeenCalledWith('Format JSON Schema tidak valid. Mohon periksa kembali.');
-        });
-
-        it('posts the raw mock text when the mock is not valid JSON', async () => {
-            const user = userEvent.setup();
-            renderModal();
-
-            await openTab(user, /Mock Response & Faker Generator/);
-            fireEvent.change(mockTextarea(), { target: { value: 'plain text response' } });
-            await user.click(screen.getByRole('button', { name: /Simpan Schema Payload/ }));
-
-            expect(lastPost().data.mock_response).toBe('plain text response');
         });
 
         it('shows the saving state and disables the buttons while the request runs', async () => {
@@ -418,7 +308,7 @@ describe('SchemaPayloadModal', () => {
             expect(onOpenChange).toHaveBeenCalledWith(false);
             expect(onClose).toHaveBeenCalledTimes(1);
             expect(onSuccess).toHaveBeenCalledTimes(1);
-            expect(toastSuccess).toHaveBeenCalledWith('Schema & Mock Response berhasil disimpan!');
+            expect(toastSuccess).toHaveBeenCalledWith('Schema Payload berhasil disimpan!');
         });
 
         it('shows the validation errors and re-enables saving when the request fails', async () => {
@@ -426,13 +316,22 @@ describe('SchemaPayloadModal', () => {
             const { onSuccess } = renderModal();
 
             await user.click(screen.getByRole('button', { name: /Simpan Schema Payload/ }));
-            act(() => lastPost().options.onError?.({ sub_path: 'Sub path wajib', http_method: 'Method salah' }));
+            act(() =>
+                lastPost().options.onError?.({
+                    sub_path: 'Sub path wajib',
+                    http_method: 'Method salah',
+                }),
+            );
 
             expect(toastError).toHaveBeenCalledWith('Gagal menyimpan schema', {
                 description: 'Sub path wajib, Method salah',
             });
             expect(onSuccess).not.toHaveBeenCalled();
-            expect(await screen.findByRole('button', { name: /Simpan Schema Payload/ })).toBeEnabled();
+            expect(
+                await screen.findByRole('button', {
+                    name: /Simpan Schema Payload/,
+                }),
+            ).toBeEnabled();
         });
     });
 });

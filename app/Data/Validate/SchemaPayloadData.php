@@ -8,7 +8,6 @@ use Spatie\LaravelData\Attributes\Validation\Exists;
 use Spatie\LaravelData\Attributes\Validation\In;
 use Spatie\LaravelData\Attributes\Validation\IntegerType;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Nullable;
 use Spatie\LaravelData\Attributes\Validation\StringType;
 use Spatie\LaravelData\Data;
@@ -31,26 +30,8 @@ class SchemaPayloadData extends Data
         #[Nullable, ArrayType]
         public ?array $response_schema = null,
 
-        #[Nullable]
-        public mixed $mock_response = null,
-
-        #[Nullable, IntegerType, Min(100), Max(599)]
-        public ?int $mock_status_code = 200,
-
-        #[Nullable, BooleanType]
-        public ?bool $is_mock_enabled = false,
-
-        #[Nullable, BooleanType]
-        public ?bool $use_faker = false,
-
         #[Nullable, BooleanType]
         public ?bool $is_cache = false,
-
-        #[Nullable]
-        public mixed $mock_faker = null,
-
-        #[Nullable, IntegerType]
-        public ?int $faker_definition_id = null,
 
         #[Nullable, BooleanType]
         public ?bool $is_validated = false,

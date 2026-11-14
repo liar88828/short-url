@@ -237,7 +237,7 @@ class UrlAccessLogLoggingTest extends TestCase
             'short_token' => 'valid-token',
         ]);
 
-        $schema = SchemaPayload::factory()->mockEnabled()->create([
+        $schema = SchemaPayload::factory()->create([
             'item_short_id' => $item->id,
             'sub_path' => 'bla_bla_bla',
             'http_method' => 'GET',
@@ -403,48 +403,6 @@ class UrlAccessLogLoggingTest extends TestCase
         });
 
         // Verify log recorded
-        $this->assertDatabaseHas('url_access_logs', [
-            'short_url' => 'sikadu-pmb',
-            'request_path' => 'api/sikadu-pmb/master-program-studi',
-            'response_status' => 200,
-        ]);
-    }
-
-    // -------------------------------------------------------------------------
-    // Mock schema response serving
-    // -------------------------------------------------------------------------
-
-    public function test_serves_mock_response_when_schema_payload_is_ready(): void
-    {
-        $master = MasterUrl::factory()->create([
-            'original_url' => 'https://sikadu2.unwahas.ac.id/api',
-        ]);
-
-        $item = ItemShort::factory()->create([
-            'master_url_id' => $master->id,
-            'short_url' => 'sikadu-pmb',
-            'short_token' => 'client-pmb-token',
-        ]);
-
-        SchemaPayload::factory()->mockEnabled()->create([
-            'item_short_id' => $item->id,
-            'sub_path' => 'master-program-studi',
-            'http_method' => 'GET',
-            'mock_status_code' => 200,
-            'mock_response' => [
-                'status' => 'success',
-                'data' => [['id' => 'mock-id-1', 'nama_program_studi' => 'Teknik Informatika (Mocked)']],
-            ],
-        ]);
-
-        // No Http::fake needed because mock intercepts and prevents upstream call
-        $response = $this->withToken('client-pmb-token')
-            ->getJson('/api/sikadu-pmb/master-program-studi');
-
-        $response->assertOk()
-            ->assertHeader('X-Mock-Response', 'true')
-            ->assertJsonPath('data.0.nama_program_studi', 'Teknik Informatika (Mocked)');
-
         $this->assertDatabaseHas('url_access_logs', [
             'short_url' => 'sikadu-pmb',
             'request_path' => 'api/sikadu-pmb/master-program-studi',

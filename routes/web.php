@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FakerDefinitionController;
 use App\Http\Controllers\ItemShortController;
 use App\Http\Controllers\MasterUrlController;
 use App\Http\Controllers\SandboxController;
@@ -24,13 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('schemas', [SchemaPayloadController::class, 'index'])->name('schema-payloads.index');
     Route::post('schema-payloads', [SchemaPayloadController::class, 'store'])->name('schema-payloads.store');
-    Route::patch('schema-payloads/{schemaPayload}/toggle-mock', [SchemaPayloadController::class, 'toggleMock'])->name('schema-payloads.toggle-mock');
     Route::delete('schema-payloads/{schemaPayload}', [SchemaPayloadController::class, 'destroy'])->name('schema-payloads.destroy');
-
-    Route::get('faker-definitions', [FakerDefinitionController::class, 'show'])->name('faker-definitions.show');
-    Route::post('faker-definitions', [FakerDefinitionController::class, 'store'])->name('faker-definitions.store');
-    Route::post('faker-definitions/generate', [FakerDefinitionController::class, 'generate'])->name('faker-definitions.generate');
-    Route::delete('faker-definitions/{fakerDefinition}', [FakerDefinitionController::class, 'destroy'])->name('faker-definitions.destroy');
 
     Route::get('sandbox', [SandboxController::class, 'index'])->name('sandbox');
 

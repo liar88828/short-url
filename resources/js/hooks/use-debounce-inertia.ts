@@ -28,12 +28,13 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
 }: UseDebounceInertiaOptions<T>) {
     const isFirstRender = useRef(true);
     const isResetting = useRef(false);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastSentParamsRef = useRef<string>('');
 
     const sanitize = useCallback(
         (data: Record<string, unknown>) => {
             const result: Record<string, unknown> = {};
+
             for (const [k, v] of Object.entries(data)) {
                 if (cleanEmpty && (v === '' || v === null)) {
                     result[k] = undefined;
@@ -41,9 +42,10 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
                     result[k] = v;
                 }
             }
+
             return result;
         },
-        [cleanEmpty]
+        [cleanEmpty],
     );
 
     const executeGet = useCallback(
@@ -52,11 +54,12 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
                 clearTimeout(timerRef.current);
                 timerRef.current = null;
             }
+
             const dataToSend = sanitize(customParams ?? params);
             lastSentParamsRef.current = JSON.stringify(dataToSend);
-            router.get(url, dataToSend as any, { preserveState, replace });
+            router.get(url, dataToSend as Parameters<typeof router.get>[1], { preserveState, replace });
         },
-        [url, params, sanitize, preserveState, replace]
+        [url, params, sanitize, preserveState, replace],
     );
 
     const prevParamsRef = useRef<Record<string, unknown>>(params);
@@ -66,12 +69,14 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
             isFirstRender.current = false;
             lastSentParamsRef.current = JSON.stringify(sanitize(params));
             prevParamsRef.current = params;
+
             return;
         }
 
         if (isResetting.current) {
             isResetting.current = false;
             prevParamsRef.current = params;
+
             return;
         }
 
@@ -83,9 +88,11 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
         let onlyImmediateChanged = true;
 
         const allKeys = new Set([...Object.keys(prev), ...Object.keys(params)]);
+
         for (const key of allKeys) {
             if (prev[key] !== params[key]) {
                 hasChanges = true;
+
                 if (!immediateKeys.includes(key)) {
                     onlyImmediateChanged = false;
                 }
@@ -123,10 +130,11 @@ export function useDebounceInertia<T extends Record<string, unknown> = Record<st
                 clearTimeout(timerRef.current);
                 timerRef.current = null;
             }
+
             isResetting.current = true;
-            router.get(url, emptyParams as any, { preserveState, replace });
+            router.get(url, emptyParams as Parameters<typeof router.get>[1], { preserveState, replace });
         },
-        [url, preserveState, replace]
+        [url, preserveState, replace],
     );
 
     const trigger = useCallback(() => {

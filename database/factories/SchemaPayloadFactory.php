@@ -25,35 +25,11 @@ class SchemaPayloadFactory extends Factory
             'sub_path' => fake()->slug(2),
             'http_method' => 'GET',
             'response_schema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
-            'mock_response' => ['id' => 1, 'name' => fake()->word()],
-            'mock_status_code' => 200,
-            'is_mock_enabled' => false,
+            'is_cache' => false,
             'validated_by' => null,
             'validated_at' => null,
             'label' => fake()->words(3, true),
             'notes' => null,
         ];
-    }
-
-    /**
-     * Schema has been validated and mock is enabled.
-     */
-    public function mockEnabled(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_mock_enabled' => true,
-            'validated_at' => now(),
-        ]);
-    }
-
-    /**
-     * Schema exists but mock is not yet enabled.
-     */
-    public function mockDisabled(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'is_mock_enabled' => false,
-            'validated_at' => null,
-        ]);
     }
 }

@@ -3,10 +3,8 @@ import { create } from 'zustand';
 export interface SandboxSchemaForm {
     currentMethod: string;
     currentSubPath: string;
-    mockStatusCode: number;
     schemaLabel: string;
     schemaNotes: string;
-    isMockEnabled: boolean;
     isValidated: boolean;
     savingSchema: boolean;
 }
@@ -21,10 +19,8 @@ export interface SandboxSchemaFormStore {
 export const initialSandboxSchemaForm: SandboxSchemaForm = {
     currentMethod: 'GET',
     currentSubPath: '',
-    mockStatusCode: 200,
     schemaLabel: '',
     schemaNotes: '',
-    isMockEnabled: false,
     isValidated: true,
     savingSchema: false,
 };

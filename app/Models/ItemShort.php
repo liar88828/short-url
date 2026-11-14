@@ -80,16 +80,6 @@ class ItemShort extends Model
     }
 
     /**
-     * Get the faker definitions for this short URL item (via schema payloads).
-     *
-     * @return HasManyThrough<FakerDefinition, SchemaPayload, $this>
-     */
-    public function fakerDefinitions(): HasManyThrough
-    {
-        return $this->hasManyThrough(FakerDefinition::class, SchemaPayload::class, 'item_short_id', 'schema_payload_id');
-    }
-
-    /**
      * Check if a specific HTTP method is permitted for this short URL.
      */
     public function isMethodAllowed(string $method): bool

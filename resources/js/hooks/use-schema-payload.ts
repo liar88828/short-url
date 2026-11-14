@@ -10,9 +10,7 @@ export interface UseSchemaPayloadOptions {
 
 export function useSchemaPayload() {
     const deleteSchemaPayload = (id: number, options?: UseSchemaPayloadOptions) => {
-        const message =
-            options?.confirmMessage ??
-            'Yakin ingin menghapus Endpoint & Response Schema ini dari database?';
+        const message = options?.confirmMessage ?? 'Yakin ingin menghapus Endpoint & Response Schema ini dari database?';
 
         if (confirm(message)) {
             router.delete(destroySchemaPayload(id).url, {

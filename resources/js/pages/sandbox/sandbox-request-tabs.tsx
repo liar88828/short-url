@@ -27,14 +27,12 @@ export function SandboxRequestTabs() {
     return (
         <div className="flex flex-col">
             {/* Tabs Navigation */}
-            <div className="flex border-b mt-6 gap-6 text-sm">
+            <div className="mt-6 flex gap-6 border-b text-sm">
                 <button
                     type="button"
                     onClick={() => setActiveTab('headers')}
-                    className={`pb-2.5 font-medium border-b-2 transition-colors ${
-                        activeTab === 'headers'
-                            ? 'border-primary text-primary'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                    className={`border-b-2 pb-2.5 font-medium transition-colors ${
+                        activeTab === 'headers' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                 >
                     Headers &amp; Auth
@@ -43,10 +41,8 @@ export function SandboxRequestTabs() {
                     <button
                         type="button"
                         onClick={() => setActiveTab('body')}
-                        className={`pb-2.5 font-medium border-b-2 transition-colors ${
-                            activeTab === 'body'
-                                ? 'border-primary text-primary'
-                                : 'border-transparent text-muted-foreground hover:text-foreground'
+                        className={`border-b-2 pb-2.5 font-medium transition-colors ${
+                            activeTab === 'body' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                         }`}
                     >
                         Request Body (JSON)
@@ -55,10 +51,8 @@ export function SandboxRequestTabs() {
                 <button
                     type="button"
                     onClick={() => setActiveTab('curl')}
-                    className={`pb-2.5 font-medium border-b-2 transition-colors ${
-                        activeTab === 'curl'
-                            ? 'border-primary text-primary'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                    className={`border-b-2 pb-2.5 font-medium transition-colors ${
+                        activeTab === 'curl' ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                 >
                     cURL Preview
@@ -67,24 +61,11 @@ export function SandboxRequestTabs() {
 
             {/* Tab Content */}
             <div className="pt-4">
-                {activeTab === 'headers' && (
-                    <SandboxAuthHeaders
-                        token={token}
-                        setToken={setToken}
-                        selectedItem={selectedItem}
-                    />
-                )}
+                {activeTab === 'headers' && <SandboxAuthHeaders token={token} setToken={setToken} selectedItem={selectedItem} />}
 
-                {activeTab === 'body' && (
-                    <SandboxRequestBody
-                        requestBody={requestBody}
-                        setRequestBody={setRequestBody}
-                    />
-                )}
+                {activeTab === 'body' && <SandboxRequestBody requestBody={requestBody} setRequestBody={setRequestBody} />}
 
-                {activeTab === 'curl' && (
-                    <SandboxCurlPreview curlCommand={curlCommand} />
-                )}
+                {activeTab === 'curl' && <SandboxCurlPreview curlCommand={curlCommand} />}
             </div>
         </div>
     );

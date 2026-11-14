@@ -30,7 +30,6 @@ class DashboardServiceTest extends TestCase
 
         $schema = SchemaPayload::factory()->create([
             'item_short_id' => $item->id,
-            'is_mock_enabled' => true,
             'validated_at' => now(),
         ]);
 
@@ -55,14 +54,13 @@ class DashboardServiceTest extends TestCase
         $this->assertSame(1, $stats['total_master_urls']);
         $this->assertSame(1, $stats['total_item_shorts']);
         $this->assertSame(1, $stats['total_schemas']);
-        $this->assertSame(1, $stats['mock_enabled_schemas']);
         $this->assertSame(1, $stats['validated_schemas']);
         $this->assertSame(2, $stats['total_requests']);
         $this->assertSame(2, $stats['today_requests']);
         $this->assertSame(50.0, $stats['success_rate']);
         $this->assertSame(100.0, $stats['avg_duration_ms']);
-        $this->assertSame(1, $stats['mock_hits']);
-        $this->assertSame(1, $stats['real_hits']);
+        $this->assertSame(1, $stats['schema_hits']);
+        $this->assertSame(1, $stats['direct_hits']);
     }
 
     public function test_get_traffic_days_aggregates_daily_traffic(): void
@@ -115,7 +113,6 @@ class DashboardServiceTest extends TestCase
 
         $schema = SchemaPayload::factory()->create([
             'item_short_id' => $item->id,
-            'is_mock_enabled' => true,
         ]);
 
         UrlAccessLog::factory()->count(3)->create([
@@ -129,7 +126,6 @@ class DashboardServiceTest extends TestCase
         $this->assertSame($item->id, $topItems->first()['id']);
         $this->assertSame(3, $topItems->first()['total_logs']);
         $this->assertSame(1, $topItems->first()['total_schemas']);
-        $this->assertSame(1, $topItems->first()['mock_count']);
     }
 
     public function test_get_dashboard_data_combines_all_sections(): void

@@ -4,12 +4,9 @@ import { toast } from 'sonner';
 export interface SchemaForm {
     schemaMethod: string;
     schemaSubPath: string;
-    mockStatusCode: number;
     schemaLabel: string;
     schemaNotes: string;
-    isMockEnabled: boolean;
     isValidated: boolean;
-    fakeItemCount: number;
     isSavingSchema: boolean;
 }
 
@@ -26,12 +23,9 @@ export interface SchemaFormStore {
 export const initialSchemaForm: SchemaForm = {
     schemaMethod: 'GET',
     schemaSubPath: '',
-    mockStatusCode: 200,
     schemaLabel: '',
     schemaNotes: '',
-    isMockEnabled: false,
     isValidated: true,
-    fakeItemCount: 3,
     isSavingSchema: false,
 };
 

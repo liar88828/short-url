@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, RefreshCwIcon, ServerIcon } from 'lucide-react';
 import { generateToken } from '@/lib/generateToken';
 
-
 export default function MasterUrlCreate() {
     return (
         <>
@@ -25,9 +24,7 @@ export default function MasterUrlCreate() {
                     </Button>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Tambah Master URL</h1>
-                        <p className="text-muted-foreground mt-0.5 text-sm">
-                            Daftarkan target backend / sistem rahasia tujuan
-                        </p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">Daftarkan target backend / sistem rahasia tujuan</p>
                     </div>
                 </div>
 
@@ -39,44 +36,24 @@ export default function MasterUrlCreate() {
                                 {/* Original Name */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="original_name">Nama Master URL (Target)</Label>
-                                    <Input
-                                        id="original_name"
-                                        name="original_name"
-                                        placeholder="Contoh: Backend Sistem Keuangan Rahasia"
-                                        autoFocus
-                                    />
-                                    <p className="text-muted-foreground text-xs">
-                                        Nama atau deskripsi sistem target backend yang akan menerima request.
-                                    </p>
-                                    {errors.original_name && <p className="text-destructive text-sm">{errors.original_name}</p>}
+                                    <Input id="original_name" name="original_name" placeholder="Contoh: Backend Sistem Keuangan Rahasia" autoFocus />
+                                    <p className="text-xs text-muted-foreground">Nama atau deskripsi sistem target backend yang akan menerima request.</p>
+                                    {errors.original_name && <p className="text-sm text-destructive">{errors.original_name}</p>}
                                 </div>
 
                                 {/* Original URL */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="original_url">Original URL (Target API Endpoint)</Label>
-                                    <Input
-                                        id="original_url"
-                                        name="original_url"
-                                        type="url"
-                                        placeholder="https://api.internal-keuangan.com/v1"
-                                    />
-                                    <p className="text-muted-foreground text-xs">
-                                        URL backend asli yang akan diteruskan oleh API Gateway.
-                                    </p>
-                                    {errors.original_url && <p className="text-destructive text-sm">{errors.original_url}</p>}
+                                    <Input id="original_url" name="original_url" type="url" placeholder="https://api.internal-keuangan.com/v1" />
+                                    <p className="text-xs text-muted-foreground">URL backend asli yang akan diteruskan oleh API Gateway.</p>
+                                    {errors.original_url && <p className="text-sm text-destructive">{errors.original_url}</p>}
                                 </div>
 
                                 {/* Original Token */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="original_token">Original Token (Secret Authorization Token)</Label>
                                     <div className="flex gap-2">
-                                        <Input
-                                            id="original_token"
-                                            name="original_token"
-                                            placeholder="Token rahasia backend asli"
-                                            defaultValue={generateToken()}
-                                            className="font-mono text-sm"
-                                        />
+                                        <Input id="original_token" name="original_token" placeholder="Token rahasia backend asli" defaultValue={generateToken()} className="font-mono text-sm" />
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -84,16 +61,19 @@ export default function MasterUrlCreate() {
                                             title="Generate token baru"
                                             onClick={() => {
                                                 const input = document.getElementById('original_token') as HTMLInputElement;
-                                                if (input) input.value = generateToken();
+
+                                                if (input) {
+                                                    input.value = generateToken();
+                                                }
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    <p className="text-muted-foreground text-xs">
-                                        Token ini dikirim ke server asli sebagai <code className="bg-muted rounded px-1">Authorization: Bearer &lt;original_token&gt;</code>
+                                    <p className="text-xs text-muted-foreground">
+                                        Token ini dikirim ke server asli sebagai <code className="rounded bg-muted px-1">Authorization: Bearer &lt;original_token&gt;</code>
                                     </p>
-                                    {errors.original_token && <p className="text-destructive text-sm">{errors.original_token}</p>}
+                                    {errors.original_token && <p className="text-sm text-destructive">{errors.original_token}</p>}
                                 </div>
 
                                 {/* Actions */}

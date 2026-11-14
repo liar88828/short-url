@@ -1,8 +1,22 @@
 packages:
-  - '.'
+    - '.'
 
 allowBuilds:
-  unrs-resolver: true
+    unrs-resolver: true
 
 publicHoistPattern:
-  - '@inertiajs/core'
+    - '@inertiajs/core'
+catalog:
+    vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+    vitest: 5.0.5
+    vite-plus: 1.4.0
+overrides:
+    vite@*: 'catalog:'
+    vitest@*: 'catalog:'
+peerDependencyRules:
+    allowAny:
+        - vite
+        - vitest
+    allowedVersions:
+        vite: '*'
+        vitest: '*'

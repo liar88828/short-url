@@ -10,9 +10,8 @@ export interface UseMasterUrlOptions {
 
 export function useMasterUrl() {
     const deleteMaster = (id: number, options?: UseMasterUrlOptions) => {
-        const message =
-            options?.confirmMessage ??
-            'Yakin ingin menghapus Master URL ini beserta semua short item terkait?';
+        const message = options?.confirmMessage ?? 'Yakin ingin menghapus Master URL ini beserta semua short item terkait?';
+
         if (confirm(message)) {
             router.delete(masterDestroy(id).url, {
                 preserveScroll: true,

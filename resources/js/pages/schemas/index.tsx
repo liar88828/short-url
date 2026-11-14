@@ -6,34 +6,14 @@ import { sandbox } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
 import { CopyButton } from '@/components/copy-button';
 import { Pagination } from '@/components/pagination';
 import { SchemaPayloadModal } from '@/pages/schemas/schema-payload-modal';
-import { detectMockRowCount } from '@/lib/json-schema';
-import { useToggleSchemaMock } from '@/hooks/use-toggle-schema-mock';
 import { useDebounceInertia } from '@/hooks/use-debounce-inertia';
 import { toast } from 'sonner';
-import
-{
-    SparklesIcon,
-    FileCodeIcon,
-    PlusIcon,
-    PencilIcon,
-    TrashIcon,
-    FlaskConicalIcon,
-    GlobeIcon,
-    SearchIcon,
-    CheckCircle2Icon,
-    HistoryIcon,
-    UserCheckIcon,
-    ClockIcon,
-    ExternalLinkIcon,
-    ServerIcon,
-    RefreshCwIcon,
-} from 'lucide-react';
+import { FileCodeIcon, PlusIcon, PencilIcon, TrashIcon, FlaskConicalIcon, GlobeIcon, SearchIcon, CheckCircle2Icon, HistoryIcon, UserCheckIcon, ClockIcon, ExternalLinkIcon } from 'lucide-react';
 import type { ItemShort, SchemaPayload, PaginatedData } from '@/types';
-import  { getMethodColor } from '../sandbox/sandbox-generate-schema-modal';
+import { getMethodColor } from '../sandbox/sandbox-generate-schema-modal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -44,224 +24,173 @@ type Props = {
         search: string;
         method: string;
         item_short_id: string;
-        mock_status: string;
+        status: string;
     };
     stats: {
         total: number;
-        mock_enabled: number;
         validated: number;
         total_hits: number;
     };
 };
 
+export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Props) {
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editingSchema, setEditingSchema] = useState<SchemaPayload | null>(null);
+    const [selectedItemShort, setSelectedItemShort] = useState<ItemShort | null>(null);
+    const [deletingId, setDeletingId] = useState<number | null>(null);
 
-export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: Props )
-{
-    const [ modalOpen, setModalOpen ] = useState( false );
-    const [ editingSchema, setEditingSchema ] = useState<SchemaPayload | null>( null );
-    const [ selectedItemShort, setSelectedItemShort ] = useState<ItemShort | null>( null );
-    const [ deletingId, setDeletingId ] = useState<number | null>( null );
-    const {
-        togglingId,
-        handleToggleMock,
-        handleToggleFaker,
-        handleToggleCache,
-        handleUpdateRowCount,
-    } = useToggleSchemaMock();
+    const [search, setSearch] = useState(filters.search || '');
+    const [method, setMethod] = useState(filters.method || '');
+    const [itemShortId, setItemShortId] = useState(filters.item_short_id || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
 
-    const [ search, setSearch ] = useState( filters.search || '' );
-    const [ method, setMethod ] = useState( filters.method || '' );
-    const [ itemShortId, setItemShortId ] = useState( filters.item_short_id || '' );
-    const [ mockStatus, setMockStatus ] = useState( filters.mock_status || '' );
-
-    const { trigger: triggerFilter, reset: resetFilter } = useDebounceInertia( {
+    const { trigger: triggerFilter, reset: resetFilter } = useDebounceInertia({
         url: schemasIndex().url,
         params: {
             search,
             method,
             item_short_id: itemShortId,
-            mock_status: mockStatus,
+            status: statusFilter,
         },
         delay: 400,
-        immediateKeys: [ 'method', 'item_short_id', 'mock_status' ],
-    } );
+        immediateKeys: ['method', 'item_short_id', 'status'],
+    });
 
-
-
-    const openCreateModal = ( item?: ItemShort ) =>
-    {
-        setEditingSchema( null );
-        setSelectedItemShort( item ?? itemShorts[ 0 ] ?? null );
-        setModalOpen( true );
+    const openCreateModal = (item?: ItemShort) => {
+        setEditingSchema(null);
+        setSelectedItemShort(item ?? itemShorts[0] ?? null);
+        setModalOpen(true);
     };
 
-    const openEditModal = ( schema: SchemaPayload ) =>
-    {
-        setEditingSchema( schema );
-        const parentItem = itemShorts.find( ( i ) => i.id === schema.item_short_id ) ?? schema.item_short ?? null;
-        setSelectedItemShort( parentItem );
-        setModalOpen( true );
+    const openEditModal = (schema: SchemaPayload) => {
+        setEditingSchema(schema);
+        const parentItem = itemShorts.find((i) => i.id === schema.item_short_id) ?? schema.item_short ?? null;
+        setSelectedItemShort(parentItem);
+        setModalOpen(true);
     };
 
-    const handleDelete = ( schema: SchemaPayload ) =>
-    {
-        if ( !confirm( `Hapus skema payload untuk sub-path "/${ schema.sub_path || '(root)' }" (${ schema.http_method })?` ) )
-        {
+    const handleDelete = (schema: SchemaPayload) => {
+        if (!confirm(`Hapus skema payload untuk sub-path "/${schema.sub_path || '(root)'}" (${schema.http_method})?`)) {
             return;
         }
 
-        setDeletingId( schema.id );
-        router.delete( destroySchemaPayload( schema.id ).url, {
+        setDeletingId(schema.id);
+        router.delete(destroySchemaPayload(schema.id).url, {
             preserveScroll: true,
-            onSuccess: () =>
-            {
-                setDeletingId( null );
-                toast.success( 'Schema payload berhasil dihapus' );
+            onSuccess: () => {
+                setDeletingId(null);
+                toast.success('Schema payload berhasil dihapus');
             },
-            onError: () =>
-            {
-                setDeletingId( null );
-                toast.error( 'Gagal menghapus schema payload' );
+            onError: () => {
+                setDeletingId(null);
+                toast.error('Gagal menghapus schema payload');
             },
-        } );
+        });
     };
 
-    const handleApplyFilter = ( e?: React.FormEvent ) =>
-    {
-        if ( e ) e.preventDefault();
+    const handleApplyFilter = (e?: React.FormEvent) => {
+        if (e) e.preventDefault();
+
         triggerFilter();
     };
 
-    const handleResetFilter = () =>
-    {
-        setSearch( '' );
-        setMethod( '' );
-        setItemShortId( '' );
-        setMockStatus( '' );
+    const handleResetFilter = () => {
+        setSearch('');
+        setMethod('');
+        setItemShortId('');
+        setStatusFilter('');
         resetFilter();
     };
 
     return (
         <>
-            <Head title="Endpoint Schemas & Mock Gateway" />
+            <Head title="Endpoint Schemas" />
 
-            { selectedItemShort && (
+            {selectedItemShort && (
                 <SchemaPayloadModal
-                    open={ modalOpen }
-                    onOpenChange={ setModalOpen }
-                    onClose={ () =>
-                    {
-                        setModalOpen( false );
-                        setEditingSchema( null );
-                    } }
-                    itemShort={ selectedItemShort }
-                    editingSchema={ editingSchema }
+                    open={modalOpen}
+                    onOpenChange={setModalOpen}
+                    onClose={() => {
+                        setModalOpen(false);
+                        setEditingSchema(null);
+                    }}
+                    itemShort={selectedItemShort}
+                    editingSchema={editingSchema}
                 />
-            ) }
+            )}
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                {/* Header */ }
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="flex items-center gap-2">
-                            <h1 className="text-2xl font-bold tracking-tight">Endpoint Schemas &amp; Mock API</h1>
+                            <h1 className="text-2xl font-bold tracking-tight">Endpoint Schemas</h1>
                             <Badge variant="outline" className="text-xs">
                                 Draft-07
                             </Badge>
                         </div>
-                        <p className="text-muted-foreground mt-0.5 text-sm">
-                            Katalog semua JSON Schema respon dan data mock sintetis yang terdaftar di setiap gateway URL endpoint.
-                        </p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">Katalog semua JSON Schema respons yang terdaftar di setiap gateway URL endpoint.</p>
                     </div>
 
                     <div className="flex items-center gap-2">
                         <Button variant="outline" asChild size="sm">
-                            <Link href={ sandbox().url }>
+                            <Link href={sandbox().url}>
                                 <FlaskConicalIcon className="mr-1.5 h-4 w-4 text-primary" />
                                 Buka Sandbox API
                             </Link>
                         </Button>
-                        <Button
-                            size="sm"
-                            disabled={ itemShorts.length === 0 }
-                            onClick={ () => openCreateModal() }
-                            className="bg-primary hover:bg-primary/90"
-                        >
+                        <Button size="sm" disabled={itemShorts.length === 0} onClick={() => openCreateModal()} className="bg-primary hover:bg-primary/90">
                             <PlusIcon className="mr-1.5 h-4 w-4" />
                             Tambah Schema Endpoint
                         </Button>
                     </div>
                 </div>
 
-                {/* Stats Grid */ }
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                {/* Stats Grid */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <FileCodeIcon className="h-3.5 w-3.5 text-primary" />
                             Total Schema Terdaftar
                         </span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight">{ stats.total.toLocaleString() }</span>
+                            <span className="text-2xl font-bold tracking-tight">{stats.total.toLocaleString()}</span>
                             <span className="text-xs text-muted-foreground">endpoint</span>
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                            <SparklesIcon className="h-3.5 w-3.5 text-emerald-500" />
-                            Mock Gateway Aktif
-                        </span>
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-                                { stats.mock_enabled.toLocaleString() }
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                                { stats.total > 0 ? `(${ Math.round( ( stats.mock_enabled / stats.total ) * 100 ) }%)` : '' }
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <CheckCircle2Icon className="h-3.5 w-3.5 text-blue-500" />
                             Terverifikasi (Validated)
                         </span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-                                { stats.validated.toLocaleString() }
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                                { stats.total > 0 ? `(${ Math.round( ( stats.validated / stats.total ) * 100 ) }%)` : '' }
-                            </span>
+                            <span className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">{stats.validated.toLocaleString()}</span>
+                            <span className="text-xs text-muted-foreground">{stats.total > 0 ? `(${Math.round((stats.validated / stats.total) * 100)}%)` : ''}</span>
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-xl border bg-card shadow-sm flex flex-col justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4 shadow-sm">
+                        <span className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                             <HistoryIcon className="h-3.5 w-3.5 text-amber-500" />
                             Total Log Access Hits
                         </span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold tracking-tight">{ stats.total_hits.toLocaleString() }</span>
+                            <span className="text-2xl font-bold tracking-tight">{stats.total_hits.toLocaleString()}</span>
                             <span className="text-xs text-muted-foreground">panggilan</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Filter Toolbar */ }
-                <form onSubmit={ handleApplyFilter } className="flex flex-wrap items-center gap-3">
-                    <div className="relative flex-1 min-w-[220px]">
-                        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Cari sub path, label, catatan, atau nama short URL..."
-                            value={ search }
-                            onChange={ ( e ) => setSearch( e.target.value ) }
-                            className="pl-9 h-9 text-xs"
-                        />
+                {/* Filter Toolbar */}
+                <form onSubmit={handleApplyFilter} className="flex flex-wrap items-center gap-3">
+                    <div className="relative min-w-[220px] flex-1">
+                        <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input placeholder="Cari sub path, label, catatan, atau nama short URL..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 pl-9 text-xs" />
                     </div>
 
-                    <Select value={ method || 'ALL' } onValueChange={ ( val ) => setMethod( val === 'ALL' ? '' : val ) }>
-                        <SelectTrigger className="h-9 text-xs w-full sm:w-[150px]">
+                    <Select value={method || 'ALL'} onValueChange={(val) => setMethod(val === 'ALL' ? '' : val)}>
+                        <SelectTrigger className="h-9 w-full text-xs sm:w-[150px]">
                             <SelectValue placeholder="Semua HTTP Method" />
                         </SelectTrigger>
                         <SelectContent>
@@ -274,260 +203,129 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                         </SelectContent>
                     </Select>
 
-                    <Select value={ itemShortId || 'ALL' } onValueChange={ ( val ) => setItemShortId( val === 'ALL' ? '' : val ) }>
-                        <SelectTrigger className="h-9 text-xs w-full sm:w-[200px]">
+                    <Select value={itemShortId || 'ALL'} onValueChange={(val) => setItemShortId(val === 'ALL' ? '' : val)}>
+                        <SelectTrigger className="h-9 w-full text-xs sm:w-[200px]">
                             <SelectValue placeholder="Semua Short URL Gateway" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="ALL">Semua Short URL Gateway</SelectItem>
-                            { itemShorts.map( ( i ) => (
-                                <SelectItem key={ i.id } value={ i.id + '' }>
-                                    /{ i.short_url } ({ i.short_name })
+                            {itemShorts.map((i) => (
+                                <SelectItem key={i.id} value={i.id + ''}>
+                                    /{i.short_url} ({i.short_name})
                                 </SelectItem>
-                            ) ) }
+                            ))}
                         </SelectContent>
                     </Select>
 
-                    <Select value={ mockStatus || 'ALL' } onValueChange={ ( val ) => setMockStatus( val === 'ALL' ? '' : val ) }>
-                        <SelectTrigger className="h-9 text-xs w-full sm:w-[170px]">
-                            <SelectValue placeholder="Semua Status Mock" />
+                    <Select value={statusFilter || 'ALL'} onValueChange={(val) => setStatusFilter(val === 'ALL' ? '' : val)}>
+                        <SelectTrigger className="h-9 w-full text-xs sm:w-[170px]">
+                            <SelectValue placeholder="Semua Status" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="ALL">Semua Status Mock</SelectItem>
-                            <SelectItem value="mock_enabled">Mock Aktif</SelectItem>
-                            <SelectItem value="mock_disabled">Mock Non-Aktif</SelectItem>
+                            <SelectItem value="ALL">Semua Status</SelectItem>
                             <SelectItem value="validated">Terverifikasi</SelectItem>
                             <SelectItem value="unvalidated">Belum Terverifikasi</SelectItem>
                         </SelectContent>
                     </Select>
 
-
-
-                    { ( search || method || itemShortId || mockStatus ) && (
-                        <Button type="button" variant="ghost" size="sm" onClick={ handleResetFilter } className="h-9 text-xs">
+                    {(search || method || itemShortId || statusFilter) && (
+                        <Button type="button" variant="ghost" size="sm" onClick={handleResetFilter} className="h-9 text-xs">
                             Reset
                         </Button>
-                    ) }
+                    )}
                 </form>
 
-                {/* Schemas List Table */ }
-                <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+                {/* Schemas List Table */}
+                <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                     <Table className="w-full text-xs">
-                        <TableHeader className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b">
+                        <TableHeader className="border-b bg-muted/50 text-[10px] tracking-wider text-muted-foreground uppercase">
                             <TableRow>
-                                <TableHead className="py-3 px-4 font-semibold">Gateway &amp; Endpoint</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold">Method</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold">Gateway Switch (Real vs Fake)</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold text-center">Use Faker</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold text-center">Use Cache</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold">Status Schema</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold">Validasi</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold">Log Hits</TableHead>
-                                <TableHead className="py-3 px-4 font-semibold text-right">Aksi</TableHead>
+                                <TableHead className="px-4 py-3 font-semibold">Gateway &amp; Endpoint</TableHead>
+                                <TableHead className="px-4 py-3 font-semibold">Method</TableHead>
+                                <TableHead className="px-4 py-3 text-center font-semibold">Cache</TableHead>
+                                <TableHead className="px-4 py-3 font-semibold">Status Schema</TableHead>
+                                <TableHead className="px-4 py-3 font-semibold">Validasi</TableHead>
+                                <TableHead className="px-4 py-3 font-semibold">Log Hits</TableHead>
+                                <TableHead className="px-4 py-3 text-right font-semibold">Aksi</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-border">
-                            { schemas.data.length === 0 ? (
+                            {schemas.data.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={ 9 } className="py-12 text-center text-muted-foreground">
+                                    <TableCell colSpan={7} className="py-12 text-center text-muted-foreground">
                                         <div className="flex flex-col items-center justify-center gap-2">
                                             <FileCodeIcon className="h-8 w-8 text-muted-foreground/50" />
-                                            <p className="font-medium text-sm">Belum ada schema payload terdaftar</p>
-                                            <p className="text-xs text-muted-foreground max-w-sm">
-                                                Buat schema baru secara manual atau otomatis inferensikan dari respon log akses gateway.
-                                            </p>
-                                            { itemShorts.length > 0 && (
-                                                <Button size="sm" className="mt-2" onClick={ () => openCreateModal() }>
+                                            <p className="text-sm font-medium">Belum ada schema payload terdaftar</p>
+                                            <p className="max-w-sm text-xs text-muted-foreground">Buat schema baru secara manual atau otomatis inferensikan dari respon log akses gateway.</p>
+                                            {itemShorts.length > 0 && (
+                                                <Button size="sm" className="mt-2" onClick={() => openCreateModal()}>
                                                     <PlusIcon className="mr-1.5 h-4 w-4" />
                                                     Tambah Schema Pertama
                                                 </Button>
-                                            ) }
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                schemas.data.map( ( schema ) =>
-                                {
-                                    const parentShort = schema.item_short ?? itemShorts.find( ( i ) => i.id === schema.item_short_id );
-                                    const callingUrl = `${ typeof window !== 'undefined' ? window.location.origin : '' }/api/${ parentShort?.short_url ?? '' }${ schema.sub_path ? `/${ schema.sub_path }` : ''
-                                        }`;
+                                schemas.data.map((schema) => {
+                                    const parentShort = schema.item_short ?? itemShorts.find((i) => i.id === schema.item_short_id);
+                                    const callingUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/api/${parentShort?.short_url ?? ''}${
+                                        schema.sub_path ? `/${schema.sub_path}` : ''
+                                    }`;
 
                                     return (
-                                        <TableRow key={ schema.id } className="hover:bg-muted/30 transition-colors">
-                                            {/* Gateway & Endpoint */ }
-                                            <TableCell className="py-3 px-4">
+                                        <TableRow key={schema.id} className="transition-colors hover:bg-muted/30">
+                                            {/* Gateway & Endpoint */}
+                                            <TableCell className="px-4 py-3">
                                                 <div className="flex flex-col gap-1">
                                                     <div className="flex items-center gap-1.5">
                                                         <GlobeIcon className="h-3.5 w-3.5 text-muted-foreground" />
                                                         <Link
-                                                            href={ parentShort ? itemSchemas( parentShort.id ).url : '#' }
-                                                            className="font-mono text-xs font-semibold text-foreground hover:text-primary transition-colors"
+                                                            href={parentShort ? itemSchemas(parentShort.id).url : '#'}
+                                                            className="font-mono text-xs font-semibold text-foreground transition-colors hover:text-primary"
                                                         >
-                                                            /{ parentShort?.short_url }
-                                                            <span className="text-primary font-bold">
-                                                                { schema.sub_path ? `/${ schema.sub_path }` : ' (root)' }
-                                                            </span>
+                                                            /{parentShort?.short_url}
+                                                            <span className="font-bold text-primary">{schema.sub_path ? `/${schema.sub_path}` : ' (root)'}</span>
                                                         </Link>
                                                     </div>
                                                     <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                                                        <span className="truncate max-w-[200px]">{ parentShort?.short_name }</span>
-                                                        <CopyButton text={ callingUrl } label="Salin URL" />
+                                                        <span className="max-w-[200px] truncate">{parentShort?.short_name}</span>
+                                                        <CopyButton text={callingUrl} label="Salin URL" />
                                                     </div>
-                                                    { schema.label && (
-                                                        <span className="text-[11px] font-medium text-foreground mt-0.5">
-                                                            { schema.label }
-                                                        </span>
-                                                    ) }
+                                                    {schema.label && <span className="mt-0.5 text-[11px] font-medium text-foreground">{schema.label}</span>}
                                                 </div>
                                             </TableCell>
 
-                                            {/* Method */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap">
-                                                <Badge className={ getMethodColor( schema.http_method ) }>{ schema.http_method }</Badge>
+                                            {/* Method */}
+                                            <TableCell className="px-4 py-3 whitespace-nowrap">
+                                                <Badge className={getMethodColor(schema.http_method)}>{schema.http_method}</Badge>
                                             </TableCell>
 
-                                            {/* Gateway Switch (Real vs Fake Mock) */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap">
-                                                <div className="flex flex-col gap-2">
-                                                    <div className="flex items-center gap-3">
-                                                        <Switch
-                                                            checked={ Boolean( schema.is_mock_enabled ) }
-                                                            disabled={ togglingId === schema.id }
-                                                            onCheckedChange={ ( checked ) => handleToggleMock( schema, checked ) }
-                                                        />
-                                                        <div className="flex flex-col">
-                                                            { schema.is_mock_enabled ? (
-                                                                schema.use_faker || Boolean( schema.mock_faker ) ? (
-                                                                    <span className="inline-flex items-center gap-1 font-semibold text-[11px] text-purple-600 dark:text-purple-400">
-                                                                        <SparklesIcon className="h-3 w-3" />
-                                                                        Mock Faker
-                                                                    </span>
-                                                                ) : (
-                                                                    <span className="inline-flex items-center gap-1 font-semibold text-[11px] text-indigo-600 dark:text-indigo-400">
-                                                                        <FileCodeIcon className="h-3 w-3" />
-                                                                        Mock Response
-                                                                    </span>
-                                                                )
-                                                            ) : (
-                                                                <span className="inline-flex items-center gap-1 font-semibold text-[11px] text-blue-600 dark:text-blue-400">
-                                                                    <ServerIcon className="h-3 w-3" />
-                                                                    Real / Asli
-                                                                </span>
-                                                            ) }
-                                                            <span className="text-[10px] text-muted-foreground">
-                                                                { schema.is_mock_enabled
-                                                                    ? ( schema.use_faker || Boolean( schema.mock_faker ) ? 'Sajikan data Faker generator' : 'Sajikan data mock response' )
-                                                                    : 'Forward ke backend asli' }
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Max Data / Row selector when Fake mode is active */ }
-                                                    { schema.is_mock_enabled && (
-                                                        <div className="flex items-center gap-1.5 pt-1.5 border-t border-border/40">
-                                                            <span className="text-[10px] font-medium text-muted-foreground">Max Data:</span>
-                                                            <div className="flex items-center gap-1">
-                                                                { [ 1, 3, 5, 10, 20 ].map( ( count ) =>
-                                                                {
-                                                                    const currentCount = detectMockRowCount( schema.mock_response );
-                                                                    const isSelected = currentCount === count;
-                                                                    return (
-                                                                        <button
-                                                                            key={ count }
-                                                                            type="button"
-                                                                            disabled={ togglingId === schema.id }
-                                                                            onClick={ () => handleUpdateRowCount( schema, count ) }
-                                                                            className={ `px-1.5 py-0.5 text-[10px] rounded font-mono font-medium transition-all ${ isSelected
-                                                                                ? 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 ring-1 ring-emerald-600/50'
-                                                                                : 'bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/50'
-                                                                                }` }
-                                                                            title={ `Simpan ${ count } baris data fake ke database` }
-                                                                        >
-                                                                            { count }
-                                                                        </button>
-                                                                    );
-                                                                } ) }
-                                                                <button
-                                                                    type="button"
-                                                                    disabled={ togglingId === schema.id }
-                                                                    onClick={ () => handleUpdateRowCount( schema, detectMockRowCount( schema.mock_response ) || 3 ) }
-                                                                    className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-0.5"
-                                                                    title="Acak / Re-generate data fake"
-                                                                >
-                                                                    <RefreshCwIcon className={ `h-3 w-3 ${ togglingId === schema.id ? 'animate-spin' : '' }` } />
-                                                                </button>
-                                                                <span className="text-[10px] text-muted-foreground">baris</span>
-                                                            </div>
-                                                        </div>
-                                                    ) }
-                                                </div>
+                                            {/* Cache Status */}
+                                            <TableCell className="px-4 py-3 text-center whitespace-nowrap">
+                                                <Badge variant={schema.is_cache ? 'default' : 'outline'} className="font-mono text-[10px]">
+                                                    {schema.is_cache ? 'ON' : 'OFF'}
+                                                </Badge>
                                             </TableCell>
 
-                                            {/* Use Faker Switch */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap text-center">
-                                                <div className="inline-flex items-center gap-1.5 justify-center">
-                                                    <Switch
-                                                        checked={ Boolean( schema.use_faker ) }
-                                                        disabled={ togglingId === schema.id }
-                                                        onCheckedChange={ ( checked ) => handleToggleFaker( schema, checked ) }
-                                                        title={
-                                                            schema.use_faker
-                                                                ? 'Faker Generator Aktif (ON): Gateway menyajikan data mock dinamis dari Faker'
-                                                                : 'Faker Non-Aktif (OFF): Gateway menyajikan data mock statis dari response body'
-                                                        }
-                                                    />
-                                                    <span className="text-[10px] font-mono text-muted-foreground">
-                                                        { schema.use_faker ? 'ON' : 'OFF' }
-                                                    </span>
-                                                </div>
+                                            {/* Status Schema */}
+                                            <TableCell className="px-4 py-3 whitespace-nowrap">
+                                                <Badge variant="outline" className="font-mono text-[10px]">
+                                                    {schema.response_schema ? 'JSON Schema Ready' : 'Tanpa Schema'}
+                                                </Badge>
                                             </TableCell>
 
-                                            {/* Use Cache Switch */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap text-center">
-                                                <div className="inline-flex items-center gap-1.5 justify-center">
-                                                    <Switch
-                                                        checked={ Boolean( schema.is_cache ) }
-                                                        disabled={ togglingId === schema.id }
-                                                        onCheckedChange={ ( checked ) => handleToggleCache( schema, checked ) }
-                                                        title={
-                                                            schema.is_cache
-                                                                ? 'Cache Aktif (ON): Respon akan disimpan di cache untuk performa lebih cepat'
-                                                                : 'Cache Non-Aktif (OFF): Respon tidak di-cache'
-                                                        }
-                                                    />
-                                                    <span className="text-[10px] font-mono text-muted-foreground">
-                                                        { schema.is_cache ? 'ON' : 'OFF' }
-                                                    </span>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* Status Schema */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap">
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Badge variant="outline" className="text-[10px] font-mono">
-                                                            { schema.response_schema ? 'JSON Schema Ready' : 'Tanpa Schema' }
-                                                        </Badge>
-                                                        { Boolean( schema.mock_response ) && (
-                                                            <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary">
-                                                                Mock Body Ready
-                                                            </Badge>
-                                                        ) }
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* Validasi */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap">
-                                                { schema.validated_at ? (
+                                            {/* Validasi */}
+                                            <TableCell className="px-4 py-3 whitespace-nowrap">
+                                                {schema.validated_at ? (
                                                     <div className="flex flex-col gap-0.5">
-                                                        <span className="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 font-medium">
+                                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 dark:text-blue-400">
                                                             <CheckCircle2Icon className="h-3 w-3" />
                                                             Terverifikasi
                                                         </span>
-                                                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                                                             <UserCheckIcon className="h-2.5 w-2.5" />
-                                                            { schema.validator?.name ?? 'Admin' }
+                                                            {schema.validator?.name ?? 'Admin'}
                                                         </span>
                                                     </div>
                                                 ) : (
@@ -535,72 +333,50 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                                                         <ClockIcon className="h-3 w-3" />
                                                         Belum Diverifikasi
                                                     </span>
-                                                ) }
+                                                )}
                                             </TableCell>
 
-                                            {/* Log Hits */ }
-                                            <TableCell className="py-3 px-4 whitespace-nowrap font-mono text-muted-foreground">
-                                                { parentShort ? (
+                                            {/* Log Hits */}
+                                            <TableCell className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
+                                                {parentShort ? (
                                                     <Link
-                                                        href={ itemLogs( parentShort.id ).url }
-                                                        className="inline-flex items-center gap-1 text-xs hover:text-primary transition-colors"
+                                                        href={itemLogs(parentShort.id).url}
+                                                        className="inline-flex items-center gap-1 text-xs transition-colors hover:text-primary"
                                                         title="Lihat Log Akses untuk Endpoint ini"
                                                     >
                                                         <HistoryIcon className="h-3 w-3" />
-                                                        { schema.access_logs_count ?? 0 } hits
+                                                        {schema.access_logs_count ?? 0} hits
                                                     </Link>
                                                 ) : (
-                                                    <span>{ schema.access_logs_count ?? 0 } hits</span>
-                                                ) }
+                                                    <span>{schema.access_logs_count ?? 0} hits</span>
+                                                )}
                                             </TableCell>
 
-                                            {/* Action buttons */ }
-                                            <TableCell className="py-3 px-4 text-right whitespace-nowrap">
+                                            {/* Action buttons */}
+                                            <TableCell className="px-4 py-3 text-right whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-1.5">
-                                                    { parentShort && (
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            className="h-7 px-2 text-xs"
-                                                            asChild
-                                                            title="Test di Sandbox API"
-                                                        >
-                                                            <Link
-                                                                href={ `${ sandbox().url }?short_id=${ parentShort.id }&sub_path=${ encodeURIComponent(
-                                                                    schema.sub_path
-                                                                ) }&method=${ schema.http_method }` }
-                                                            >
+                                                    {parentShort && (
+                                                        <Button variant="outline" size="sm" className="h-7 px-2 text-xs" asChild title="Test di Sandbox API">
+                                                            <Link href={`${sandbox().url}?short_id=${parentShort.id}&sub_path=${encodeURIComponent(schema.sub_path)}&method=${schema.http_method}`}>
                                                                 <FlaskConicalIcon className="h-3.5 w-3.5 text-primary" />
                                                             </Link>
                                                         </Button>
-                                                    ) }
+                                                    )}
 
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-7 px-2 text-xs"
-                                                        onClick={ () => openEditModal( schema ) }
-                                                        title="Edit Schema"
-                                                    >
+                                                    <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={() => openEditModal(schema)} title="Edit Schema">
                                                         <PencilIcon className="h-3.5 w-3.5" />
                                                     </Button>
 
-                                                    { parentShort && (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            className="h-7 px-2 text-xs"
-                                                            asChild
-                                                            title="Buka Halaman Schema Gateway"
-                                                        >
-                                                            <Link href={ itemSchemas( parentShort.id ).url }>
+                                                    {parentShort && (
+                                                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" asChild title="Buka Halaman Schema Gateway">
+                                                            <Link href={itemSchemas(parentShort.id).url}>
                                                                 <ExternalLinkIcon className="h-3.5 w-3.5 text-muted-foreground" />
                                                             </Link>
                                                         </Button>
-                                                    ) }
+                                                    )}
 
                                                     <Button variant="ghost" size="sm" asChild title="Riwayat log & payload">
-                                                        <Link href={ itemLogs( schema.item_short_id ).url }>
+                                                        <Link href={itemLogs(schema.item_short_id).url}>
                                                             <HistoryIcon className="h-4 w-4 text-primary" />
                                                         </Link>
                                                     </Button>
@@ -608,24 +384,23 @@ export default function SchemasIndex ( { schemas, itemShorts, filters, stats }: 
                                                         variant="ghost"
                                                         size="sm"
                                                         className="h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                        disabled={ deletingId === schema.id }
-                                                        onClick={ () => handleDelete( schema ) }
+                                                        disabled={deletingId === schema.id}
+                                                        onClick={() => handleDelete(schema)}
                                                         title="Hapus Schema"
                                                     >
                                                         <TrashIcon className="h-3.5 w-3.5" />
                                                     </Button>
-
                                                 </div>
                                             </TableCell>
                                         </TableRow>
                                     );
-                                } )
-                            ) }
+                                })
+                            )}
                         </TableBody>
                     </Table>
 
-                    {/* Pagination */ }
-                    <Pagination data={ schemas } itemName="schema" />
+                    {/* Pagination */}
+                    <Pagination data={schemas} itemName="schema" />
                 </div>
             </div>
         </>

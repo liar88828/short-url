@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Services\DashboardService;
-use App\Services\DynamicMockGeneratorService;
-use App\Services\FakerDefinitionService;
 use App\Services\GatewayService;
 use App\Services\ItemShortService;
 use App\Services\MasterUrlService;
@@ -25,8 +23,6 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(DashboardService::class);
-        $this->app->singleton(DynamicMockGeneratorService::class);
-        $this->app->singleton(FakerDefinitionService::class);
         $this->app->singleton(GatewayService::class);
         $this->app->singleton(ItemShortService::class);
         $this->app->singleton(MasterUrlService::class);

@@ -16,7 +16,7 @@ class SandboxService
     {
         $items = ItemShort::with([
             'masterUrl:id,original_name,original_url',
-            'schemaPayloads.fakerDefinition',
+            'schemaPayloads',
         ])
             ->latest()
             ->get();

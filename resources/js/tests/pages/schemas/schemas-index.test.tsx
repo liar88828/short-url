@@ -1,11 +1,17 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { ReactNode } from 'react';
 import type { ItemShort, PaginatedData, SchemaPayload } from '@/types';
+import SchemasIndex from '@/pages/schemas/index';
 
 const { routerMock, toastMock } = vi.hoisted(() => ({
-    routerMock: { post: vi.fn(), patch: vi.fn(), get: vi.fn(), delete: vi.fn() },
+    routerMock: {
+        post: vi.fn(),
+        patch: vi.fn(),
+        get: vi.fn(),
+        delete: vi.fn(),
+    },
     toastMock: { success: vi.fn(), error: vi.fn() },
 }));
 
@@ -37,35 +43,19 @@ vi.mock('@/components/pagination', () => ({
     Pagination: ({ itemName }: { itemName: string }) => <div data-testid="pagination">{itemName}</div>,
 }));
 vi.mock('@/pages/schemas/schema-payload-modal', () => ({
-    SchemaPayloadModal: ({
-        itemShort,
-        editingSchema,
-    }: {
-        itemShort: ItemShort;
-        editingSchema: SchemaPayload | null;
-    }) => (
+    SchemaPayloadModal: ({ itemShort, editingSchema }: { itemShort: ItemShort; editingSchema: SchemaPayload | null }) => (
         <div data-testid="schema-modal" data-item={itemShort.id} data-editing={editingSchema?.id ?? ''} />
     ),
 }));
-vi.mock('@/pages/item-shorts/log-detail-modal', () => ({ LogDetailModal: () => null }));
+vi.mock('@/pages/item-shorts/log-detail-modal', () => ({
+    LogDetailModal: () => null,
+}));
 vi.mock('@/pages/sandbox/sandbox-generate-schema-modal', () => ({
     default: () => null,
     getMethodColor: () => 'method-color',
 }));
-vi.mock('@/lib/json-schema', () => ({
-    generateFakeDataFromSchema: vi.fn(() => ({ fake: true })),
-    detectMockRowCount: vi.fn((v: unknown) => (v ? 3 : 0)),
-}));
 vi.mock('@/components/ui/select', () => ({
-    Select: ({
-        value,
-        onValueChange,
-        children,
-    }: {
-        value: string;
-        onValueChange: (v: string) => void;
-        children: ReactNode;
-    }) => (
+    Select: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: ReactNode }) => (
         <select value={value} onChange={(e) => onValueChange(e.target.value)}>
             {children}
         </select>
@@ -73,13 +63,8 @@ vi.mock('@/components/ui/select', () => ({
     SelectTrigger: ({ children }: { children?: ReactNode }) => <>{children}</>,
     SelectValue: () => null,
     SelectContent: ({ children }: { children: ReactNode }) => <>{children}</>,
-    SelectItem: ({ value, children }: { value: string; children: ReactNode }) => (
-        <option value={value}>{children}</option>
-    ),
+    SelectItem: ({ value, children }: { value: string; children: ReactNode }) => <option value={value}>{children}</option>,
 }));
-
-import SchemasIndex from '@/pages/schemas/index';
-import { generateFakeDataFromSchema } from '@/lib/json-schema';
 
 const makeItemShort = (overrides: Partial<ItemShort> = {}): ItemShort =>
     ({
@@ -130,8 +115,13 @@ const makePaginated = (data: SchemaPayload[]): PaginatedData<SchemaPayload> =>
         links: [],
     }) as unknown as PaginatedData<SchemaPayload>;
 
-const baseFilters = { search: '', method: '', item_short_id: '', mock_status: '' };
-const baseStats = { total: 4, mock_enabled: 1, validated: 2, total_hits: 1234 };
+const baseFilters = {
+    search: '',
+    method: '',
+    item_short_id: '',
+    status: '',
+};
+const baseStats = { total: 4, validated: 2, total_hits: 1234 };
 
 const setup = (
     props: Partial<{
@@ -161,7 +151,7 @@ describe('SchemasIndex page', () => {
     describe('header & stats', () => {
         it('renders heading, badge and sandbox link', () => {
             setup();
-            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Endpoint Schemas & Mock API');
+            expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Endpoint Schemas');
             expect(screen.getByText('Draft-07')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: /Buka Sandbox API/ })).toHaveAttribute('href', '/sandbox');
         });
@@ -169,12 +159,17 @@ describe('SchemasIndex page', () => {
         it('renders stats with percentages', () => {
             setup();
             expect(screen.getByText('1,234')).toBeInTheDocument();
-            expect(screen.getByText('(25%)')).toBeInTheDocument();
             expect(screen.getByText('(50%)')).toBeInTheDocument();
         });
 
         it('omits percentages when total is 0', () => {
-            setup({ stats: { total: 0, mock_enabled: 0, validated: 0, total_hits: 0 } });
+            setup({
+                stats: {
+                    total: 0,
+                    validated: 0,
+                    total_hits: 0,
+                },
+            });
             expect(screen.queryByText(/%\)/)).not.toBeInTheDocument();
         });
     });
@@ -222,7 +217,12 @@ describe('SchemasIndex page', () => {
             await user.type(screen.getByPlaceholderText(/Cari sub path/), 'abc{enter}');
             expect(routerMock.get).toHaveBeenCalledWith(
                 '/schemas',
-                { search: 'abc', method: undefined, item_short_id: undefined, mock_status: undefined },
+                {
+                    search: 'abc',
+                    method: undefined,
+                    item_short_id: undefined,
+                    status: undefined,
+                },
                 { preserveState: true, replace: true },
             );
         });
@@ -236,7 +236,12 @@ describe('SchemasIndex page', () => {
             await user.selectOptions(statusSelect, 'validated');
             expect(routerMock.get).toHaveBeenCalledWith(
                 '/schemas',
-                { search: undefined, method: 'POST', item_short_id: '1', mock_status: 'validated' },
+                {
+                    search: undefined,
+                    method: 'POST',
+                    item_short_id: '1',
+                    status: 'validated',
+                },
                 { preserveState: true, replace: true },
             );
         });
@@ -274,21 +279,14 @@ describe('SchemasIndex page', () => {
         });
 
         it('prefers embedded item_short over itemShorts lookup', () => {
-            setup({ schemas: [makeSchema({ item_short: makeItemShort({ short_name: 'Embedded' }) })] });
-            expect(screen.getByText('Embedded')).toBeInTheDocument();
-        });
-
-        it('shows mode labels', () => {
             setup({
                 schemas: [
-                    makeSchema({ id: 1 }),
-                    makeSchema({ id: 2, is_mock_enabled: true }),
-                    makeSchema({ id: 3, is_mock_enabled: true, use_faker: true }),
+                    makeSchema({
+                        item_short: makeItemShort({ short_name: 'Embedded' }),
+                    }),
                 ],
             });
-            expect(screen.getByText('Real / Asli')).toBeInTheDocument();
-            expect(screen.getByText('Mock Response')).toBeInTheDocument();
-            expect(screen.getByText('Mock Faker')).toBeInTheDocument();
+            expect(screen.getByText('Embedded')).toBeInTheDocument();
         });
 
         it('shows schema and validation status', () => {
@@ -296,36 +294,25 @@ describe('SchemasIndex page', () => {
                 schemas: [
                     makeSchema({
                         id: 1,
-                        mock_response: { a: 1 },
                         validated_at: '2026-01-01',
-                        validator: { name: 'Budi' } as SchemaPayload['validator'],
+                        validator: {
+                            name: 'Budi',
+                        } as SchemaPayload['validator'],
                     }),
                     makeSchema({ id: 2, response_schema: null }),
                 ],
             });
             expect(screen.getByText('JSON Schema Ready')).toBeInTheDocument();
             expect(screen.getByText('Tanpa Schema')).toBeInTheDocument();
-            expect(screen.getByText('Mock Body Ready')).toBeInTheDocument();
             expect(screen.getAllByText('Terverifikasi').length).toBeGreaterThan(0);
             expect(screen.getByText('Budi')).toBeInTheDocument();
             expect(screen.getByText('Belum Diverifikasi')).toBeInTheDocument();
         });
 
-        it('shows row count controls only when mock enabled', () => {
-            const { unmount } = setup();
-            expect(screen.queryByText('Max Data:')).not.toBeInTheDocument();
-            unmount();
-            setup({ schemas: [makeSchema({ is_mock_enabled: true })] });
-            expect(screen.getByText('Max Data:')).toBeInTheDocument();
-            expect(screen.getByTitle('Simpan 5 baris data fake ke database')).toBeInTheDocument();
-        });
-
         it('links to sandbox with query params', () => {
             setup();
             expect(screen.getByTitle('Test di Sandbox API').querySelector('a') ?? screen.getByTitle('Test di Sandbox API')).toBeTruthy();
-            expect(
-                document.querySelector('a[href="/sandbox?short_id=1&sub_path=users&method=GET"]'),
-            ).toBeInTheDocument();
+            expect(document.querySelector('a[href="/sandbox?short_id=1&sub_path=users&method=GET"]')).toBeInTheDocument();
         });
 
         it('renders pagination', () => {
@@ -342,104 +329,6 @@ describe('SchemasIndex page', () => {
             const modal = screen.getByTestId('schema-modal');
             expect(modal).toHaveAttribute('data-editing', '42');
             expect(modal).toHaveAttribute('data-item', '1');
-        });
-    });
-
-    describe('toggle mock', () => {
-        it('enables mock and generates initial mock_response', async () => {
-            const user = userEvent.setup();
-            setup();
-            const [mockSwitch] = screen.getAllByRole('switch');
-            await user.click(mockSwitch);
-            expect(generateFakeDataFromSchema).toHaveBeenCalled();
-            const [url, payload, options] = lastCall(routerMock.patch);
-            expect(url).toBe('/schemas/10/toggle-mock');
-            expect(payload).toEqual({ is_mock_enabled: true, mock_response: { fake: true } });
-            expect(options.preserveScroll).toBe(true);
-
-            act(() => (options as PatchOptions).onSuccess());
-            expect(toastMock.success).toHaveBeenCalledWith('Endpoint /users dialihkan ke data Fake / Mock.');
-        });
-
-        it('disables mock without generating data', async () => {
-            const user = userEvent.setup();
-            setup({ schemas: [makeSchema({ is_mock_enabled: true, mock_response: { a: 1 } })] });
-            await user.click(screen.getAllByRole('switch')[0]);
-            const [, payload, options] = lastCall(routerMock.patch);
-            expect(payload).toEqual({ is_mock_enabled: false });
-            act(() => (options as PatchOptions).onSuccess());
-            expect(toastMock.success).toHaveBeenCalledWith('Endpoint /users dialihkan ke sumber Real / Asli.');
-        });
-
-        it('shows error toast and re-enables switch on failure', async () => {
-            const user = userEvent.setup();
-            setup();
-            const [mockSwitch] = screen.getAllByRole('switch');
-            await user.click(mockSwitch);
-            expect(mockSwitch).toBeDisabled();
-            act(() => (lastCall(routerMock.patch)[2] as PatchOptions).onError());
-            expect(toastMock.error).toHaveBeenCalledWith('Gagal mengubah mode mock gateway.');
-            expect(mockSwitch).not.toBeDisabled();
-        });
-    });
-
-    describe('toggle faker', () => {
-        it('turns faker on', async () => {
-            const user = userEvent.setup();
-            setup();
-            await user.click(screen.getAllByRole('switch')[1]);
-            const [url, payload, options] = lastCall(routerMock.patch);
-            expect(url).toBe('/schemas/10/toggle-mock');
-            expect(payload).toEqual({ is_mock_enabled: false, use_faker: true });
-            act(() => (options as PatchOptions).onSuccess());
-            expect(toastMock.success).toHaveBeenCalledWith('Endpoint /users diatur ke mode Faker Mock Generator.');
-        });
-
-        it('turns faker off', async () => {
-            const user = userEvent.setup();
-            setup({ schemas: [makeSchema({ use_faker: true })] });
-            await user.click(screen.getAllByRole('switch')[1]);
-            expect(lastCall(routerMock.patch)[1]).toEqual({ is_mock_enabled: false, use_faker: false });
-            act(() => (lastCall(routerMock.patch)[2] as PatchOptions).onSuccess());
-            expect(toastMock.success).toHaveBeenCalledWith('Endpoint /users diatur ke mode Static Mock Response.');
-        });
-
-        it('shows error toast on failure', async () => {
-            const user = userEvent.setup();
-            setup();
-            await user.click(screen.getAllByRole('switch')[1]);
-            act(() => (lastCall(routerMock.patch)[2] as PatchOptions).onError());
-            expect(toastMock.error).toHaveBeenCalledWith('Gagal mengubah mode Faker generator.');
-        });
-    });
-
-    describe('row count', () => {
-        const mockOn = () => setup({ schemas: [makeSchema({ is_mock_enabled: true, mock_response: [{}] })] });
-
-        it('saves selected row count', async () => {
-            const user = userEvent.setup();
-            mockOn();
-            await user.click(screen.getByTitle('Simpan 10 baris data fake ke database'));
-            expect(generateFakeDataFromSchema).toHaveBeenCalledWith({ type: 'object' }, undefined, 0, 10);
-            const [, payload, options] = lastCall(routerMock.patch);
-            expect(payload).toEqual({ is_mock_enabled: true, mock_response: { fake: true } });
-            act(() => (options as PatchOptions).onSuccess());
-            expect(toastMock.success).toHaveBeenCalledWith('Data Fake disimpan ke database dengan 10 baris data.');
-        });
-
-        it('regenerates using the detected row count', async () => {
-            const user = userEvent.setup();
-            mockOn();
-            await user.click(screen.getByTitle('Acak / Re-generate data fake'));
-            expect(generateFakeDataFromSchema).toHaveBeenCalledWith({ type: 'object' }, undefined, 0, 3);
-        });
-
-        it('shows error toast on failure', async () => {
-            const user = userEvent.setup();
-            mockOn();
-            await user.click(screen.getByTitle('Simpan 1 baris data fake ke database'));
-            act(() => (lastCall(routerMock.patch)[2] as PatchOptions).onError());
-            expect(toastMock.error).toHaveBeenCalledWith('Gagal memperbarui data fake ke database.');
         });
     });
 

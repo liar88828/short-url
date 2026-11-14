@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { PaginatedData } from '@/types';
 import type { ShortUrl } from '@/pages/short-urls/detail-modal';
 import ShortUrlIndex from '@/pages/short-urls/index';
@@ -53,10 +53,7 @@ function makeShortUrl(overrides: Partial<ShortUrl> = {}): ShortUrl {
     };
 }
 
-function makePaginated(
-    data: ShortUrl[],
-    overrides: Partial<PaginatedData<ShortUrl>> = {},
-): PaginatedData<ShortUrl> {
+function makePaginated(data: ShortUrl[], overrides: Partial<PaginatedData<ShortUrl>> = {}): PaginatedData<ShortUrl> {
     return {
         data,
         current_page: 1,
@@ -85,10 +82,7 @@ describe('ShortUrlIndex', () => {
         render(<ShortUrlIndex shortUrls={makePaginated([])} />);
 
         expect(screen.getByRole('heading', { level: 1, name: 'Short URLs' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /Tambah Short URL/ })).toHaveAttribute(
-            'href',
-            '/master-urls/create',
-        );
+        expect(screen.getByRole('link', { name: /Tambah Short URL/ })).toHaveAttribute('href', '/master-urls/create');
     });
 
     it('shows the empty state when there are no short urls', () => {
@@ -99,8 +93,16 @@ describe('ShortUrlIndex', () => {
 
     it('renders a row for each short url', () => {
         const items = [
-            makeShortUrl({ id: 1, name: 'Sistem Magang', short_code: 'magang' }),
-            makeShortUrl({ id: 2, name: 'Sistem Rahasia', short_code: 'rahasia' }),
+            makeShortUrl({
+                id: 1,
+                name: 'Sistem Magang',
+                short_code: 'magang',
+            }),
+            makeShortUrl({
+                id: 2,
+                name: 'Sistem Rahasia',
+                short_code: 'rahasia',
+            }),
         ];
 
         render(<ShortUrlIndex shortUrls={makePaginated(items)} />);

@@ -23,8 +23,6 @@ type Props = {
     shortUrl: ShortUrl;
 };
 
-
-
 export default function ShortUrlEdit({ shortUrl }: Props) {
     return (
         <>
@@ -41,7 +39,7 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                     </Button>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Edit Short URL</h1>
-                        <p className="text-muted-foreground mt-0.5 text-sm">{shortUrl.name}</p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{shortUrl.name}</p>
                     </div>
                 </div>
 
@@ -53,52 +51,32 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 {/* Name */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="name">Nama</Label>
-                                    <Input
-                                        id="name"
-                                        name="name"
-                                        defaultValue={shortUrl.name}
-                                        autoFocus
-                                    />
-                                    {errors.name && <p className="text-destructive text-sm">{errors.name}</p>}
+                                    <Input id="name" name="name" defaultValue={shortUrl.name} autoFocus />
+                                    {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
                                 </div>
 
                                 {/* Short Code */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_code">Short Code</Label>
-                                    <Input
-                                        id="short_code"
-                                        name="short_code"
-                                        defaultValue={shortUrl.short_code}
-                                        pattern="[a-zA-Z0-9_-]+"
-                                    />
-                                    <p className="text-muted-foreground text-xs">
-                                        URL saat ini: <code className="bg-muted rounded px-1">/{shortUrl.short_code}</code>
+                                    <Input id="short_code" name="short_code" defaultValue={shortUrl.short_code} pattern="[a-zA-Z0-9_-]+" />
+                                    <p className="text-xs text-muted-foreground">
+                                        URL saat ini: <code className="rounded bg-muted px-1">/{shortUrl.short_code}</code>
                                     </p>
-                                    {errors.short_code && <p className="text-destructive text-sm">{errors.short_code}</p>}
+                                    {errors.short_code && <p className="text-sm text-destructive">{errors.short_code}</p>}
                                 </div>
 
                                 {/* Original URL */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="original_url">Original URL (Sistem Rahasia)</Label>
-                                    <Input
-                                        id="original_url"
-                                        name="original_url"
-                                        type="url"
-                                        defaultValue={shortUrl.original_url}
-                                    />
-                                    {errors.original_url && <p className="text-destructive text-sm">{errors.original_url}</p>}
+                                    <Input id="original_url" name="original_url" type="url" defaultValue={shortUrl.original_url} />
+                                    {errors.original_url && <p className="text-sm text-destructive">{errors.original_url}</p>}
                                 </div>
 
                                 {/* URL Token */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="url_token">URL Token (dari Sistem Magang)</Label>
                                     <div className="flex gap-2">
-                                        <Input
-                                            id="url_token"
-                                            name="url_token"
-                                            defaultValue={shortUrl.url_token}
-                                            className="font-mono text-sm"
-                                        />
+                                        <Input id="url_token" name="url_token" defaultValue={shortUrl.url_token} className="font-mono text-sm" />
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -106,25 +84,21 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                             title="Generate token baru"
                                             onClick={() => {
                                                 const input = document.getElementById('url_token') as HTMLInputElement;
+
                                                 if (input) input.value = generateToken();
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    {errors.url_token && <p className="text-destructive text-sm">{errors.url_token}</p>}
+                                    {errors.url_token && <p className="text-sm text-destructive">{errors.url_token}</p>}
                                 </div>
 
                                 {/* API Token */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="api_token">API Token (ke Sistem Rahasia)</Label>
                                     <div className="flex gap-2">
-                                        <Input
-                                            id="api_token"
-                                            name="api_token"
-                                            defaultValue={shortUrl.api_token}
-                                            className="font-mono text-sm"
-                                        />
+                                        <Input id="api_token" name="api_token" defaultValue={shortUrl.api_token} className="font-mono text-sm" />
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -132,25 +106,21 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                             title="Generate token baru"
                                             onClick={() => {
                                                 const input = document.getElementById('api_token') as HTMLInputElement;
+
                                                 if (input) input.value = generateToken();
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    {errors.api_token && <p className="text-destructive text-sm">{errors.api_token}</p>}
+                                    {errors.api_token && <p className="text-sm text-destructive">{errors.api_token}</p>}
                                 </div>
 
                                 {/* Expired At */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="expired_at">Tanggal Kadaluarsa (opsional)</Label>
-                                    <Input
-                                        id="expired_at"
-                                        name="expired_at"
-                                        type="datetime-local"
-                                        defaultValue={toDatetimeLocal(shortUrl.expired_at)}
-                                    />
-                                    {errors.expired_at && <p className="text-destructive text-sm">{errors.expired_at}</p>}
+                                    <Input id="expired_at" name="expired_at" type="datetime-local" defaultValue={toDatetimeLocal(shortUrl.expired_at)} />
+                                    {errors.expired_at && <p className="text-sm text-destructive">{errors.expired_at}</p>}
                                 </div>
 
                                 {/* Actions */}

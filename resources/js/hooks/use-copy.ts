@@ -5,7 +5,7 @@ export interface UseCopyOptions {
     /** Custom title / message for success toast. Defaults to 'Berhasil disalin!' */
     successMessage?: string;
     /** Custom description for toast. Pass string for custom text, false to disable description, true for snippet preview */
-    description?: string | boolean;
+    description?: string;
     /** Timeout in milliseconds before `copied` boolean resets to false. Defaults to 2000 */
     timeout?: number;
     /** If true, skips showing toast notification */
@@ -39,10 +39,12 @@ function fallbackCopyTextToClipboard(text: string): boolean {
     try {
         const successful = document.execCommand('copy');
         document.body.removeChild(textArea);
+
         return successful;
     } catch (err) {
         console.warn('Fallback copy failed', err);
         document.body.removeChild(textArea);
+
         return false;
     }
 }
@@ -56,6 +58,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         try {
             await navigator.clipboard.writeText(text);
+
             return true;
         } catch {
             // Fallback to execCommand if permission denied or non-secure context
@@ -85,6 +88,7 @@ export function useCopy(defaultOptions?: UseCopyOptions) {
 
                 if (!opts.silent) {
                     let desc: string | undefined;
+
                     if (typeof opts.description === 'string') {
                         desc = opts.description;
                     } else if (opts.description !== false) {
@@ -95,15 +99,17 @@ export function useCopy(defaultOptions?: UseCopyOptions) {
                         description: desc,
                     });
                 }
+
                 return true;
             } else {
                 toast.error('Gagal menyalin ke clipboard', {
                     description: 'Silakan pilih dan salin teks secara manual.',
                 });
+
                 return false;
             }
         },
-        [defaultOptions]
+        [defaultOptions],
     );
 
     return { copy, copied };
