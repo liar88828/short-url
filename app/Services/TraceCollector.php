@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\GlobalSetting;
 use App\Models\RequestTrace;
 use App\Models\TraceSpan;
 use Illuminate\Http\Request;
@@ -39,6 +40,10 @@ class TraceCollector
 
     private int $httpClientCount = 0;
 
+    private float $slowQueryThresholdMs = 100.0;
+
+    private int $retentionLimit = 2500;
+
     public function start(Request $request): void
     {
         $this->active = true;
@@ -48,6 +53,15 @@ class TraceCollector
         $this->sqlCount = 0;
         $this->sqlDurationMs = 0.0;
         $this->httpClientCount = 0;
+
+        try {
+            $settings = GlobalSetting::current();
+            $this->slowQueryThresholdMs = (float) max(1, $settings->observability_slow_query_ms);
+            $this->retentionLimit = max(100, $settings->observability_trace_retention_limit);
+        } catch (Throwable) {
+            $this->slowQueryThresholdMs = 100.0;
+            $this->retentionLimit = 2500;
+        }
 
         $incomingTraceId = $request->header('X-Trace-Id');
         $this->traceId = is_string($incomingTraceId) && $incomingTraceId !== ''
@@ -99,18 +113,20 @@ class TraceCollector
         $cleanSql = preg_replace('/\s+/', ' ', trim($sql)) ?? trim($sql);
         $operation = Str::limit($cleanSql, 120);
 
+        $isSlow = $timeMs >= $this->slowQueryThresholdMs;
+
         $this->spans[] = [
             'span_id' => bin2hex(random_bytes(8)),
             'parent_span_id' => $this->controllerSpanId,
             'component' => 'db.query',
             'operation' => $operation,
-            'status' => $timeMs >= 100.0 ? 'warning' : 'ok',
+            'status' => $isSlow ? 'warning' : 'ok',
             'start_offset_ms' => $startOffsetMs,
             'duration_ms' => round($timeMs, 3),
             'metadata' => [
                 'connection' => $connectionName,
                 'sql' => Str::limit($cleanSql, 1000),
-                'slow' => $timeMs >= 100.0,
+                'slow' => $isSlow,
             ],
         ];
     }
@@ -281,11 +297,11 @@ class TraceCollector
 
             TraceSpan::query()->insert($allSpans);
 
-            // Periodically prune old traces beyond 2,500 rows to keep SQLite snappy
+            // Periodically prune old traces beyond configured retention limit to keep DB snappy
             if (random_int(1, 50) === 1) {
                 $cutoffId = RequestTrace::query()
                     ->orderByDesc('id')
-                    ->skip(2500)
+                    ->skip($this->retentionLimit)
                     ->value('id');
 
                 if ($cutoffId !== null) {

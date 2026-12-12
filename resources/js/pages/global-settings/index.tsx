@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { ClockIcon, DatabaseZapIcon, ScrollTextIcon, SaveIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
+import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, ScrollTextIcon, SaveIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +24,11 @@ export interface GlobalSetting {
     is_api_v1_block_enabled: boolean;
     api_v1_block_max_errors: number;
     api_v1_block_duration_seconds: number;
+    is_observability_traces_enabled: boolean;
+    observability_trace_retention_limit: number;
+    observability_slow_query_ms: number;
+    is_observability_metrics_snapshot_enabled: boolean;
+    observability_metrics_snapshot_interval_seconds: number;
     created_at?: string | null;
     updated_at?: string | null;
 }
@@ -118,6 +123,11 @@ export default function GlobalSettingsIndex({ settings }: Props) {
         is_api_v1_block_enabled: settings.is_api_v1_block_enabled ?? true,
         api_v1_block_max_errors: settings.api_v1_block_max_errors ?? 1,
         api_v1_block_duration_seconds: initialBlockSeconds,
+        is_observability_traces_enabled: settings.is_observability_traces_enabled ?? true,
+        observability_trace_retention_limit: settings.observability_trace_retention_limit ?? 2500,
+        observability_slow_query_ms: settings.observability_slow_query_ms ?? 100,
+        is_observability_metrics_snapshot_enabled: settings.is_observability_metrics_snapshot_enabled ?? true,
+        observability_metrics_snapshot_interval_seconds: settings.observability_metrics_snapshot_interval_seconds ?? 60,
     });
 
     const handleAmountChange = (raw: string) => {
@@ -568,6 +578,153 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                 {preset.label}
                                             </Button>
                                         ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <Separator />
+
+                            {/* Observability Settings */}
+                            <div className="flex flex-col gap-5">
+                                <div>
+                                    <h3 className="text-sm font-semibold">Observability Controls (Traces &amp; Metrics)</h3>
+                                    <p className="text-xs text-muted-foreground">Atur perekaman distributed trace, batas slow query SQL, retensi data trace, dan interval snapshot metrik sistem.</p>
+                                </div>
+
+                                {/* Distributed Tracing */}
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div className="flex items-start gap-3">
+                                            <div className="mt-0.5 rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
+                                                <GitForkIcon className="h-4 w-4" />
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <Label htmlFor="obs-traces-switch" className="cursor-pointer text-sm font-semibold">
+                                                        Distributed Request Tracing
+                                                    </Label>
+                                                    <Badge variant={data.is_observability_traces_enabled ? 'default' : 'secondary'}>{data.is_observability_traces_enabled ? 'ON' : 'OFF'}</Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Rekam trace &amp; span (HTTP, Controller, SQL, Outbound HTTP) ke tabel <code className="font-mono">request_traces</code> dan{' '}
+                                                    <code className="font-mono">trace_spans</code>.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <Switch
+                                            id="obs-traces-switch"
+                                            checked={data.is_observability_traces_enabled}
+                                            onCheckedChange={(checked) => setData('is_observability_traces_enabled', checked)}
+                                        />
+                                    </div>
+
+                                    <div className="ml-11 grid gap-4 rounded-lg border bg-muted/30 p-3.5 sm:grid-cols-2">
+                                        <div className="flex flex-col gap-1.5">
+                                            <Label htmlFor="obs-trace-retention" className="flex items-center gap-1.5 text-xs font-semibold">
+                                                <DatabaseIcon className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                                                Batas Retensi Trace
+                                            </Label>
+                                            <Input
+                                                id="obs-trace-retention"
+                                                type="number"
+                                                min={100}
+                                                max={50000}
+                                                value={data.observability_trace_retention_limit}
+                                                disabled={!data.is_observability_traces_enabled}
+                                                onChange={(e) => {
+                                                    const parsed = Number.parseInt(e.target.value, 10);
+
+                                                    if (!Number.isNaN(parsed) && parsed >= 100) {
+                                                        setData('observability_trace_retention_limit', parsed);
+                                                    }
+                                                }}
+                                                className="font-mono text-sm"
+                                            />
+                                            <span className="text-[11px] text-muted-foreground">Maksimal {data.observability_trace_retention_limit} trace terbaru yang disimpan (100–50.000).</span>
+                                            {errors.observability_trace_retention_limit && <p className="text-xs text-destructive">{errors.observability_trace_retention_limit}</p>}
+                                        </div>
+
+                                        <div className="flex flex-col gap-1.5">
+                                            <Label htmlFor="obs-slow-query" className="flex items-center gap-1.5 text-xs font-semibold">
+                                                <ClockIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                                                Ambang Slow Query SQL (ms)
+                                            </Label>
+                                            <Input
+                                                id="obs-slow-query"
+                                                type="number"
+                                                min={1}
+                                                max={10000}
+                                                value={data.observability_slow_query_ms}
+                                                disabled={!data.is_observability_traces_enabled}
+                                                onChange={(e) => {
+                                                    const parsed = Number.parseInt(e.target.value, 10);
+
+                                                    if (!Number.isNaN(parsed) && parsed >= 1) {
+                                                        setData('observability_slow_query_ms', parsed);
+                                                    }
+                                                }}
+                                                className="font-mono text-sm"
+                                            />
+                                            <span className="text-[11px] text-muted-foreground">Tandai query SQL ≥ {data.observability_slow_query_ms} ms sebagai warning di waterfall.</span>
+                                            {errors.observability_slow_query_ms && <p className="text-xs text-destructive">{errors.observability_slow_query_ms}</p>}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Auto System Metrics Snapshot */}
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div className="flex items-start gap-3">
+                                            <div className="mt-0.5 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                                                <ActivityIcon className="h-4 w-4" />
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <Label htmlFor="obs-snapshot-switch" className="cursor-pointer text-sm font-semibold">
+                                                        Auto System Metrics Snapshot
+                                                    </Label>
+                                                    <Badge variant={data.is_observability_metrics_snapshot_enabled ? 'default' : 'secondary'}>
+                                                        {data.is_observability_metrics_snapshot_enabled ? 'ON' : 'OFF'}
+                                                    </Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Rekam sampel CPU, RAM host, PHP peak memory, dan disk ke tabel <code className="font-mono">system_metric_snapshots</code> secara berkala.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <Switch
+                                            id="obs-snapshot-switch"
+                                            checked={data.is_observability_metrics_snapshot_enabled}
+                                            onCheckedChange={(checked) => setData('is_observability_metrics_snapshot_enabled', checked)}
+                                        />
+                                    </div>
+
+                                    <div className="ml-11 flex flex-col gap-2 rounded-lg border bg-muted/30 p-3.5 sm:max-w-sm">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <Label htmlFor="obs-snapshot-interval" className="flex items-center gap-1.5 text-xs font-semibold">
+                                                <ClockIcon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                Interval Snapshot (Detik)
+                                            </Label>
+                                            <span className="font-mono text-[11px] text-muted-foreground">{formatTtlSummary(data.observability_metrics_snapshot_interval_seconds)}</span>
+                                        </div>
+                                        <Input
+                                            id="obs-snapshot-interval"
+                                            type="number"
+                                            min={10}
+                                            max={3600}
+                                            value={data.observability_metrics_snapshot_interval_seconds}
+                                            disabled={!data.is_observability_metrics_snapshot_enabled}
+                                            onChange={(e) => {
+                                                const parsed = Number.parseInt(e.target.value, 10);
+
+                                                if (!Number.isNaN(parsed) && parsed >= 10) {
+                                                    setData('observability_metrics_snapshot_interval_seconds', parsed);
+                                                }
+                                            }}
+                                            className="font-mono text-sm"
+                                        />
+                                        <span className="text-[11px] text-muted-foreground">Minimal 10 detik, maksimal 3600 detik (1 jam).</span>
+                                        {errors.observability_metrics_snapshot_interval_seconds && <p className="text-xs text-destructive">{errors.observability_metrics_snapshot_interval_seconds}</p>}
                                     </div>
                                 </div>
                             </div>

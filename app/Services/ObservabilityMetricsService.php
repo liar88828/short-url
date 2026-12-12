@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\GlobalSetting;
 use App\Models\RequestTrace;
 use App\Models\SystemMetricSnapshot;
 use Illuminate\Support\Carbon;
@@ -21,8 +22,13 @@ class ObservabilityMetricsService
 
         $system = $this->collectCurrentSystemMetrics();
 
-        // Throttled automatic snapshot recording (max once per minute)
-        if (! app()->runningUnitTests() && Cache::add('observability:auto_snapshot', true, 60)) {
+        // Throttled automatic snapshot recording based on GlobalSetting
+        $settings = GlobalSetting::current();
+        if (
+            ! app()->runningUnitTests()
+            && $settings->is_observability_metrics_snapshot_enabled
+            && Cache::add('observability:auto_snapshot', true, max(10, $settings->observability_metrics_snapshot_interval_seconds))
+        ) {
             $this->recordSnapshot($system);
         }
 

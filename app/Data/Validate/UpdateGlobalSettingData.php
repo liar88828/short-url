@@ -18,6 +18,11 @@ class UpdateGlobalSettingData extends Data
         public bool $is_api_v1_block_enabled = true,
         public int $api_v1_block_max_errors = 1,
         public int $api_v1_block_duration_seconds = 300,
+        public bool $is_observability_traces_enabled = true,
+        public int $observability_trace_retention_limit = 2500,
+        public int $observability_slow_query_ms = 100,
+        public bool $is_observability_metrics_snapshot_enabled = true,
+        public int $observability_metrics_snapshot_interval_seconds = 60,
     ) {}
 
     /**
@@ -36,6 +41,11 @@ class UpdateGlobalSettingData extends Data
             'is_api_v1_block_enabled' => ['sometimes', 'boolean'],
             'api_v1_block_max_errors' => ['sometimes', 'integer', 'min:1', 'max:1000'],
             'api_v1_block_duration_seconds' => ['sometimes', 'integer', 'min:1', 'max:2592000'],
+            'is_observability_traces_enabled' => ['sometimes', 'boolean'],
+            'observability_trace_retention_limit' => ['sometimes', 'integer', 'min:100', 'max:50000'],
+            'observability_slow_query_ms' => ['sometimes', 'integer', 'min:1', 'max:10000'],
+            'is_observability_metrics_snapshot_enabled' => ['sometimes', 'boolean'],
+            'observability_metrics_snapshot_interval_seconds' => ['sometimes', 'integer', 'min:10', 'max:3600'],
         ];
     }
 }

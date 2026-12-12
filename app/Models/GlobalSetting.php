@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_api_v1_block_enabled
  * @property int $api_v1_block_max_errors
  * @property int $api_v1_block_duration_seconds
+ * @property bool $is_observability_traces_enabled
+ * @property int $observability_trace_retention_limit
+ * @property int $observability_slow_query_ms
+ * @property bool $is_observability_metrics_snapshot_enabled
+ * @property int $observability_metrics_snapshot_interval_seconds
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -33,6 +38,11 @@ use Illuminate\Support\Facades\Cache;
     'is_api_v1_block_enabled',
     'api_v1_block_max_errors',
     'api_v1_block_duration_seconds',
+    'is_observability_traces_enabled',
+    'observability_trace_retention_limit',
+    'observability_slow_query_ms',
+    'is_observability_metrics_snapshot_enabled',
+    'observability_metrics_snapshot_interval_seconds',
 ])]
 class GlobalSetting extends Model
 {
@@ -54,6 +64,11 @@ class GlobalSetting extends Model
             'is_api_v1_block_enabled' => 'boolean',
             'api_v1_block_max_errors' => 'integer',
             'api_v1_block_duration_seconds' => 'integer',
+            'is_observability_traces_enabled' => 'boolean',
+            'observability_trace_retention_limit' => 'integer',
+            'observability_slow_query_ms' => 'integer',
+            'is_observability_metrics_snapshot_enabled' => 'boolean',
+            'observability_metrics_snapshot_interval_seconds' => 'integer',
         ];
     }
 
@@ -82,6 +97,8 @@ class GlobalSetting extends Model
             && array_key_exists('is_api_v1_cache_enabled', $cached)
             && array_key_exists('api_v1_cache_ttl_seconds', $cached)
             && array_key_exists('api_v1_block_duration_seconds', $cached)
+            && array_key_exists('is_observability_traces_enabled', $cached)
+            && array_key_exists('observability_metrics_snapshot_interval_seconds', $cached)
         ) {
             return (new self)->newFromBuilder($cached);
         }
@@ -101,6 +118,11 @@ class GlobalSetting extends Model
             'is_api_v1_block_enabled' => true,
             'api_v1_block_max_errors' => 1,
             'api_v1_block_duration_seconds' => 300,
+            'is_observability_traces_enabled' => true,
+            'observability_trace_retention_limit' => 2500,
+            'observability_slow_query_ms' => 100,
+            'is_observability_metrics_snapshot_enabled' => true,
+            'observability_metrics_snapshot_interval_seconds' => 60,
         ]);
 
         Cache::forever(self::CACHE_KEY, $setting->getAttributes());

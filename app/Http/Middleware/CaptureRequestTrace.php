@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\GlobalSetting;
 use App\Services\TraceCollector;
 use Closure;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class CaptureRequestTrace
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($this->shouldIgnore($request)) {
+        if ($this->shouldIgnore($request) || ! $this->isTracingEnabled()) {
             return $next($request);
         }
 
@@ -63,5 +64,14 @@ class CaptureRequestTrace
             || str_starts_with($path, '_boost/')
             || str_starts_with($path, 'build/')
             || str_starts_with($path, 'storage/');
+    }
+
+    private function isTracingEnabled(): bool
+    {
+        try {
+            return GlobalSetting::current()->is_observability_traces_enabled;
+        } catch (Throwable) {
+            return true;
+        }
     }
 }

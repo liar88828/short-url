@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GlobalSetting;
 use App\Models\RequestTrace;
 use App\Models\SystemMetricSnapshot;
 use App\Models\User;
@@ -123,6 +124,38 @@ class ObservabilityTest extends TestCase
             ->delete('/observability/traces')
             ->assertRedirect();
 
+        $this->assertSame(0, RequestTrace::query()->count());
+    }
+
+    public function test_global_settings_can_configure_and_disable_observability_tracing(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/global-settings', [
+                'is_log_enabled' => true,
+                'is_cache_enabled' => true,
+                'cache_ttl_seconds' => 600,
+                'is_observability_traces_enabled' => false,
+                'observability_trace_retention_limit' => 500,
+                'observability_slow_query_ms' => 50,
+                'is_observability_metrics_snapshot_enabled' => false,
+                'observability_metrics_snapshot_interval_seconds' => 120,
+            ])
+            ->assertRedirect();
+
+        $settings = GlobalSetting::current();
+        $this->assertFalse($settings->is_observability_traces_enabled);
+        $this->assertSame(500, $settings->observability_trace_retention_limit);
+        $this->assertSame(50, $settings->observability_slow_query_ms);
+        $this->assertFalse($settings->is_observability_metrics_snapshot_enabled);
+        $this->assertSame(120, $settings->observability_metrics_snapshot_interval_seconds);
+
+        RequestTrace::query()->delete();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+        $response->assertOk();
+        $this->assertNull($response->headers->get('X-Trace-Id'));
         $this->assertSame(0, RequestTrace::query()->count());
     }
 }
