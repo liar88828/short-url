@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_api_v1_schema_enabled
  * @property bool $is_api_v1_log_enabled
  * @property bool $is_api_v1_cache_enabled
+ * @property int $api_v1_cache_ttl_seconds
+ * @property bool $is_api_v1_block_enabled
+ * @property int $api_v1_block_max_errors
+ * @property int $api_v1_block_duration_seconds
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -25,6 +29,10 @@ use Illuminate\Support\Facades\Cache;
     'is_api_v1_schema_enabled',
     'is_api_v1_log_enabled',
     'is_api_v1_cache_enabled',
+    'api_v1_cache_ttl_seconds',
+    'is_api_v1_block_enabled',
+    'api_v1_block_max_errors',
+    'api_v1_block_duration_seconds',
 ])]
 class GlobalSetting extends Model
 {
@@ -42,6 +50,10 @@ class GlobalSetting extends Model
             'is_api_v1_schema_enabled' => 'boolean',
             'is_api_v1_log_enabled' => 'boolean',
             'is_api_v1_cache_enabled' => 'boolean',
+            'api_v1_cache_ttl_seconds' => 'integer',
+            'is_api_v1_block_enabled' => 'boolean',
+            'api_v1_block_max_errors' => 'integer',
+            'api_v1_block_duration_seconds' => 'integer',
         ];
     }
 
@@ -68,6 +80,8 @@ class GlobalSetting extends Model
             && isset($cached['id'])
             && array_key_exists('cache_ttl_seconds', $cached)
             && array_key_exists('is_api_v1_cache_enabled', $cached)
+            && array_key_exists('api_v1_cache_ttl_seconds', $cached)
+            && array_key_exists('api_v1_block_duration_seconds', $cached)
         ) {
             return (new self)->newFromBuilder($cached);
         }
@@ -83,6 +97,10 @@ class GlobalSetting extends Model
             'is_api_v1_schema_enabled' => true,
             'is_api_v1_log_enabled' => true,
             'is_api_v1_cache_enabled' => true,
+            'api_v1_cache_ttl_seconds' => 600,
+            'is_api_v1_block_enabled' => true,
+            'api_v1_block_max_errors' => 1,
+            'api_v1_block_duration_seconds' => 300,
         ]);
 
         Cache::forever(self::CACHE_KEY, $setting->getAttributes());

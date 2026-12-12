@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -70,6 +71,22 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
         logo: null,
         roles: isEditing ? [] : [{ name: '', description: '' }],
     });
+
+    const logoPreviewUrl = useMemo(() => {
+        if (!form.data.logo) {
+            return null;
+        }
+
+        return URL.createObjectURL(form.data.logo);
+    }, [form.data.logo]);
+
+    useEffect(() => {
+        return () => {
+            if (logoPreviewUrl) {
+                URL.revokeObjectURL(logoPreviewUrl);
+            }
+        };
+    }, [logoPreviewUrl]);
 
     const addRoleRow = () => {
         form.setData('roles', [...form.data.roles, { name: '', description: '' }]);
@@ -221,7 +238,33 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
             </FormFieldRow>
 
             <FormFieldRow htmlFor="app-logo" label="Logo" error={form.errors.logo}>
-                <Input id="app-logo" type="file" accept="image/*" onChange={(e) => form.setData('logo', e.target.files?.[0] ?? null)} />
+                <div className="flex flex-col gap-3">
+                    <Input id="app-logo" type="file" accept="image/*" onChange={(e) => form.setData('logo', e.target.files?.[0] ?? null)} />
+
+                    {(client?.logo_url || logoPreviewUrl) && (
+                        <div className="flex flex-wrap items-center gap-4">
+                            {client?.logo_url && (
+                                <div className="flex items-center gap-2.5 rounded-md border bg-muted/30 p-2">
+                                    <img src={client.logo_url} alt={`${client.name} current logo`} className="size-12 rounded-md border bg-background object-contain" />
+                                    <div className="flex flex-col text-xs">
+                                        <span className="font-medium">Current logo</span>
+                                        <span className="text-muted-foreground">Saved on server</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {logoPreviewUrl && (
+                                <div className="flex items-center gap-2.5 rounded-md border border-primary/40 bg-primary/5 p-2">
+                                    <img src={logoPreviewUrl} alt="New logo preview" className="size-12 rounded-md border bg-background object-contain" />
+                                    <div className="flex flex-col text-xs">
+                                        <span className="font-medium text-primary">New upload</span>
+                                        <span className="max-w-36 truncate text-muted-foreground">{form.data.logo?.name}</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
             </FormFieldRow>
 
             {!isEditing && (

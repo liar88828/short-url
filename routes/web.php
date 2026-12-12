@@ -5,6 +5,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\ItemShortController;
 use App\Http\Controllers\MasterUrlController;
+use App\Http\Controllers\ObservabilityLogsController;
+use App\Http\Controllers\ObservabilityMetricsController;
+use App\Http\Controllers\ObservabilityTracesController;
 use App\Http\Controllers\OidcDiscoveryController;
 use App\Http\Controllers\OidcJwksController;
 use App\Http\Controllers\SandboxController;
@@ -48,6 +51,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sandbox', [SandboxController::class, 'index'])->name('sandbox');
     Route::get('global-settings', [GlobalSettingController::class, 'index'])->name('global-settings.index');
     Route::patch('global-settings', [GlobalSettingController::class, 'update'])->name('global-settings.update');
+
+    Route::prefix('observability')->name('observability.')->group(function () {
+        Route::get('logs', [ObservabilityLogsController::class, 'index'])->name('logs.index');
+        Route::post('logs/clear', [ObservabilityLogsController::class, 'clear'])->name('logs.clear');
+
+        Route::get('metrics', [ObservabilityMetricsController::class, 'index'])->name('metrics.index');
+        Route::post('metrics/snapshot', [ObservabilityMetricsController::class, 'captureSnapshot'])->name('metrics.snapshot');
+
+        Route::get('traces', [ObservabilityTracesController::class, 'index'])->name('traces.index');
+        Route::get('traces/{requestTrace}', [ObservabilityTracesController::class, 'show'])->name('traces.show');
+        Route::delete('traces', [ObservabilityTracesController::class, 'clear'])->name('traces.clear');
+    });
 
     Route::prefix('sso')->name('sso.')->group(function () {
         Route::get('portal', [SsoPortalController::class, 'index'])->name('portal.index');

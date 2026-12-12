@@ -59,7 +59,7 @@ class CacheApiV1Response
             $content = $response->getContent();
 
             if (is_string($content)) {
-                $ttlSeconds = max(1, (int) ($globalSetting->cache_ttl_seconds ?? 600));
+                $ttlSeconds = max(1, (int) ($globalSetting->api_v1_cache_ttl_seconds ?? 600));
 
                 Cache::put($cacheKey, [
                     'body' => $content,

@@ -7,14 +7,22 @@ use App\Services\DashboardService;
 use App\Services\GatewayService;
 use App\Services\ItemShortService;
 use App\Services\MasterUrlService;
+use App\Services\ObservabilityLogsService;
+use App\Services\ObservabilityMetricsService;
+use App\Services\ObservabilityTracesService;
 use App\Services\Oidc\IdTokenResponse;
 use App\Services\SandboxService;
 use App\Services\SchemaPayloadService;
+use App\Services\TraceCollector;
 use App\Services\UrlAccessLogger;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Events\ConnectionFailed;
+use Illuminate\Http\Client\Events\RequestSending;
+use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -37,6 +45,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SandboxService::class);
         $this->app->singleton(SchemaPayloadService::class);
         $this->app->singleton(UrlAccessLogger::class);
+        $this->app->singleton(ObservabilityLogsService::class);
+        $this->app->singleton(ObservabilityMetricsService::class);
+        $this->app->singleton(ObservabilityTracesService::class);
+        $this->app->scoped(TraceCollector::class);
     }
 
     /**
@@ -46,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configurePassport();
+        $this->configureTracing();
     }
 
     /**
@@ -119,5 +132,54 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Attach database and HTTP client listeners to populate active request traces.
+     */
+    protected function configureTracing(): void
+    {
+        DB::listen(function ($query): void {
+            /** @var TraceCollector $collector */
+            $collector = app(TraceCollector::class);
+            if ($collector->isActive()) {
+                $collector->recordDbQuery($query->sql, (float) $query->time, $query->connectionName);
+            }
+        });
+
+        Event::listen(RequestSending::class, function (RequestSending $event): void {
+            /** @var TraceCollector $collector */
+            $collector = app(TraceCollector::class);
+            if ($collector->isActive()) {
+                $collector->startHttpClient(spl_object_hash($event->request), $event->request->method(), $event->request->url());
+            }
+        });
+
+        Event::listen(ResponseReceived::class, function (ResponseReceived $event): void {
+            /** @var TraceCollector $collector */
+            $collector = app(TraceCollector::class);
+            if ($collector->isActive()) {
+                $collector->finishHttpClient(
+                    spl_object_hash($event->request),
+                    $event->request->method(),
+                    $event->request->url(),
+                    $event->response->status(),
+                );
+            }
+        });
+
+        Event::listen(ConnectionFailed::class, function (ConnectionFailed $event): void {
+            /** @var TraceCollector $collector */
+            $collector = app(TraceCollector::class);
+            if ($collector->isActive()) {
+                $collector->finishHttpClient(
+                    spl_object_hash($event->request),
+                    $event->request->method(),
+                    $event->request->url(),
+                    null,
+                    $event->exception->getMessage(),
+                );
+            }
+        });
     }
 }

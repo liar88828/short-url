@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { copyToClipboard } from '@/hooks/use-copy';
@@ -199,15 +198,6 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
 
                 <Card>
                     <CardHeader className="flex flex-col gap-4 pb-4">
-                        <div className="flex justify-end">
-                            <Button onClick={openCreateDialog}>
-                                <Plus data-icon="inline-start" />
-                                Add application
-                            </Button>
-                        </div>
-
-                        <Separator />
-
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <span>Show</span>
@@ -230,6 +220,12 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
                             <div className="relative w-full max-w-xs">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search applications..." className="pl-9" />
+                            </div>
+                            <div className="flex justify-end">
+                                <Button onClick={openCreateDialog}>
+                                    <Plus data-icon="inline-start" />
+                                    Add application
+                                </Button>
                             </div>
                         </div>
                     </CardHeader>

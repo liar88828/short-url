@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\SsoUserController;
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
+use App\Http\Middleware\BlockApiV1OnErrors;
 use App\Http\Middleware\CacheApiV1Response;
 use App\Http\Middleware\LogApiV1Request;
 use App\Http\Middleware\RecordApiV1ResponseSchema;
@@ -14,9 +15,12 @@ Route::middleware('auth:api')->group(function () {
 });
 
 Route::prefix('v1')
-    ->middleware(CacheApiV1Response::class)
-    ->middleware(RecordApiV1ResponseSchema::class)
-    ->middleware(LogApiV1Request::class)
+    ->middleware([
+        BlockApiV1OnErrors::class,
+        CacheApiV1Response::class,
+        RecordApiV1ResponseSchema::class,
+        LogApiV1Request::class,
+    ])
     ->name('api.v1.')->group(function () {
         Route::post('/verify', [SsoProviderApiController::class, 'verify'])->name('verify');
 

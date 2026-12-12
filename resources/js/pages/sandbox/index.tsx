@@ -71,6 +71,7 @@ export default function Sandbox({ itemShorts }: Props) {
     const availableEndpoints = getAvailableEndpoints();
     const activeEndpointSchema = getActiveEndpointSchema();
     const selectedEndpointValue = getSelectedEndpointValue();
+    const isSendDisabled = loading || !shortCode.trim() || (subPath.trim() === '' && !selectedEndpointValue);
 
     const handleSelectEndpoint = (subPathVal: string, methodVal?: string) => {
         selectEndpoint(subPathVal, methodVal);
@@ -354,7 +355,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                                 type="button"
                                                 variant="outline"
                                                 onClick={() => handleSendRequest(true)}
-                                                disabled={loading}
+                                                disabled={isSendDisabled}
                                                 className="h-9 flex-1 text-xs font-semibold shadow-xs sm:flex-initial"
                                                 title="Kirim request langsung ke backend (tanpa membaca / menyimpan ke cache database)"
                                             >
@@ -375,7 +376,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                             <Button
                                                 type="button"
                                                 onClick={() => handleSendRequest(false)}
-                                                disabled={loading}
+                                                disabled={isSendDisabled}
                                                 className="h-9 flex-1 bg-amber-600 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 sm:flex-initial dark:bg-amber-600 dark:hover:bg-amber-700"
                                                 title="Kirim request dengan fitur Cache aktif (respon otomatis disimpan dan disajikan dari database cache server)"
                                             >
@@ -396,7 +397,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                         <Button
                                             type="button"
                                             onClick={() => handleSendRequest(false)}
-                                            disabled={loading}
+                                            disabled={isSendDisabled}
                                             className="w-full shrink-0 font-semibold shadow-xs sm:w-auto"
                                             title="Kirim request langsung ke endpoint API"
                                         >

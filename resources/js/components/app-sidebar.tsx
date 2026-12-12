@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { AppWindow, BookOpen, Boxes, FileCode, Flame, FlaskConical, Key, KeyRound, LayoutGrid, Link2, Settings, ShieldCheck, Users } from 'lucide-react';
+import { Activity, AppWindow, BookOpen, Boxes, FileCode, Flame, FlaskConical, GitFork, Key, KeyRound, LayoutGrid, Link2, ScrollText, Settings, ShieldCheck, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 // import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -8,6 +8,9 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { dashboard, sandbox, tutorial } from '@/routes';
 import { index as globalSettingsIndex } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { index as masterUrlsIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
+import { index as observabilityLogsIndex } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
+import { index as observabilityMetricsIndex } from '@/actions/App/Http/Controllers/ObservabilityMetricsController';
+import { index as observabilityTracesIndex } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
 import { index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { index as ssoAccessControlIndex } from '@/actions/App/Http/Controllers/SsoAccessControlController';
 import { index as ssoApiKeysIndex } from '@/actions/App/Http/Controllers/SsoApiKeyController';
@@ -86,6 +89,24 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const observabilityNavItems: NavItem[] = [
+    {
+        title: 'Logs',
+        href: observabilityLogsIndex().url,
+        icon: ScrollText,
+    },
+    {
+        title: 'Metrics',
+        href: observabilityMetricsIndex().url,
+        icon: Activity,
+    },
+    {
+        title: 'Traces',
+        href: observabilityTracesIndex().url,
+        icon: GitFork,
+    },
+];
+
 // const _footerNavItems: NavItem[] = [
 //     {
 //         title: 'Repository',
@@ -115,7 +136,8 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={mainNavItems} label="Platform" />
+                <NavMain items={observabilityNavItems} label="Observability" />
             </SidebarContent>
 
             <SidebarFooter>

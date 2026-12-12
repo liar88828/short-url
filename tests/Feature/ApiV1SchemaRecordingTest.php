@@ -21,7 +21,7 @@ class ApiV1SchemaRecordingTest extends TestCase
             'name' => 'Schema Recorder Key',
             'key_hash' => hash('sha256', $plainKey),
             'encrypted_key' => $plainKey,
-            'key_prefix' => substr($plainKey, -6),
+            'key_last_chars' => substr($plainKey, -10),
             'rate_limit' => 100,
             'allowed_ips' => ['0.0.0.0/0'],
             'permissions' => ['GET:/api/v1/users'],
@@ -53,8 +53,8 @@ class ApiV1SchemaRecordingTest extends TestCase
     public function test_api_v1_get_responses_are_cached_when_enabled(): void
     {
         GlobalSetting::current()->update([
-            'is_cache_enabled' => true,
-            'cache_ttl_seconds' => 60,
+            'is_api_v1_cache_enabled' => true,
+            'api_v1_cache_ttl_seconds' => 60,
         ]);
 
         $plainKey = 'sk_test_cache_12345';
@@ -63,7 +63,7 @@ class ApiV1SchemaRecordingTest extends TestCase
             'name' => 'Cache Key',
             'key_hash' => hash('sha256', $plainKey),
             'encrypted_key' => $plainKey,
-            'key_prefix' => substr($plainKey, -6),
+            'key_last_chars' => substr($plainKey, -10),
             'rate_limit' => 100,
             'allowed_ips' => ['0.0.0.0/0'],
             'permissions' => ['GET:/api/v1/users'],
@@ -91,5 +91,27 @@ class ApiV1SchemaRecordingTest extends TestCase
                 ->where('request_path', 'api/v1/users')
                 ->count(),
         );
+    }
+
+    public function test_api_v1_url_is_blocked_after_4xx_or_5xx_response(): void
+    {
+        GlobalSetting::current()->update([
+            'is_api_v1_block_enabled' => true,
+            'api_v1_block_max_errors' => 2,
+            'api_v1_block_duration_seconds' => 300,
+        ]);
+
+        $this->withHeader('X-API-Key', 'invalid_key')
+            ->getJson('/api/v1/users')
+            ->assertStatus(401);
+
+        $this->withHeader('X-API-Key', 'invalid_key')
+            ->getJson('/api/v1/users')
+            ->assertStatus(401);
+
+        $this->withHeader('X-API-Key', 'invalid_key')
+            ->getJson('/api/v1/users')
+            ->assertStatus(403)
+            ->assertJsonPath('message', 'This URL is temporarily blocked due to a previous 4xx/5xx error.');
     }
 }

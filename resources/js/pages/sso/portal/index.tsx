@@ -229,20 +229,13 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                 </header>
 
                 {/* Favorite */}
-                <section aria-labelledby={favoriteHeadingId} className="flex flex-col gap-3">
-                    <h2 id={favoriteHeadingId} className="flex items-center gap-2 text-sm font-medium">
-                        <Sparkles className="size-4 text-primary" aria-hidden="true" />
-                        <span>Favorite</span>
-                    </h2>
+                {favoriteApps.length > 0 && (
+                    <section aria-labelledby={favoriteHeadingId} className="flex flex-col gap-3">
+                        <h2 id={favoriteHeadingId} className="flex items-center gap-2 text-sm font-medium">
+                            <Sparkles className="size-4 text-primary" aria-hidden="true" />
+                            <span>Favorite</span>
+                        </h2>
 
-                    {favoriteApps.length === 0 ? (
-                        <Card className="border-dashed">
-                            <CardContent className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-                                <Star className="size-4 shrink-0" aria-hidden="true" />
-                                <span>Belum ada aplikasi favorit. Klik menu titik tiga pada kartu aplikasi untuk menambahkan.</span>
-                            </CardContent>
-                        </Card>
-                    ) : (
                         <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
                             {favoriteApps.map((app) => (
                                 <AppPortalCard
@@ -255,8 +248,8 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                                 />
                             ))}
                         </ul>
-                    )}
-                </section>
+                    </section>
+                )}
 
                 {/* All Applications */}
                 <section aria-labelledby={allAppsHeadingId} className="flex flex-col gap-3">
