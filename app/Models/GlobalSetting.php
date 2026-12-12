@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_log_enabled
  * @property bool $is_cache_enabled
  * @property int $cache_ttl_seconds
+ * @property bool $is_api_v1_schema_enabled
+ * @property bool $is_api_v1_log_enabled
+ * @property bool $is_api_v1_cache_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -19,6 +22,9 @@ use Illuminate\Support\Facades\Cache;
     'is_log_enabled',
     'is_cache_enabled',
     'cache_ttl_seconds',
+    'is_api_v1_schema_enabled',
+    'is_api_v1_log_enabled',
+    'is_api_v1_cache_enabled',
 ])]
 class GlobalSetting extends Model
 {
@@ -33,6 +39,9 @@ class GlobalSetting extends Model
             'is_log_enabled' => 'boolean',
             'is_cache_enabled' => 'boolean',
             'cache_ttl_seconds' => 'integer',
+            'is_api_v1_schema_enabled' => 'boolean',
+            'is_api_v1_log_enabled' => 'boolean',
+            'is_api_v1_cache_enabled' => 'boolean',
         ];
     }
 
@@ -54,7 +63,12 @@ class GlobalSetting extends Model
     {
         $cached = Cache::get(self::CACHE_KEY);
 
-        if (is_array($cached) && isset($cached['id']) && array_key_exists('cache_ttl_seconds', $cached)) {
+        if (
+            is_array($cached)
+            && isset($cached['id'])
+            && array_key_exists('cache_ttl_seconds', $cached)
+            && array_key_exists('is_api_v1_cache_enabled', $cached)
+        ) {
             return (new self)->newFromBuilder($cached);
         }
 
@@ -66,6 +80,9 @@ class GlobalSetting extends Model
             'is_log_enabled' => true,
             'is_cache_enabled' => true,
             'cache_ttl_seconds' => 600,
+            'is_api_v1_schema_enabled' => true,
+            'is_api_v1_log_enabled' => true,
+            'is_api_v1_cache_enabled' => true,
         ]);
 
         Cache::forever(self::CACHE_KEY, $setting->getAttributes());

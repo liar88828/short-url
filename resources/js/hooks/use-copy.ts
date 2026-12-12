@@ -32,18 +32,20 @@ function fallbackCopyTextToClipboard(text: string): boolean {
     textArea.style.opacity = '0';
     textArea.setAttribute('readonly', '');
 
-    document.body.appendChild(textArea);
-    textArea.focus();
+    const container = (document.activeElement?.closest('[role="dialog"]') as HTMLElement | null) ?? document.body;
+    container.appendChild(textArea);
+    textArea.focus({ preventScroll: true });
     textArea.select();
+    textArea.setSelectionRange(0, text.length);
 
     try {
         const successful = document.execCommand('copy');
-        document.body.removeChild(textArea);
+        container.removeChild(textArea);
 
         return successful;
     } catch (err) {
         console.warn('Fallback copy failed', err);
-        document.body.removeChild(textArea);
+        container.removeChild(textArea);
 
         return false;
     }

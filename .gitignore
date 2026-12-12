@@ -31,3 +31,4 @@ yarn-error.log
 storage/framework/lsp-*
  
 .vitest/
+storage/framework/views/*

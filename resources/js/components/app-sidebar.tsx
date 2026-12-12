@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FileCode, FlaskConical, FolderGit2, LayoutGrid, Link2, Settings } from 'lucide-react';
+import { AppWindow, BookOpen, Boxes, FileCode, Flame, FlaskConical, Key, KeyRound, LayoutGrid, Link2, Settings, ShieldCheck, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
+// import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
@@ -9,6 +9,13 @@ import { dashboard, sandbox, tutorial } from '@/routes';
 import { index as globalSettingsIndex } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { index as masterUrlsIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
+import { index as ssoAccessControlIndex } from '@/actions/App/Http/Controllers/SsoAccessControlController';
+import { index as ssoApiKeysIndex } from '@/actions/App/Http/Controllers/SsoApiKeyController';
+import { index as ssoClientsIndex } from '@/actions/App/Http/Controllers/SsoClientController';
+import { index as ssoGroupsIndex } from '@/actions/App/Http/Controllers/SsoGroupController';
+import { index as ssoPopularAppsIndex } from '@/actions/App/Http/Controllers/SsoPopularAppsController';
+import { index as ssoPortalIndex } from '@/actions/App/Http/Controllers/SsoPortalController';
+import { index as ssoUsersIndex } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -42,20 +49,55 @@ const mainNavItems: NavItem[] = [
         href: globalSettingsIndex().url,
         icon: Settings,
     },
+    {
+        title: 'App Portal',
+        href: ssoPortalIndex().url,
+        icon: AppWindow,
+    },
+    {
+        title: 'SSO Users',
+        href: ssoUsersIndex().url,
+        icon: Users,
+    },
+    {
+        title: 'SSO Applications',
+        href: ssoClientsIndex().url,
+        icon: KeyRound,
+    },
+    {
+        title: 'SSO Groups',
+        href: ssoGroupsIndex().url,
+        icon: Boxes,
+    },
+    {
+        title: 'SSO API Keys',
+        href: ssoApiKeysIndex().url,
+        icon: Key,
+    },
+    {
+        title: 'Popular Apps',
+        href: ssoPopularAppsIndex().url,
+        icon: Flame,
+    },
+    {
+        title: 'Roles & Groups',
+        href: ssoAccessControlIndex().url,
+        icon: ShieldCheck,
+    },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+// const _footerNavItems: NavItem[] = [
+//     {
+//         title: 'Repository',
+//         href: 'https://github.com/laravel/react-starter-kit',
+//         icon: FolderGit2,
+//     },
+//     {
+//         title: 'Documentation',
+//         href: 'https://laravel.com/docs/starter-kits#react',
+//         icon: BookOpen,
+//     },
+// ];
 
 export function AppSidebar() {
     return (
@@ -77,7 +119,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                {/* <NavFooter items={footerNavItems} className="mt-auto" /> */}
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

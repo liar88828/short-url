@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { ClockIcon, DatabaseZapIcon, ScrollTextIcon, SaveIcon, SettingsIcon } from 'lucide-react';
+import { ClockIcon, DatabaseZapIcon, ScrollTextIcon, SaveIcon, SettingsIcon, ShieldCheckIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,9 @@ export interface GlobalSetting {
     is_log_enabled: boolean;
     is_cache_enabled: boolean;
     cache_ttl_seconds: number;
+    is_api_v1_schema_enabled: boolean;
+    is_api_v1_log_enabled: boolean;
+    is_api_v1_cache_enabled: boolean;
     created_at?: string | null;
     updated_at?: string | null;
 }
@@ -85,6 +88,9 @@ export default function GlobalSettingsIndex({ settings }: Props) {
         is_log_enabled: settings.is_log_enabled,
         is_cache_enabled: settings.is_cache_enabled,
         cache_ttl_seconds: initialSeconds,
+        is_api_v1_schema_enabled: settings.is_api_v1_schema_enabled ?? true,
+        is_api_v1_log_enabled: settings.is_api_v1_log_enabled ?? true,
+        is_api_v1_cache_enabled: settings.is_api_v1_cache_enabled ?? true,
     });
 
     const handleAmountChange = (raw: string) => {
@@ -144,7 +150,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                     <p className="mt-1 text-sm text-muted-foreground">Atur perilaku global API Gateway untuk pencatatan log akses dan response caching.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="max-w-2xl">
+                <form onSubmit={handleSubmit} className="">
                     <Card>
                         <CardHeader>
                             <CardTitle>Gateway Controls</CardTitle>
@@ -247,6 +253,82 @@ export default function GlobalSettingsIndex({ settings }: Props) {
 
                                     {errors.cache_ttl_seconds && <p className="text-xs text-destructive">{errors.cache_ttl_seconds}</p>}
                                 </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="mt-6">
+                        <CardHeader>
+                            <CardTitle>API v1 Middleware Controls</CardTitle>
+                            <CardDescription>
+                                Aktifkan atau nonaktifkan middleware untuk seluruh endpoint SSO Provider <code className="font-mono">/api/v1/*</code>.
+                            </CardDescription>
+                        </CardHeader>
+
+                        <CardContent className="flex flex-col gap-5">
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-0.5 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                                        <ShieldCheckIcon className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <div className="flex items-center gap-2">
+                                            <Label htmlFor="api-v1-schema-switch" className="cursor-pointer text-sm font-semibold">
+                                                API v1 Response Schema
+                                            </Label>
+                                            <Badge variant={data.is_api_v1_schema_enabled ? 'default' : 'secondary'}>{data.is_api_v1_schema_enabled ? 'ON' : 'OFF'}</Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            Otomatis simpan response schema ke <code className="font-mono">schema_payloads</code> saat request <code className="font-mono">/api/v1/*</code> sukses
+                                            (2xx).
+                                        </p>
+                                    </div>
+                                </div>
+                                <Switch id="api-v1-schema-switch" checked={data.is_api_v1_schema_enabled} onCheckedChange={(checked) => setData('is_api_v1_schema_enabled', checked)} />
+                            </div>
+
+                            <Separator />
+
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-0.5 rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
+                                        <ScrollTextIcon className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <div className="flex items-center gap-2">
+                                            <Label htmlFor="api-v1-log-switch" className="cursor-pointer text-sm font-semibold">
+                                                API v1 Access Log
+                                            </Label>
+                                            <Badge variant={data.is_api_v1_log_enabled ? 'default' : 'secondary'}>{data.is_api_v1_log_enabled ? 'ON' : 'OFF'}</Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            Catat setiap request dan respons <code className="font-mono">/api/v1/*</code> ke tabel <code className="font-mono">url_access_logs</code>.
+                                        </p>
+                                    </div>
+                                </div>
+                                <Switch id="api-v1-log-switch" checked={data.is_api_v1_log_enabled} onCheckedChange={(checked) => setData('is_api_v1_log_enabled', checked)} />
+                            </div>
+
+                            <Separator />
+
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-0.5 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
+                                        <DatabaseZapIcon className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <div className="flex items-center gap-2">
+                                            <Label htmlFor="api-v1-cache-switch" className="cursor-pointer text-sm font-semibold">
+                                                API v1 Response Cache
+                                            </Label>
+                                            <Badge variant={data.is_api_v1_cache_enabled ? 'default' : 'secondary'}>{data.is_api_v1_cache_enabled ? 'ON' : 'OFF'}</Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">
+                                            Aktifkan response caching untuk endpoint <code className="font-mono">GET /api/v1/*</code> menggunakan durasi TTL global.
+                                        </p>
+                                    </div>
+                                </div>
+                                <Switch id="api-v1-cache-switch" checked={data.is_api_v1_cache_enabled} onCheckedChange={(checked) => setData('is_api_v1_cache_enabled', checked)} />
                             </div>
                         </CardContent>
 

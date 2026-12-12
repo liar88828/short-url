@@ -18,6 +18,9 @@ import type { ItemShort } from '@/types';
 import { useSandboxStore } from '@/stores/use-sandbox-store';
 import type { HttpMethod } from '@/stores/use-sandbox-store';
 import GenerateSchemaModal from './sandbox-generate-schema-modal';
+import { EndpointCombobox } from './endpoint-combobox';
+import { ShortCodeCombobox } from './short-code-combobox';
+import { ShortUrlCombobox } from './short-url-combobox';
 import { Input } from '@/components/ui/input';
 
 const nowMs = (): number => performance.now();
@@ -246,18 +249,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                 <Label htmlFor="preset-select" className="text-xs whitespace-nowrap text-muted-foreground">
                                     Pilih Short URL:
                                 </Label>
-                                <select
-                                    id="preset-select"
-                                    value={selectedItemId}
-                                    onChange={(e) => selectPreset(e.target.value)}
-                                    className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium shadow-xs ring-offset-background focus:ring-2 focus:ring-primary focus:outline-none"
-                                >
-                                    {itemShorts.map((item) => (
-                                        <option key={item.id} value={item.id.toString()}>
-                                            /{item.short_url} &mdash; {item.short_name}
-                                        </option>
-                                    ))}
-                                </select>
+                                <ShortUrlCombobox id="preset-select" items={itemShorts} selectedId={selectedItemId} onSelect={selectPreset} />
                             </div>
                             {selectedItem && (
                                 <Button variant="outline" size="sm" className="h-9 text-xs" asChild>
@@ -341,49 +333,18 @@ export default function Sandbox({ itemShorts }: Props) {
                                     </Select>
 
                                     {/* Path & Sub-path Input */}
-                                    <Input value={shortCode} onChange={(e) => setShortCode(e.target.value)} placeholder="short_code" title="Short code" />
+                                    <ShortCodeCombobox items={itemShorts} shortCode={shortCode} onInputChange={setShortCode} onSelectItem={selectPreset} />
                                     <Input
                                         type="text"
                                         value={subPath}
                                         onChange={(e) => setSubPath(e.target.value)}
                                         placeholder="sub-path?query=1"
-                                        className="flex-1 bg-transparent px-1 font-mono text-xs text-foreground focus:outline-none"
+                                        className="font-mono text-xs"
                                         title="Sub-path atau query opsional"
                                     />
 
-                                    {/* Select Endpoint Dropdown */}
-                                    {availableEndpoints.length > 0 && (
-                                        <Select
-                                            value={selectedEndpointValue}
-                                            onValueChange={(val) => {
-                                                if (!val) return;
-
-                                                const idx = parseInt(val, 10);
-                                                const ep = availableEndpoints[idx];
-
-                                                if (ep) {
-                                                    handleSelectEndpoint(ep.sub_path, ep.method);
-                                                }
-                                            }}
-                                        >
-                                            <SelectTrigger className="w-full" title="Pilih endpoint yang sudah terdaftar di schema / whitelist">
-                                                <SelectValue placeholder={`Pilih Endpoint (${availableEndpoints.length})...`} />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {availableEndpoints.map((ep, idx) => {
-                                                    return (
-                                                        <SelectItem key={`${ep.method}-${ep.sub_path}-${idx}`} value={String(idx)} className="text-xs">
-                                                            <div className="flex items-center gap-1.5 truncate">
-                                                                <span className="font-mono text-[11px] font-semibold">[{ep.method}]</span>
-                                                                <span>/{ep.sub_path || '(root)'}</span>
-                                                                {ep.label && <span className="truncate text-muted-foreground">— {ep.label}</span>}
-                                                            </div>
-                                                        </SelectItem>
-                                                    );
-                                                })}
-                                            </SelectContent>
-                                        </Select>
-                                    )}
+                                    {/* Select Endpoint Combobox */}
+                                    {availableEndpoints.length > 0 && <EndpointCombobox endpoints={availableEndpoints} selectedValue={selectedEndpointValue} onSelect={handleSelectEndpoint} />}
 
                                     {/* Send Buttons */}
                                     {activeEndpointSchema?.is_cache ? (

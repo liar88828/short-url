@@ -260,8 +260,8 @@ export const useSandboxStore = create<SandboxState & SandboxActions>((set, get) 
         const { method, token, requestBody } = get();
         const fullRequestUrl = get().getFullRequestUrl(origin);
 
-        return `curl -X ${method} "${fullRequestUrl}" \\\n  -H "Authorization: Bearer ${token}"${
-            ['POST', 'PUT', 'PATCH'].includes(method) && requestBody ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${requestBody.replace(/'/g, "'\\''")}'` : ''
+        return `curl -X ${method} "${fullRequestUrl}" -H "Authorization: Bearer ${token}"${
+            ['POST', 'PUT', 'PATCH'].includes(method) && requestBody ? ` -H "Content-Type: application/json" -d '${requestBody.replace(/'/g, "'\\''")}'` : ''
         }`;
     },
 }));
