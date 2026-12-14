@@ -14,6 +14,7 @@ class FindTestCommand extends Command
     {--path=tests : Directory to search for tests} 
     {--scan=* : Directories to scan for methods (default: Http/Controllers, Http/Services)}
     {--empty : Only show methods that have NO test coverage}
+    {--error : Only include test files whose namespace contains Error}
     {--exceptTest=* : Exclude test files whose namespace contains given string(s), e.g. ErrorTest}';
 
     protected $description = 'Find unit test methods that call a given method, or scan all Controllers/Services for test coverage';
@@ -167,6 +168,7 @@ class FindTestCommand extends Command
         }
 
         $exceptNamespaces = $this->option('exceptTest');
+        $errorOnly = (bool) $this->option('error');
 
         $finder = (new Finder)->files()->in($testPath)->name('*.php');
 
@@ -174,6 +176,10 @@ class FindTestCommand extends Command
             $content = $file->getContents();
 
             if (! str_contains($content, "->{$method}(")) {
+                continue;
+            }
+
+            if ($errorOnly && ! $this->namespaceMatches($content, ['Error'])) {
                 continue;
             }
 
