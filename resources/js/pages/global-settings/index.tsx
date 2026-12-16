@@ -3,6 +3,7 @@ import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, Sa
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
+import { EvaInput } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaSwitch } from '@/components/evangelion/switch';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
@@ -332,7 +333,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                     </div>
 
                                     <div className="flex items-center gap-2">
-                                        <input
+                                        <EvaInput
                                             id="global-cache-ttl"
                                             type="number"
                                             min={1}
@@ -340,7 +341,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             disabled={!data.is_cache_enabled}
                                             onChange={(e) => handleAmountChange(e.target.value)}
                                             onBlur={handleAmountBlur}
-                                            className="eu-input h-9 w-28 px-3 font-mono text-sm"
+                                            className="w-28 font-mono text-sm"
                                         />
                                         <EvaSelect value={unit} disabled={!data.is_cache_enabled} onValueChange={(val) => handleUnitChange(val as TimeUnit)}>
                                             <EvaSelectTrigger className="w-32 text-xs">
@@ -484,7 +485,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                     </div>
 
                                     <div className="flex items-center gap-2">
-                                        <input
+                                        <EvaInput
                                             id="api-v1-cache-ttl"
                                             type="number"
                                             min={1}
@@ -492,7 +493,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             disabled={!data.is_api_v1_cache_enabled}
                                             onChange={(e) => handleApiV1AmountChange(e.target.value)}
                                             onBlur={handleApiV1AmountBlur}
-                                            className="eu-input h-9 w-28 px-3 font-mono text-sm"
+                                            className="w-28 font-mono text-sm"
                                         />
                                         <EvaSelect value={apiV1Unit} disabled={!data.is_api_v1_cache_enabled} onValueChange={(val) => handleApiV1UnitChange(val as TimeUnit)}>
                                             <EvaSelectTrigger className="w-32 text-xs">
@@ -564,7 +565,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             <Label htmlFor="api-v1-block-max-errors" className="text-xs font-semibold">
                                                 Batas Error (Limit)
                                             </Label>
-                                            <input
+                                            <EvaInput
                                                 id="api-v1-block-max-errors"
                                                 type="number"
                                                 min={1}
@@ -572,7 +573,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                 value={data.api_v1_block_max_errors}
                                                 disabled={!data.is_api_v1_block_enabled}
                                                 onChange={(e) => setData('api_v1_block_max_errors', Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-                                                className="eu-input h-9 px-3 font-mono text-sm"
+                                                className="font-mono text-sm"
                                             />
                                             <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
                                                 Blokir setelah {data.api_v1_block_max_errors}x error 4xx/5xx
@@ -595,7 +596,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <input
+                                                <EvaInput
                                                     id="api-v1-block-duration"
                                                     type="number"
                                                     min={1}
@@ -603,7 +604,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                     disabled={!data.is_api_v1_block_enabled}
                                                     onChange={(e) => handleBlockAmountChange(e.target.value)}
                                                     onBlur={handleBlockAmountBlur}
-                                                    className="eu-input h-9 w-24 px-3 font-mono text-sm"
+                                                    className="w-24 font-mono text-sm"
                                                 />
                                                 <EvaSelect value={blockUnit} disabled={!data.is_api_v1_block_enabled} onValueChange={(val) => handleBlockUnitChange(val as TimeUnit)}>
                                                     <EvaSelectTrigger className="w-28 text-xs">
@@ -696,7 +697,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             <DatabaseIcon className="size-3.5" style={{ color: 'var(--eu-blue)' }} />
                                             Batas Retensi Trace
                                         </Label>
-                                        <input
+                                        <EvaInput
                                             id="obs-trace-retention"
                                             type="number"
                                             min={100}
@@ -710,7 +711,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                     setData('observability_trace_retention_limit', parsed);
                                                 }
                                             }}
-                                            className="eu-input h-9 px-3 font-mono text-sm"
+                                            className="font-mono text-sm"
                                         />
                                         <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
                                             Maksimal {data.observability_trace_retention_limit} trace terbaru yang disimpan (100–50.000).
@@ -727,7 +728,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             <ClockIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
                                             Ambang Slow Query SQL (ms)
                                         </Label>
-                                        <input
+                                        <EvaInput
                                             id="obs-slow-query"
                                             type="number"
                                             min={1}
@@ -741,7 +742,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                     setData('observability_slow_query_ms', parsed);
                                                 }
                                             }}
-                                            className="eu-input h-9 px-3 font-mono text-sm"
+                                            className="font-mono text-sm"
                                         />
                                         <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
                                             Tandai query SQL ≥ {data.observability_slow_query_ms} ms sebagai warning di waterfall.
@@ -795,7 +796,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             {formatTtlSummary(data.observability_metrics_snapshot_interval_seconds)}
                                         </span>
                                     </div>
-                                    <input
+                                    <EvaInput
                                         id="obs-snapshot-interval"
                                         type="number"
                                         min={10}
@@ -809,7 +810,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                 setData('observability_metrics_snapshot_interval_seconds', parsed);
                                             }
                                         }}
-                                        className="eu-input h-9 px-3 font-mono text-sm"
+                                        className="font-mono text-sm"
                                     />
                                     <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
                                         Minimal 10 detik, maksimal 3600 detik (1 jam).

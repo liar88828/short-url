@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { destroy, index } from '@/actions/App/Http/Controllers/SsoGroupController';
 import { index as ssoUsersIndex } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaPagination } from '@/components/evangelion/pagination';
 import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { playSfx } from '@/components/evangelion/sfx';
@@ -140,10 +141,7 @@ export default function SsoGroupsIndex({ groups, filters, applications }: Props)
                             <span>entries</span>
                         </div>
 
-                        <div className="relative w-full max-w-xs">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search groups..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
-                        </div>
+                        <EvaInputSearch containerClassName="max-w-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search groups..." />
 
                         <div className="flex justify-end">
                             <button type="button" className="eu-btn" data-variant="primary" onClick={openCreateDialog}>

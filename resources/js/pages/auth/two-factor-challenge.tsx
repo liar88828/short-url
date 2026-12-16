@@ -77,13 +77,15 @@ export default function TwoFactorChallenge() {
 
                             <div className="text-center text-sm text-muted-foreground">
                                 <span>or you can </span>
-                                <button
+                                <EvaButton
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    variant="monolith"
+                                    size="sm"
+                                    className="h-auto border-0 bg-transparent px-1 py-0 text-sm underline underline-offset-4"
                                     onClick={() => toggleRecoveryMode(clearErrors)}
                                 >
                                     {authConfigContent.toggleText}
-                                </button>
+                                </EvaButton>
                             </div>
                         </>
                     )}

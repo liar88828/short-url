@@ -1,5 +1,6 @@
 import React from 'react';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaTextarea } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { useSandboxSchemaJsonStore } from '@/stores/use-sandbox-schema-json-store';
@@ -20,14 +21,7 @@ export const SandboxSchemaTab: React.FC = () => {
                     <CopyButton text={generatedSchemaJson} label="Salin Schema" />
                 </div>
             </div>
-            <textarea
-                id="schema-editor"
-                rows={12}
-                value={generatedSchemaJson}
-                onChange={(e) => setGeneratedSchemaJson(e.target.value)}
-                className="rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-zinc-900"
-                placeholder="{}"
-            />
+            <EvaTextarea id="schema-editor" rows={12} value={generatedSchemaJson} onChange={(e) => setGeneratedSchemaJson(e.target.value)} className="leading-relaxed" placeholder="{}" />
             <p className="text-[11px] text-muted-foreground">Skema ini otomatis dihasilkan berdasarkan tipe data respons API asli. Anda dapat menyesuaikannya sebelum menyimpan.</p>
         </div>
     );

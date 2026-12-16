@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeftIcon, ClockIcon, GlobeIcon, HistoryIcon, LayersIcon, PencilIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TrashIcon } from 'lucide-react';
+import { ArrowLeftIcon, ClockIcon, GlobeIcon, HistoryIcon, LayersIcon, PencilIcon, RefreshCwIcon, SparklesIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { destroyLog, edit as itemEdit, logs as logsAction, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
@@ -8,6 +8,7 @@ import { CopyButton } from '@/components/copy-button';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Pagination } from '@/components/pagination';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { dashboard } from '@/routes';
@@ -201,15 +202,12 @@ export default function ItemShortLogs({ itemShort, logs, filters, stats }: Props
 
                 {/* Filter Toolbar */}
                 <form onSubmit={handleApplyFilter} className="flex flex-wrap items-center gap-3 p-3.5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
-                    <div className="relative min-w-[220px] flex-1">
-                        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                        <input
-                            placeholder="Cari sub path, request path, IP, atau alasan..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="eu-input h-9 w-full pr-3 pl-9 text-xs"
-                        />
-                    </div>
+                    <EvaInputSearch
+                        containerClassName="min-w-[220px] flex-1"
+                        placeholder="Cari sub path, request path, IP, atau alasan..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
 
                     <EvaSelect value={method || 'ALL'} onValueChange={(val) => setMethod(val === 'ALL' ? '' : val)}>
                         <EvaSelectTrigger className="h-9 w-full text-xs sm:w-[140px]">

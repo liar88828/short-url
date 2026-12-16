@@ -1,4 +1,5 @@
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaTextarea } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { CodeIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -47,13 +48,13 @@ export function SandboxRequestBody({ requestBody, setRequestBody, className = ''
                     </EvaButton>
                 </div>
             </div>
-            <textarea
+            <EvaTextarea
                 id="req-body"
                 rows={8}
                 disabled={disabled}
                 value={requestBody}
                 onChange={(e) => setRequestBody(e.target.value)}
-                className="min-h-[140px] resize-y rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed focus:ring-2 focus:ring-primary focus:outline-none"
+                className="min-h-[140px] resize-y leading-relaxed"
                 placeholder="{}"
             />
         </div>

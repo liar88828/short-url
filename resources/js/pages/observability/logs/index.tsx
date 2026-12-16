@@ -8,6 +8,8 @@ import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
 import { Pagination } from '@/components/pagination';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaSwitch } from '@/components/evangelion/switch';
 import { Label } from '@/components/ui/label';
@@ -351,27 +353,28 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                         Search Message, Context, or Stack Trace
                                     </Label>
                                     <div className="relative">
-                                        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                                        <input
+                                        <EvaInputSearch
                                             id="log-search-input"
                                             value={search}
                                             onChange={(e) => setSearch(e.target.value)}
                                             placeholder="Cari pesan log, stack trace, atau context..."
-                                            className="eu-input h-9 w-full pr-8 pl-9 text-xs"
+                                            className="pr-8"
                                         />
                                         {search !== '' && (
-                                            <button
+                                            <EvaButton
                                                 type="button"
+                                                variant="monolith"
+                                                size="icon"
                                                 aria-label="Clear search"
                                                 onClick={() => {
                                                     setSearch('');
                                                     navigateWithParams({ search: undefined, page: 1 });
                                                 }}
-                                                className="absolute top-1/2 right-2.5 -translate-y-1/2"
+                                                className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 border-0 bg-transparent"
                                                 style={{ color: 'var(--eu-muted)' }}
                                             >
                                                 <XIcon className="size-3.5" />
-                                            </button>
+                                            </EvaButton>
                                         )}
                                     </div>
                                 </div>
@@ -520,15 +523,7 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                     </EvaSelect>
                                 </div>
 
-                                <div className="relative flex-1">
-                                    <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                                    <input
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Cari path, short URL, IP, atau failure reason..."
-                                        className="eu-input h-9 w-full pr-3 pl-9 text-xs"
-                                    />
-                                </div>
+                                <EvaInputSearch containerClassName="flex-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari path, short URL, IP, atau failure reason..." />
 
                                 <button type="submit" className="eu-btn" data-variant="primary">
                                     Filter
@@ -631,10 +626,7 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                     </EvaSelect>
                                 </div>
 
-                                <div className="relative flex-1">
-                                    <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                                    <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari aplikasi SSO atau IP..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
-                                </div>
+                                <EvaInputSearch containerClassName="flex-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari aplikasi SSO atau IP..." />
 
                                 <button type="submit" className="eu-btn" data-variant="primary">
                                     Filter

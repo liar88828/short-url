@@ -175,6 +175,32 @@ class ScanEvaComponentsCommand extends Command
             $imports['raw-textarea'] = '<textarea> -> @eva/input (EvaTextarea)';
         }
 
+        if (preg_match_all('/<input\b([\s\S]{0,400}?)\/?>/', $content, $inputMatches) > 0) {
+            foreach ($inputMatches[1] as $attrs) {
+                if (preg_match('/type=["\']hidden["\']|\bsr-only\b|\beu-input\b/', $attrs) !== 1) {
+                    $imports['raw-input'] = '<input> -> @eva/input (EvaInput)';
+                    break;
+                }
+            }
+        }
+
+        if (preg_match_all('/<button\b([\s\S]{0,400}?)>/', $content, $buttonMatches) > 0) {
+            foreach ($buttonMatches[1] as $attrs) {
+                if (preg_match('/\beu-(?:btn|badge|tab|check|radio|seg)\b/', $attrs) !== 1) {
+                    $imports['raw-button'] = '<button> -> @eva/button (EvaButton)';
+                    break;
+                }
+            }
+        }
+
+        if (preg_match('/<select\b/', $content) === 1) {
+            $imports['raw-select'] = '<select> -> @eva/select (EvaSelect)';
+        }
+
+        if (preg_match('/<table\b/', $content) === 1) {
+            $imports['raw-table'] = '<table> -> @eva/table (EvaTable)';
+        }
+
         return array_values($imports);
     }
 }

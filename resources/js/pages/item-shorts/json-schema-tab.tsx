@@ -1,4 +1,5 @@
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaTextarea } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { FileCodeIcon, SparklesIcon } from 'lucide-react';
@@ -26,11 +27,11 @@ export function JsonSchemaTab({ className = '' }: JsonSchemaTabProps) {
                     <CopyButton text={generatedSchemaJson} label="Salin Schema" />
                 </div>
             </div>
-            <textarea
+            <EvaTextarea
                 value={generatedSchemaJson}
                 onChange={(e) => setGeneratedSchemaJson(e.target.value)}
                 rows={14}
-                className="w-full rounded-lg border bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200 focus:ring-1 focus:ring-primary focus:outline-none dark:bg-zinc-900"
+                className="leading-relaxed"
                 placeholder='{\n  "$schema": "http://json-schema.org/draft-07/schema#",\n  ...\n}'
             />
             <p className="text-[11px] text-muted-foreground">Schema ini otomatis mendeteksi tipe data, properti required, pola format (email, uuid, date-time, uri, ip), dan struktur array item.</p>

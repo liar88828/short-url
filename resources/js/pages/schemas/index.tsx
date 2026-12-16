@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { CheckCircle2Icon, ClockIcon, ExternalLinkIcon, FileCodeIcon, FlaskConicalIcon, GlobeIcon, HistoryIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon, UserCheckIcon } from 'lucide-react';
+import { CheckCircle2Icon, ClockIcon, ExternalLinkIcon, FileCodeIcon, FlaskConicalIcon, GlobeIcon, HistoryIcon, PencilIcon, PlusIcon, TrashIcon, UserCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
@@ -9,6 +9,7 @@ import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Pagination } from '@/components/pagination';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { useDebounceInertia } from '@/hooks/use-debounce-inertia';
@@ -179,15 +180,12 @@ export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Pr
 
                 {/* Filter Toolbar */}
                 <form onSubmit={handleApplyFilter} className="flex flex-wrap items-center gap-3 p-3.5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
-                    <div className="relative min-w-[220px] flex-1">
-                        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                        <input
-                            placeholder="Cari sub path, label, catatan, atau nama short URL..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="eu-input h-9 w-full pr-3 pl-9 text-xs"
-                        />
-                    </div>
+                    <EvaInputSearch
+                        containerClassName="min-w-[220px] flex-1"
+                        placeholder="Cari sub path, label, catatan, atau nama short URL..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
 
                     <EvaSelect value={method || 'ALL'} onValueChange={(val) => setMethod(val === 'ALL' ? '' : val)}>
                         <EvaSelectTrigger className="h-9 w-full text-xs sm:w-[150px]">

@@ -4,7 +4,7 @@ import type { ItemShort, SchemaPayload } from '@/types';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
-import { EvaInput } from '@/components/evangelion/input';
+import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
@@ -386,12 +386,12 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                         </EvaButton>
                                     </div>
                                 </div>
-                                <textarea
+                                <EvaTextarea
                                     value={schemaInput}
                                     onChange={(e) => setSchemaInput(e.target.value)}
                                     rows={6}
                                     placeholder='{\n  "type": "object",\n  "properties": {\n    "status": { "type": "string" },\n    "data": { "type": "array" }\n  }\n}'
-                                    className="w-full rounded-lg border bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200 focus:ring-1 focus:ring-primary focus:outline-none dark:bg-zinc-900"
+                                    className="leading-relaxed"
                                 />
                             </div>
 

@@ -91,6 +91,7 @@ function ComboboxInput({
 
 function ComboboxContent({
   className,
+  style,
   side = "bottom",
   sideOffset = 6,
   align = "start",
@@ -112,15 +113,31 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className="isolate z-50"
+        className="pointer-events-auto isolate z-50"
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
+          data-theme="amber"
           data-chips={!!anchor}
           className={cn(
-            "group/combobox-content relative max-h-96 w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "group/combobox-content relative max-h-96 w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-none border shadow-md duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
+          style={
+            {
+              "--eu-bg": "#060405",
+              "--eu-surface": "#0b0607",
+              "--eu-accent": "#f08724",
+              "--eu-accent-ink": "#060405",
+              "--eu-border": "rgba(240, 135, 36, 0.5)",
+              "--eu-ink": "#f4e8dc",
+              "--eu-muted": "rgba(244, 232, 220, 0.62)",
+              backgroundColor: "var(--eu-surface, #0b0607)",
+              borderColor: "var(--eu-accent, #f08724)",
+              color: "var(--eu-ink, #f4e8dc)",
+              ...(typeof style === "object" && style !== null ? style : undefined),
+            } as React.CSSProperties
+          }
           {...props}
         />
       </ComboboxPrimitive.Positioner>

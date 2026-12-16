@@ -4,6 +4,7 @@ import { index, create, edit, destroy } from '@/actions/App/Http/Controllers/Mas
 import { dashboard } from '@/routes';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { DetailModal } from './detail-modal';
 import type { ShortUrl } from './detail-modal';
 import { PlusIcon, PencilIcon, TrashIcon, LinkIcon, ClockIcon, EyeIcon } from 'lucide-react';
@@ -52,41 +53,41 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                 {/* Table */}
                 <div className="rounded-xl border">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b bg-muted/50">
-                                    <th className="px-4 py-3 text-left font-medium">Nama</th>
-                                    <th className="px-4 py-3 text-left font-medium">Short Code</th>
-                                    <th className="px-4 py-3 text-left font-medium">Original URL</th>
-                                    <th className="px-4 py-3 text-left font-medium">Status</th>
-                                    <th className="px-4 py-3 text-left font-medium">Expires</th>
-                                    <th className="px-4 py-3 text-right font-medium">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y">
+                        <EvaTable className="w-full text-sm">
+                            <EvaTableHeader>
+                                <EvaTableRow className="border-b bg-muted/50">
+                                    <EvaTableHead className="px-4 py-3 text-left font-medium">Nama</EvaTableHead>
+                                    <EvaTableHead className="px-4 py-3 text-left font-medium">Short Code</EvaTableHead>
+                                    <EvaTableHead className="px-4 py-3 text-left font-medium">Original URL</EvaTableHead>
+                                    <EvaTableHead className="px-4 py-3 text-left font-medium">Status</EvaTableHead>
+                                    <EvaTableHead className="px-4 py-3 text-left font-medium">Expires</EvaTableHead>
+                                    <EvaTableHead className="px-4 py-3 text-right font-medium">Aksi</EvaTableHead>
+                                </EvaTableRow>
+                            </EvaTableHeader>
+                            <EvaTableBody className="divide-y">
                                 {shortUrls.data.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                                    <EvaTableRow>
+                                        <EvaTableCell colSpan={6} className="py-12 text-center text-muted-foreground">
                                             <LinkIcon className="mx-auto mb-3 h-8 w-8 opacity-40" />
                                             Belum ada Short URL. Buat yang pertama!
-                                        </td>
-                                    </tr>
+                                        </EvaTableCell>
+                                    </EvaTableRow>
                                 ) : (
                                     shortUrls.data.map((shortUrl) => (
-                                        <tr key={shortUrl.id} className="transition-colors hover:bg-muted/30">
-                                            <td className="px-4 py-3 font-medium">{shortUrl.name}</td>
-                                            <td className="px-4 py-3">
+                                        <EvaTableRow key={shortUrl.id} className="transition-colors hover:bg-muted/30">
+                                            <EvaTableCell className="px-4 py-3 font-medium">{shortUrl.name}</EvaTableCell>
+                                            <EvaTableCell className="px-4 py-3">
                                                 <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/{shortUrl.short_code}</code>
-                                            </td>
-                                            <td className="max-w-xs px-4 py-3">
+                                            </EvaTableCell>
+                                            <EvaTableCell className="max-w-xs px-4 py-3">
                                                 <span className="block truncate text-xs text-muted-foreground" title={shortUrl.original_url}>
                                                     {shortUrl.original_url}
                                                 </span>
-                                            </td>
-                                            <td className="px-4 py-3">
+                                            </EvaTableCell>
+                                            <EvaTableCell className="px-4 py-3">
                                                 {isExpired(shortUrl.expired_at) ? <EvaBadge variant="emergency">Expired</EvaBadge> : <EvaBadge variant="mint">Active</EvaBadge>}
-                                            </td>
-                                            <td className="px-4 py-3">
+                                            </EvaTableCell>
+                                            <EvaTableCell className="px-4 py-3">
                                                 {shortUrl.expired_at ? (
                                                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
                                                         <ClockIcon className="h-3 w-3" />
@@ -99,8 +100,8 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                                                 ) : (
                                                     <span className="text-xs text-muted-foreground">—</span>
                                                 )}
-                                            </td>
-                                            <td className="px-4 py-3 text-right">
+                                            </EvaTableCell>
+                                            <EvaTableCell className="px-4 py-3 text-right">
                                                 <div className="flex items-center justify-end gap-2">
                                                     <EvaButton variant="monolith" size="sm" title="Lihat detail" onClick={() => setSelectedShortUrl(shortUrl)}>
                                                         <EyeIcon className="h-4 w-4" />
@@ -115,12 +116,12 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                                                         <TrashIcon className="h-4 w-4" />
                                                     </EvaButton>
                                                 </div>
-                                            </td>
-                                        </tr>
+                                            </EvaTableCell>
+                                        </EvaTableRow>
                                     ))
                                 )}
-                            </tbody>
-                        </table>
+                            </EvaTableBody>
+                        </EvaTable>
                     </div>
 
                     {/* Pagination */}

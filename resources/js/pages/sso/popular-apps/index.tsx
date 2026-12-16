@@ -1,11 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { Calendar, ChevronDown, Download, ExternalLink, Layers, RefreshCw, Search } from 'lucide-react';
+import { Calendar, ChevronDown, Download, ExternalLink, Layers, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { exportMethod, index } from '@/actions/App/Http/Controllers/SsoPopularAppsController';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaInput, EvaInputSearch } from '@/components/evangelion/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 
@@ -273,9 +274,21 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
                             }}
                         >
                             <Calendar className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
-                            <input type="date" value={fromDate} onChange={(e) => handleDateApply(e.target.value, toDate)} className="bg-transparent outline-none" aria-label="Dari tanggal" />
+                            <EvaInput
+                                type="date"
+                                value={fromDate}
+                                onChange={(e) => handleDateApply(e.target.value, toDate)}
+                                className="h-auto w-auto border-0 bg-transparent p-0 text-xs"
+                                aria-label="Dari tanggal"
+                            />
                             <span style={{ color: 'var(--eu-muted)' }}>-</span>
-                            <input type="date" value={toDate} onChange={(e) => handleDateApply(fromDate, e.target.value)} className="bg-transparent outline-none" aria-label="Sampai tanggal" />
+                            <EvaInput
+                                type="date"
+                                value={toDate}
+                                onChange={(e) => handleDateApply(fromDate, e.target.value)}
+                                className="h-auto w-auto border-0 bg-transparent p-0 text-xs"
+                                aria-label="Sampai tanggal"
+                            />
                         </div>
                     </div>
 
@@ -419,10 +432,7 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
                             </p>
                         </div>
 
-                        <div className="relative w-full max-w-xs">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama aplikasi..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
-                        </div>
+                        <EvaInputSearch containerClassName="max-w-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama aplikasi..." />
                     </div>
 
                     <EvaTable>

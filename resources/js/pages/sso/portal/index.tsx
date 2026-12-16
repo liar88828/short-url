@@ -1,11 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { AppWindow, ExternalLink, Info, LayoutGrid, MoreHorizontal, Pencil, Search, Sparkles, Star } from 'lucide-react';
+import { AppWindow, ExternalLink, Info, LayoutGrid, MoreHorizontal, Pencil, Sparkles, Star } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { regenerateSecret } from '@/actions/App/Http/Controllers/SsoClientController';
 import { index, toggleFavorite } from '@/actions/App/Http/Controllers/SsoPortalController';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -247,15 +248,13 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                         <label htmlFor={searchInputId} className="sr-only">
                             Cari aplikasi
                         </label>
-                        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} aria-hidden="true" />
-                        <input
+                        <EvaInputSearch
                             id={searchInputId}
-                            type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari Aplikasi ..."
                             autoComplete="off"
-                            className="eu-input h-11 w-full pr-4 pl-11 text-sm"
+                            className="h-11 pr-4 text-sm"
                         />
                     </div>
                 </header>

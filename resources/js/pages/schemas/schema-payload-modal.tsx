@@ -4,7 +4,9 @@ import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/Sche
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
-import { EvaInput } from '@/components/evangelion/input';
+import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { inferJsonSchema } from '@/lib/json-schema';
@@ -144,140 +146,119 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                         <Label htmlFor="modal-method-select" className="text-[11px] font-semibold text-muted-foreground uppercase">
                             HTTP Method
                         </Label>
-                        <select
-                            id="modal-method-select"
-                            value={method}
-                            onChange={(e) => setMethod(e.target.value as HttpMethod)}
-                            className="h-8 rounded-md border border-input bg-background px-2 text-xs font-semibold shadow-xs focus:ring-2 focus:ring-primary focus:outline-none"
-                        >
-                            <option value="GET">GET</option>
-                            <option value="POST">POST</option>
-                            <option value="PUT">PUT</option>
-                            <option value="PATCH">PATCH</option>
-                            <option value="DELETE">DELETE</option>
-                        </select>
+                        <EvaSelect value={method} onValueChange={(v) => setMethod(v as HttpMethod)}>
+                            <EvaSelectTrigger id="modal-method-select" className="h-8 text-xs font-semibold">
+                                <EvaSelectValue />
+                            </EvaSelectTrigger>
+                            <EvaSelectContent>
+                                <EvaSelectItem value="GET">GET</EvaSelectItem>
+                                <EvaSelectItem value="POST">POST</EvaSelectItem>
+                                <EvaSelectItem value="PUT">PUT</EvaSelectItem>
+                                <EvaSelectItem value="PATCH">PATCH</EvaSelectItem>
+                                <EvaSelectItem value="DELETE">DELETE</EvaSelectItem>
+                            </EvaSelectContent>
+                        </EvaSelect>
                     </div>
 
                     <div className="flex flex-col gap-1 sm:col-span-9">
                         <Label htmlFor="modal-subpath-input" className="text-[11px] font-semibold text-muted-foreground uppercase">
                             Sub Path Endpoint (opsional)
                         </Label>
-                        <div className="flex h-8 items-center rounded-md border bg-background px-3 text-xs shadow-xs">
+                        <div className="flex h-8 items-center border border-[var(--eu-border)] bg-[var(--eu-bg)] px-3 text-xs">
                             <span className="font-mono text-xs text-muted-foreground select-none">/{itemShort.short_url}/</span>
-                            <input
+                            <EvaInput
                                 id="modal-subpath-input"
                                 type="text"
                                 value={subPath}
                                 onChange={(e) => setSubPath(e.target.value)}
                                 placeholder="master-program-studi"
-                                className="flex-1 bg-transparent px-1 font-mono text-xs text-foreground focus:outline-none"
+                                className="h-7 flex-1 border-0 bg-transparent px-1 font-mono text-xs"
                             />
                         </div>
                     </div>
                 </div>
 
-                {/* Tabs */}
-                <div className="mt-1 flex gap-4 border-b text-sm">
-                    <button
-                        type="button"
-                        onClick={() => setSchemaTab('schema')}
-                        className={`flex items-center gap-1.5 border-b-2 pb-2.5 text-xs font-medium transition-colors ${
-                            schemaTab === 'schema' ? 'border-primary font-semibold text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
-                        }`}
-                    >
-                        <FileCodeIcon className="h-3.5 w-3.5" />
-                        1. Inferred JSON Schema
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setSchemaTab('settings')}
-                        className={`flex items-center gap-1.5 border-b-2 pb-2.5 text-xs font-medium transition-colors ${
-                            schemaTab === 'settings' ? 'border-primary font-semibold text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
-                        }`}
-                    >
-                        <Settings2Icon className="h-3.5 w-3.5" />
-                        2. Validasi &amp; Pengaturan
-                    </button>
-                </div>
+                <Tabs value={schemaTab} onValueChange={(v) => setSchemaTab(v as 'schema' | 'settings')} className="mt-1">
+                    <TabsList>
+                        <TabsTab value="schema" className="flex items-center gap-1.5 text-xs">
+                            <FileCodeIcon className="h-3.5 w-3.5" />
+                            1. Inferred JSON Schema
+                        </TabsTab>
+                        <TabsTab value="settings" className="flex items-center gap-1.5 text-xs">
+                            <Settings2Icon className="h-3.5 w-3.5" />
+                            2. Validasi &amp; Pengaturan
+                        </TabsTab>
+                    </TabsList>
 
-                {/* Tab 1: JSON Schema */}
-                {schemaTab === 'schema' && (
-                    <div className="flex flex-col gap-2 pt-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Label htmlFor="modal-schema-json" className="text-xs text-muted-foreground">
-                                Format JSON Schema (Draft-07):
-                            </Label>
-                            <div className="flex items-center gap-2">
-                                <EvaButton
-                                    type="button"
-                                    variant="monolith"
-                                    size="sm"
-                                    className="h-6 text-xs"
-                                    onClick={() => {
-                                        try {
-                                            setSchemaJson(JSON.stringify(JSON.parse(schemaJson), null, 2));
-                                        } catch {
-                                            toast.error('JSON Schema tidak valid');
-                                        }
-                                    }}
-                                >
-                                    Format JSON
-                                </EvaButton>
-                                <CopyButton text={schemaJson} label="Salin Schema" />
+                    <TabsPanel value="schema">
+                        <div className="flex flex-col gap-2 pt-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label htmlFor="modal-schema-json" className="text-xs text-muted-foreground">
+                                    Format JSON Schema (Draft-07):
+                                </Label>
+                                <div className="flex items-center gap-2">
+                                    <EvaButton
+                                        type="button"
+                                        variant="monolith"
+                                        size="sm"
+                                        className="h-6 text-xs"
+                                        onClick={() => {
+                                            try {
+                                                setSchemaJson(JSON.stringify(JSON.parse(schemaJson), null, 2));
+                                            } catch {
+                                                toast.error('JSON Schema tidak valid');
+                                            }
+                                        }}
+                                    >
+                                        Format JSON
+                                    </EvaButton>
+                                    <CopyButton text={schemaJson} label="Salin Schema" />
+                                </div>
+                            </div>
+                            <EvaTextarea id="modal-schema-json" rows={11} value={schemaJson} onChange={(e) => setSchemaJson(e.target.value)} className="leading-relaxed" placeholder="{}" />
+                            <div className="flex items-center justify-between pt-1">
+                                <p className="text-[11px] text-muted-foreground">Mendefinisikan bentuk, field, dan tipe data dari payload respons API.</p>
                             </div>
                         </div>
-                        <textarea
-                            id="modal-schema-json"
-                            rows={11}
-                            value={schemaJson}
-                            onChange={(e) => setSchemaJson(e.target.value)}
-                            className="rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200 focus:ring-2 focus:ring-primary focus:outline-none dark:bg-zinc-900"
-                            placeholder="{}"
-                        />
-                        <div className="flex items-center justify-between pt-1">
-                            <p className="text-[11px] text-muted-foreground">Mendefinisikan bentuk, field, dan tipe data dari payload respons API.</p>
-                        </div>
-                    </div>
-                )}
+                    </TabsPanel>
 
-                {/* Tab 2: Settings */}
-                {schemaTab === 'settings' && (
-                    <div className="flex flex-col gap-4 pt-2">
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="modal-schema-title" className="text-xs">
-                                Label / Nama Endpoint
-                            </Label>
-                            <EvaInput id="modal-schema-title" type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: Master Program Studi" className="text-xs" />
-                        </div>
+                    <TabsPanel value="settings">
+                        <div className="flex flex-col gap-4 pt-2">
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="modal-schema-title" className="text-xs">
+                                    Label / Nama Endpoint
+                                </Label>
+                                <EvaInput id="modal-schema-title" type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: Master Program Studi" className="text-xs" />
+                            </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="modal-schema-desc" className="text-xs">
-                                Catatan / Dokumentasi Endpoint (Opsional)
-                            </Label>
-                            <textarea
-                                id="modal-schema-desc"
-                                rows={3}
-                                value={notes}
-                                onChange={(e) => setNotes(e.target.value)}
-                                className="rounded-md border bg-background p-2.5 text-xs focus:ring-2 focus:ring-primary focus:outline-none"
-                                placeholder="Catatan tambahan mengenai struktur data atau kondisi skema ini..."
-                            />
-                        </div>
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="modal-schema-desc" className="text-xs">
+                                    Catatan / Dokumentasi Endpoint (Opsional)
+                                </Label>
+                                <EvaTextarea
+                                    id="modal-schema-desc"
+                                    rows={3}
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                    placeholder="Catatan tambahan mengenai struktur data atau kondisi skema ini..."
+                                />
+                            </div>
 
-                        {/* Toggles */}
-                        <div className="flex flex-col gap-4 rounded-lg border bg-muted/20 p-4">
-                            <div className="flex items-start gap-3">
-                                <EvaCheckbox id="modal-toggle-validate" checked={isValidated} onCheckedChange={(checked) => setIsValidated(Boolean(checked))} className="mt-0.5" />
-                                <div className="flex flex-col">
-                                    <Label htmlFor="modal-toggle-validate" className="cursor-pointer text-xs font-semibold">
-                                        Validasi &amp; Setujui Skema Ini
-                                    </Label>
-                                    <span className="text-[11px] text-muted-foreground">Menandai skema ini sebagai tervalidasi resmi oleh akun admin Anda saat ini.</span>
+                            {/* Toggles */}
+                            <div className="flex flex-col gap-4 rounded-lg border bg-muted/20 p-4">
+                                <div className="flex items-start gap-3">
+                                    <EvaCheckbox id="modal-toggle-validate" checked={isValidated} onCheckedChange={(checked) => setIsValidated(Boolean(checked))} className="mt-0.5" />
+                                    <div className="flex flex-col">
+                                        <Label htmlFor="modal-toggle-validate" className="cursor-pointer text-xs font-semibold">
+                                            Validasi &amp; Setujui Skema Ini
+                                        </Label>
+                                        <span className="text-[11px] text-muted-foreground">Menandai skema ini sebagai tervalidasi resmi oleh akun admin Anda saat ini.</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    </TabsPanel>
+                </Tabs>
 
                 <EvaDialogFooter className="flex items-center justify-end gap-2 border-t pt-3">
                     <EvaButton type="button" variant="monolith" size="sm" onClick={() => handleClose(false)} disabled={saving}>

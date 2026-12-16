@@ -24,6 +24,7 @@ import { CopyButton } from '@/components/copy-button';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { isItemExpired, useItemShort } from '@/hooks/use-item-short';
@@ -197,17 +198,13 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                 {masterUrls.data.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-3 p-3.5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                         <div className="flex flex-1 flex-wrap items-center gap-2">
-                            <div className="relative w-full sm:max-w-xs">
-                                <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari master, URL, short name, kode..."
-                                    aria-label="Cari master atau short URL"
-                                    className="eu-input h-9 w-full pr-3 pl-9 text-xs"
-                                />
-                            </div>
+                            <EvaInputSearch
+                                containerClassName="sm:max-w-xs"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari master, URL, short name, kode..."
+                                aria-label="Cari master atau short URL"
+                            />
 
                             <EvaSelect value={masterFilter} onValueChange={setMasterFilter}>
                                 <EvaSelectTrigger className="w-full sm:w-48" aria-label="Filter Master URL">

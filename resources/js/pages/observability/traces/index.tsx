@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { DatabaseIcon, GlobeIcon, LayersIcon, RefreshCwIcon, SearchIcon, Trash2Icon } from 'lucide-react';
+import { DatabaseIcon, GlobeIcon, LayersIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
@@ -8,6 +8,7 @@ import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Pagination } from '@/components/pagination';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaSwitch } from '@/components/evangelion/switch';
 import type { PaginatedData } from '@/types';
@@ -188,15 +189,7 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
                         }}
                         className="flex flex-col gap-3 md:flex-row md:items-center"
                     >
-                        <div className="relative flex-1">
-                            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                            <input
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari Trace ID, path, route name, atau error..."
-                                className="eu-input h-9 w-full pr-3 pl-9 text-xs"
-                            />
-                        </div>
+                        <EvaInputSearch containerClassName="flex-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari Trace ID, path, route name, atau error..." />
 
                         <EvaSelect
                             value={service}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
-import { EvaInput } from '@/components/evangelion/input';
+import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { useSandboxSchemaFormStore } from '@/stores/use-sandbox-schema-form-store';
 
@@ -32,12 +32,11 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                 <Label htmlFor="schema-notes" className="text-xs">
                     Catatan / Dokumentasi Endpoint (Opsional)
                 </Label>
-                <textarea
+                <EvaTextarea
                     id="schema-notes"
                     rows={3}
                     value={form.schemaNotes}
                     onChange={(e) => setFormField('schemaNotes', e.target.value)}
-                    className="rounded-md border bg-background p-2.5 text-xs focus:ring-2 focus:ring-primary focus:outline-none"
                     placeholder="Tambahkan catatan mengenai skema atau response ini..."
                 />
             </div>

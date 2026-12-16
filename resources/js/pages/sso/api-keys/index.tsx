@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { destroy, index } from '@/actions/App/Http/Controllers/SsoApiKeyController';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaPagination } from '@/components/evangelion/pagination';
 import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { playSfx } from '@/components/evangelion/sfx';
@@ -144,10 +145,7 @@ export default function SsoApiKeysIndex({ apiKeys, filters, providers, baseV1Url
                             <span>entries</span>
                         </div>
 
-                        <div className="relative w-full max-w-xs">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
-                            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search API keys..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
-                        </div>
+                        <EvaInputSearch containerClassName="max-w-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search API keys..." />
 
                         <div className="flex flex-wrap items-center justify-end gap-2">
                             <button

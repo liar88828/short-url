@@ -4,7 +4,9 @@ import { update } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaInput } from '@/components/evangelion/input';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, LinkIcon, RefreshCwIcon } from 'lucide-react';
 import { toDatetimeLocal } from '@/lib/formater';
@@ -61,19 +63,18 @@ export default function ItemShortEdit({ itemShort, masterUrls }: ItemShortEditPr
                                 {/* Master URL Selector */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="master_url_id">Master URL Target</Label>
-                                    <select
-                                        id="master_url_id"
-                                        name="master_url_id"
-                                        defaultValue={itemShort.master_url_id}
-                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background transition-colors placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                                        required
-                                    >
-                                        {masterUrls.map((master) => (
-                                            <option key={master.id} value={master.id}>
-                                                {master.original_name} ({master.original_url})
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <EvaSelect name="master_url_id" defaultValue={String(itemShort.master_url_id)} required>
+                                        <EvaSelectTrigger id="master_url_id">
+                                            <EvaSelectValue />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            {masterUrls.map((master) => (
+                                                <EvaSelectItem key={master.id} value={String(master.id)}>
+                                                    {master.original_name} ({master.original_url})
+                                                </EvaSelectItem>
+                                            ))}
+                                        </EvaSelectContent>
+                                    </EvaSelect>
                                     {errors.master_url_id && <p className="text-sm text-destructive">{errors.master_url_id}</p>}
                                 </div>
 
@@ -107,7 +108,8 @@ export default function ItemShortEdit({ itemShort, masterUrls }: ItemShortEditPr
                                                         : 'border-muted bg-muted/30 text-muted-foreground hover:border-muted-foreground/40'
                                                 }`}
                                             >
-                                                <input type="checkbox" name="allow_method[]" value={m} checked={allowedMethods.includes(m)} onChange={() => toggleMethod(m)} className="sr-only" />
+                                                <EvaCheckbox checked={allowedMethods.includes(m)} onCheckedChange={() => toggleMethod(m)} />
+                                                {allowedMethods.includes(m) && <input type="hidden" name="allow_method[]" value={m} />}
                                                 <span>{m}</span>
                                             </label>
                                         ))}

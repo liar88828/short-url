@@ -1,6 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInput } from '@/components/evangelion/input';
 import { EvaShell } from '@/components/evangelion/shell';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { EVA_THEMES } from '@/components/evangelion/theme';
@@ -120,7 +122,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             <label htmlFor="email" className="eu-field-label">
                                                 Email address
                                             </label>
-                                            <input
+                                            <EvaInput
                                                 id="email"
                                                 type="email"
                                                 name="email"
@@ -129,7 +131,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                                 tabIndex={1}
                                                 autoComplete="email"
                                                 placeholder="operator@domain.test"
-                                                className="eu-input w-full px-3 py-2 text-sm"
+                                                className="h-10 text-sm"
                                             />
                                             <InputError message={errors.email} />
                                         </div>
@@ -152,7 +154,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             </div>
 
                                             <div className="eu-input-group">
-                                                <input
+                                                <EvaInput
                                                     id="password"
                                                     type={showPassword ? 'text' : 'password'}
                                                     name="password"
@@ -160,23 +162,25 @@ export default function Login({ status, canResetPassword }: Props) {
                                                     tabIndex={2}
                                                     autoComplete="current-password"
                                                     placeholder="••••••••"
-                                                    className="eu-input w-full px-3 py-2 text-sm"
+                                                    className="h-10 border-0 text-sm"
                                                 />
-                                                <button
+                                                <EvaButton
                                                     type="button"
+                                                    variant="monolith"
+                                                    size="icon"
                                                     onClick={() => setShowPassword((prev) => !prev)}
                                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                                    className="flex items-center justify-center px-3"
+                                                    className="h-10 border-0 border-l border-[var(--eu-border-soft)]"
                                                     style={{ color: 'var(--eu-muted)' }}
                                                 >
                                                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                                                </button>
+                                                </EvaButton>
                                             </div>
                                             <InputError message={errors.password} />
                                         </div>
 
                                         <label htmlFor="remember" className="flex cursor-pointer items-center gap-2.5 text-xs">
-                                            <input id="remember" type="checkbox" name="remember" tabIndex={3} className="size-4 accent-[var(--eu-accent)]" />
+                                            <input id="remember" type="checkbox" name="remember" tabIndex={3} className="eu-input size-4 accent-[var(--eu-accent)]" />
                                             <span className="tracking-wider uppercase" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-telop), sans-serif' }}>
                                                 Remember session
                                             </span>

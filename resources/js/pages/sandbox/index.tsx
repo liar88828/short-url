@@ -6,7 +6,9 @@ import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortContro
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaInput } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
 import { inferJsonSchema } from '@/lib/json-schema';
@@ -344,12 +346,12 @@ export default function Sandbox({ itemShorts }: Props) {
 
                                     {/* Path & Sub-path Input */}
                                     <ShortCodeCombobox items={itemShorts} shortCode={shortCode} onInputChange={setShortCode} onSelectItem={selectPreset} />
-                                    <input
+                                    <EvaInput
                                         type="text"
                                         value={subPath}
                                         onChange={(e) => setSubPath(e.target.value)}
                                         placeholder="sub-path?query=1"
-                                        className="eu-input h-9 w-full px-3 font-mono text-xs"
+                                        className="font-mono text-xs"
                                         title="Sub-path atau query opsional"
                                     />
 
@@ -360,11 +362,12 @@ export default function Sandbox({ itemShorts }: Props) {
                                     {activeEndpointSchema?.is_cache ? (
                                         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
                                             {/* Normal Send (Bypass / Tidak di-cache database) */}
-                                            <button
+                                            <EvaButton
                                                 type="button"
+                                                variant="monolith"
                                                 onClick={() => handleSendRequest(true)}
                                                 disabled={isSendDisabled}
-                                                className="eu-btn flex-1 justify-center sm:flex-initial"
+                                                className="flex-1 justify-center sm:flex-initial"
                                                 title="Kirim request langsung ke backend (tanpa membaca / menyimpan ke cache database)"
                                             >
                                                 {loading ? (
@@ -378,15 +381,15 @@ export default function Sandbox({ itemShorts }: Props) {
                                                         Kirim (No Cache)
                                                     </>
                                                 )}
-                                            </button>
+                                            </EvaButton>
 
                                             {/* Primary Send (Otomatis disimpan di Cache Database) */}
-                                            <button
+                                            <EvaButton
                                                 type="button"
+                                                variant="primary"
                                                 onClick={() => handleSendRequest(false)}
                                                 disabled={isSendDisabled}
-                                                className="eu-btn flex-1 justify-center sm:flex-initial"
-                                                data-variant="primary"
+                                                className="flex-1 justify-center sm:flex-initial"
                                                 title="Kirim request dengan fitur Cache aktif (respon otomatis disimpan dan disajikan dari database cache server)"
                                             >
                                                 {loading ? (
@@ -400,15 +403,15 @@ export default function Sandbox({ itemShorts }: Props) {
                                                         Kirim (Cache DB)
                                                     </>
                                                 )}
-                                            </button>
+                                            </EvaButton>
                                         </div>
                                     ) : (
-                                        <button
+                                        <EvaButton
                                             type="button"
+                                            variant="primary"
                                             onClick={() => handleSendRequest(false)}
                                             disabled={isSendDisabled}
-                                            className="eu-btn w-full shrink-0 justify-center sm:w-auto"
-                                            data-variant="primary"
+                                            className="w-full shrink-0 justify-center sm:w-auto"
                                             title="Kirim request langsung ke endpoint API"
                                         >
                                             {loading ? (
@@ -422,7 +425,7 @@ export default function Sandbox({ itemShorts }: Props) {
                                                     Kirim
                                                 </>
                                             )}
-                                        </button>
+                                        </EvaButton>
                                     )}
                                 </div>
 

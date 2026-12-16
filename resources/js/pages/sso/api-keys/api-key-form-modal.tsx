@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { store, update } from '@/actions/App/Http/Controllers/SsoApiKeyController';
 import InputError from '@/components/input-error';
@@ -8,7 +9,7 @@ import { EvaCard, EvaCardContent, EvaCardHeader, EvaCardTitle } from '@/componen
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
-import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import type { ApiKeyRow, ProviderOption } from './types';
@@ -21,7 +22,20 @@ type Props = {
     internalResources: string[];
 };
 
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', '*'] as const;
+
 export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, internalResources }: Props) {
+    const [permMethod, setPermMethod] = useState('GET');
+    const [permPath, setPermPath] = useState('');
+    const providerItems = useMemo<ProviderOption[]>(() => {
+        const base: ProviderOption[] = [{ id: '', name: 'Internal API Resources (none)' }, ...providers];
+
+        if (editingKey?.provider && !providers.some((p) => p.id === editingKey.provider)) {
+            base.push({ id: editingKey.provider, name: editingKey.provider });
+        }
+
+        return base;
+    }, [providers, editingKey?.provider]);
     const form = useForm({
         name: '',
         regenerate_key: false,
@@ -57,8 +71,31 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
         }
 
         form.clearErrors();
+        setPermMethod('GET');
+        setPermPath('');
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, editingKey]);
+
+    const handleAddPermission = () => {
+        const trimmedPath = permPath.trim();
+
+        if (!trimmedPath) {
+            return;
+        }
+
+        const normalizedPath = trimmedPath.startsWith('/') ? trimmedPath : `/${trimmedPath}`;
+        const entry = `${permMethod}:${normalizedPath}`;
+        const existing = form.data.permissions
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        if (!existing.includes(entry)) {
+            form.setData('permissions', [...existing, entry].join('\n'));
+        }
+
+        setPermPath('');
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -83,6 +120,8 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
             },
         });
     };
+
+    const selectedProviderItem = useMemo(() => providerItems.find((p) => p.id === form.data.provider) ?? null, [providerItems, form.data.provider]);
 
     return (
         <EvaDialog open={open} onOpenChange={onOpenChange}>
@@ -133,31 +172,32 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Provider
                             </Label>
                             <div className="flex flex-col gap-1.5">
-                                <EvaInput
-                                    id="api-key-provider"
-                                    value={form.data.provider}
-                                    onChange={(e) => form.setData('provider', e.target.value)}
-                                    placeholder="Client Id or UUID (leave empty for internal)"
-                                    className="font-mono"
-                                    aria-invalid={Boolean(form.errors.provider)}
-                                />
-                                {providers.length > 0 && (
-                                    <EvaSelect value={form.data.provider || '__none__'} onValueChange={(value) => form.setData('provider', value === '__none__' ? '' : value)}>
-                                        <EvaSelectTrigger className="text-xs">
-                                            <EvaSelectValue placeholder="Pick registered SSO application..." />
-                                        </EvaSelectTrigger>
-                                        <EvaSelectContent>
-                                            <EvaSelectGroup>
-                                                <EvaSelectItem value="__none__">Internal API Resources (none)</EvaSelectItem>
-                                                {providers.map((p) => (
-                                                    <EvaSelectItem key={p.id} value={p.id}>
-                                                        {p.name} ({p.id})
-                                                    </EvaSelectItem>
-                                                ))}
-                                            </EvaSelectGroup>
-                                        </EvaSelectContent>
-                                    </EvaSelect>
-                                )}
+                                <Combobox<ProviderOption>
+                                    items={providerItems}
+                                    value={selectedProviderItem}
+                                    itemToStringLabel={(item) => (item.id ? `${item.name} (${item.id})` : item.name)}
+                                    itemToStringValue={(item) => item.id}
+                                    onValueChange={(item) => form.setData('provider', item ? item.id : '')}
+                                >
+                                    <ComboboxInput
+                                        id="api-key-provider"
+                                        showClear={Boolean(form.data.provider)}
+                                        placeholder="Search & pick SSO application (leave empty for internal)..."
+                                        aria-label="Search and pick SSO application"
+                                        aria-invalid={Boolean(form.errors.provider)}
+                                        className="w-full rounded-none border-[var(--eu-border)] bg-[var(--eu-bg)] font-mono text-xs text-[var(--eu-ink)]"
+                                    />
+                                    <ComboboxContent className="pointer-events-auto rounded-none border-[var(--eu-accent)] bg-[var(--eu-surface)] text-[var(--eu-ink)]">
+                                        <ComboboxEmpty>No SSO application found.</ComboboxEmpty>
+                                        <ComboboxList>
+                                            {(p: ProviderOption) => (
+                                                <ComboboxItem key={p.id || '__none__'} value={p} className="rounded-none font-mono text-xs">
+                                                    {p.id ? `${p.name} (${p.id})` : p.name}
+                                                </ComboboxItem>
+                                            )}
+                                        </ComboboxList>
+                                    </ComboboxContent>
+                                </Combobox>
                                 <p className="text-xs text-muted-foreground">Recommended: Use a Client Id or UUID format. Leave empty for internal API resources.</p>
                                 <InputError message={form.errors.provider} />
                             </div>
@@ -206,7 +246,48 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                             <Label htmlFor="api-key-permissions" className="sm:pt-2.5">
                                 Permissions <span className="text-destructive">*</span>
                             </Label>
-                            <div className="flex flex-col gap-1">
+                            <div className="flex flex-col gap-2">
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                    <div className="w-full sm:w-28">
+                                        <Combobox<string> items={[...HTTP_METHODS]} value={permMethod} onValueChange={(value) => setPermMethod(value || 'GET')}>
+                                            <ComboboxInput
+                                                aria-label="HTTP Method"
+                                                placeholder="GET"
+                                                className="w-full rounded-none border-[var(--eu-border)] bg-[var(--eu-bg)] font-mono text-xs text-[var(--eu-ink)]"
+                                            />
+                                            <ComboboxContent className="pointer-events-auto rounded-none border-[var(--eu-accent)] bg-[var(--eu-surface)] text-[var(--eu-ink)]">
+                                                <ComboboxEmpty>No method found.</ComboboxEmpty>
+                                                <ComboboxList>
+                                                    {(method: string) => (
+                                                        <ComboboxItem key={method} value={method} className="rounded-none font-mono text-xs">
+                                                            {method}
+                                                        </ComboboxItem>
+                                                    )}
+                                                </ComboboxList>
+                                            </ComboboxContent>
+                                        </Combobox>
+                                    </div>
+
+                                    <EvaInput
+                                        value={permPath}
+                                        onChange={(e) => setPermPath(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleAddPermission();
+                                            }
+                                        }}
+                                        placeholder="/api/v1/users"
+                                        aria-label="Permission endpoint path"
+                                        className="flex-1 font-mono text-xs"
+                                    />
+
+                                    <EvaButton type="button" variant="monolith" onClick={handleAddPermission} disabled={!permPath.trim()} className="shrink-0">
+                                        <Plus className="mr-1 size-3.5" />
+                                        Add
+                                    </EvaButton>
+                                </div>
+
                                 <EvaTextarea
                                     id="api-key-permissions"
                                     rows={5}
