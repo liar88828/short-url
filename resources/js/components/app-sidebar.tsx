@@ -1,6 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { Activity, AppWindow, BookOpen, Boxes, FileCode, Flame, FlaskConical, GitFork, Key, KeyRound, LayoutGrid, Link2, ScrollText, Settings, ShieldCheck, Users } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import AppLogo from '@/components/app-logo';
+import '@/components/evangelion/styles';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 // import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -120,28 +123,54 @@ const observabilityNavItems: NavItem[] = [
 //     },
 // ];
 
+const EVA_SIDEBAR_STYLE = {
+    fontFamily: 'var(--eva-telop), "Barlow Condensed", sans-serif',
+    background: 'var(--eu-surface)',
+    borderColor: 'var(--eu-border)',
+    color: 'var(--eu-ink)',
+} as CSSProperties;
+
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar collapsible="icon" variant="sidebar" data-theme="amber" style={EVA_SIDEBAR_STYLE} className="border-r">
+            <SidebarHeader
+                className="gap-2 p-2.5"
+                style={{
+                    borderBottom: '1px solid var(--eu-border)',
+                    background: 'var(--eu-surface-2)',
+                }}
+            >
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton size="lg" asChild className="rounded-none hover:bg-[var(--eu-accent-soft)]">
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+
+                <div className="flex items-center justify-between px-1.5 pt-2 group-data-[collapsible=icon]:hidden" style={{ borderTop: '1px solid var(--eu-border-soft)' }}>
+                    <span className="text-[10px] font-semibold tracking-[0.18em] uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                        MAGI // NAV
+                    </span>
+                    <EvaStatusPlate tone="ok" label="ONLINE" live={false} />
+                </div>
             </SidebarHeader>
 
-            <SidebarContent>
-                <NavMain items={mainNavItems} label="Platform" />
-                <NavMain items={observabilityNavItems} label="Observability" />
+            <SidebarContent className="gap-1 py-2" style={{ background: 'var(--eu-surface)' }}>
+                <NavMain items={mainNavItems} label="Platform // 制御" />
+                <div className="mx-3 my-1 group-data-[collapsible=icon]:mx-1.5" style={{ borderTop: '1px solid var(--eu-border-soft)' }} />
+                <NavMain items={observabilityNavItems} label="Observability // 監視" />
             </SidebarContent>
 
-            <SidebarFooter>
-                {/* <NavFooter items={footerNavItems} className="mt-auto" /> */}
+            <SidebarFooter
+                className="p-2"
+                style={{
+                    borderTop: '1px solid var(--eu-border)',
+                    background: 'var(--eu-surface-2)',
+                }}
+            >
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

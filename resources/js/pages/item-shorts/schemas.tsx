@@ -6,8 +6,8 @@ import { dashboard, sandbox } from '@/routes';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
 import { destroy as destroySchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
 import { CopyButton } from '@/components/copy-button';
 import GenerateSchemaModal from '@/pages/sandbox/sandbox-generate-schema-modal';
 import { toast } from 'sonner';
@@ -97,18 +97,18 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                 {/* Top Navigation & Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
-                        <Button variant="ghost" size="sm" asChild>
+                        <EvaButton variant="monolith" size="sm" asChild>
                             <Link href={masterIndex().url}>
                                 <ArrowLeftIcon className="mr-1 h-4 w-4" />
                                 Master URLs
                             </Link>
-                        </Button>
+                        </EvaButton>
                         <div>
                             <div className="flex items-center gap-2">
                                 <h1 className="text-2xl font-bold tracking-tight">Schema Payload API</h1>
-                                <Badge variant="outline" className="font-mono text-xs">
+                                <EvaBadge variant="monolith" className="font-mono text-xs">
                                     /{itemShort.short_url}
-                                </Badge>
+                                </EvaBadge>
                             </div>
                             <p className="mt-0.5 text-xs text-muted-foreground">
                                 Kelola kontrak respons API dan validasi skema untuk <strong className="text-foreground">{itemShort.short_name}</strong>
@@ -117,22 +117,22 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline" size="sm" asChild>
+                        <EvaButton variant="monolith" size="sm" asChild>
                             <Link href={itemLogs(itemShort.id).url}>
                                 <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
                                 Riwayat Log
                             </Link>
-                        </Button>
-                        <Button variant="outline" size="sm" asChild>
+                        </EvaButton>
+                        <EvaButton variant="monolith" size="sm" asChild>
                             <Link href={sandbox().url}>
                                 <FlaskConicalIcon className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
                                 Sandbox Tester
                             </Link>
-                        </Button>
-                        <Button size="sm" onClick={openCreateModal} className="gap-1.5 bg-primary text-primary-foreground shadow-xs">
+                        </EvaButton>
+                        <EvaButton variant="primary" size="sm" onClick={openCreateModal} className="gap-1.5">
                             <PlusIcon className="h-4 w-4" />
                             Buat Schema Baru
-                        </Button>
+                        </EvaButton>
                     </div>
                 </div>
 
@@ -183,9 +183,9 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                             <h3 className="text-sm font-semibold text-foreground">Daftar Kontrak Skema API</h3>
                             <p className="text-xs text-muted-foreground">Daftar JSON Schema yang terdaftar untuk endpoint pada item short ini.</p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={openCreateModal} className="h-7 text-xs">
+                        <EvaButton variant="monolith" size="sm" onClick={openCreateModal} className="h-7 text-xs">
                             <PlusIcon className="mr-1 h-3.5 w-3.5" /> Tambah Skema
-                        </Button>
+                        </EvaButton>
                     </div>
 
                     {schemas.length === 0 ? (
@@ -195,10 +195,10 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                             <p className="mt-1 max-w-sm text-xs text-muted-foreground">
                                 Anda dapat membuat skema baru secara manual atau otomatis mengekstraknya dari respons di halaman Sandbox / Log Akses.
                             </p>
-                            <Button size="sm" onClick={openCreateModal} className="mt-4 gap-1.5">
+                            <EvaButton variant="primary" size="sm" onClick={openCreateModal} className="mt-4 gap-1.5">
                                 <PlusIcon className="h-4 w-4" />
                                 Buat Schema Pertama
-                            </Button>
+                            </EvaButton>
                         </div>
                     ) : (
                         <div className="divide-y">
@@ -210,9 +210,9 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                                         <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
                                             {/* Left Info */}
                                             <div className="flex items-start gap-3">
-                                                <Badge variant="outline" className={`px-2 py-0.5 font-mono text-xs font-bold ${getMethodBadgeClass(schema.http_method)}`}>
+                                                <EvaBadge variant="monolith" className={`px-2 py-0.5 font-mono text-xs font-bold ${getMethodBadgeClass(schema.http_method)}`}>
                                                     {schema.http_method}
-                                                </Badge>
+                                                </EvaBadge>
 
                                                 <div>
                                                     <div className="flex flex-wrap items-center gap-2">
@@ -248,22 +248,16 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
 
                                             {/* Action Buttons */}
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => openEditModal(schema)}>
+                                                <EvaButton variant="monolith" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => openEditModal(schema)}>
                                                     <PencilIcon className="h-3.5 w-3.5 text-primary" />
                                                     Edit Skema
-                                                </Button>
+                                                </EvaButton>
 
                                                 {schemaPayloadString && <CopyButton text={schemaPayloadString} label="Salin Schema JSON" className="h-8 text-xs" />}
 
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-8 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                    onClick={() => handleDelete(schema)}
-                                                    disabled={deletingId === schema.id}
-                                                >
+                                                <EvaButton variant="emergency" size="sm" className="h-8 text-xs" onClick={() => handleDelete(schema)} disabled={deletingId === schema.id}>
                                                     <TrashIcon className="h-3.5 w-3.5" />
-                                                </Button>
+                                                </EvaButton>
                                             </div>
                                         </div>
 

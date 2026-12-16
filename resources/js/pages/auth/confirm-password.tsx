@@ -3,7 +3,7 @@ import { index as confirmOptions, store as confirmStore } from '@/actions/Larave
 import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
+import { EvaButton } from '@/components/evangelion/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
@@ -34,10 +34,10 @@ export default function ConfirmPassword() {
                         </div>
 
                         <div className="flex items-center">
-                            <Button className="w-full" disabled={processing} data-test="confirm-password-button">
+                            <EvaButton variant="primary" className="w-full" disabled={processing} data-test="confirm-password-button">
                                 {processing && <Spinner />}
                                 Confirm password
-                            </Button>
+                            </EvaButton>
                         </div>
                     </div>
                 )}

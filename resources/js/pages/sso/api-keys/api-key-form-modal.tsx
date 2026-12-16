@@ -3,13 +3,13 @@ import { useForm } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { store, update } from '@/actions/App/Http/Controllers/SsoApiKeyController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCard, EvaCardContent, EvaCardHeader, EvaCardTitle } from '@/components/evangelion/card';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
+import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import type { ApiKeyRow, ProviderOption } from './types';
 
@@ -85,19 +85,19 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-5xl">
-                <DialogHeader>
-                    <DialogTitle className="uppercase">{editingKey ? 'Edit API Key' : 'Add API Key'}</DialogTitle>
-                    <DialogDescription>Configure API key credentials, provider scope, rate limit, allowed IPs, and route permissions.</DialogDescription>
-                </DialogHeader>
+        <EvaDialog open={open} onOpenChange={onOpenChange}>
+            <EvaDialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-5xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle className="uppercase">{editingKey ? 'Edit API Key' : 'Add API Key'}</EvaDialogTitle>
+                    <EvaDialogDescription>Configure API key credentials, provider scope, rate limit, allowed IPs, and route permissions.</EvaDialogDescription>
+                </EvaDialogHeader>
 
                 <div className="grid gap-6 pt-2 lg:grid-cols-[1.4fr_1fr]">
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                         {editingKey && (
                             <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                                 <Label htmlFor="api-key-id">Id</Label>
-                                <Input id="api-key-id" value={editingKey.uuid} disabled className="font-mono" />
+                                <EvaInput id="api-key-id" value={editingKey.uuid} disabled className="font-mono" />
                             </div>
                         )}
 
@@ -106,7 +106,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Name <span className="text-destructive">*</span>
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="api-key-name"
                                     value={form.data.name}
                                     onChange={(e) => form.setData('name', e.target.value)}
@@ -122,7 +122,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                             <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr]">
                                 <span className="hidden sm:block" />
                                 <label className="flex cursor-pointer items-center gap-2 text-sm">
-                                    <Checkbox checked={form.data.regenerate_key} onCheckedChange={(checked) => form.setData('regenerate_key', Boolean(checked))} />
+                                    <EvaCheckbox checked={form.data.regenerate_key} onCheckedChange={(checked) => form.setData('regenerate_key', Boolean(checked))} />
                                     <span>Regenerate key</span>
                                 </label>
                             </div>
@@ -133,7 +133,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Provider
                             </Label>
                             <div className="flex flex-col gap-1.5">
-                                <Input
+                                <EvaInput
                                     id="api-key-provider"
                                     value={form.data.provider}
                                     onChange={(e) => form.setData('provider', e.target.value)}
@@ -142,21 +142,21 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                     aria-invalid={Boolean(form.errors.provider)}
                                 />
                                 {providers.length > 0 && (
-                                    <Select value={form.data.provider || '__none__'} onValueChange={(value) => form.setData('provider', value === '__none__' ? '' : value)}>
-                                        <SelectTrigger className="text-xs">
-                                            <SelectValue placeholder="Pick registered SSO application..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                <SelectItem value="__none__">Internal API Resources (none)</SelectItem>
+                                    <EvaSelect value={form.data.provider || '__none__'} onValueChange={(value) => form.setData('provider', value === '__none__' ? '' : value)}>
+                                        <EvaSelectTrigger className="text-xs">
+                                            <EvaSelectValue placeholder="Pick registered SSO application..." />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            <EvaSelectGroup>
+                                                <EvaSelectItem value="__none__">Internal API Resources (none)</EvaSelectItem>
                                                 {providers.map((p) => (
-                                                    <SelectItem key={p.id} value={p.id}>
+                                                    <EvaSelectItem key={p.id} value={p.id}>
                                                         {p.name} ({p.id})
-                                                    </SelectItem>
+                                                    </EvaSelectItem>
                                                 ))}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
+                                            </EvaSelectGroup>
+                                        </EvaSelectContent>
+                                    </EvaSelect>
                                 )}
                                 <p className="text-xs text-muted-foreground">Recommended: Use a Client Id or UUID format. Leave empty for internal API resources.</p>
                                 <InputError message={form.errors.provider} />
@@ -168,7 +168,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Rate limit
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="api-key-rate-limit"
                                     type="number"
                                     min={1}
@@ -188,7 +188,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Allowed IP Addresses <span className="text-destructive">*</span>
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <textarea
+                                <EvaTextarea
                                     id="api-key-allowed-ips"
                                     rows={3}
                                     value={form.data.allowed_ips}
@@ -196,7 +196,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                     placeholder="0.0.0.0/0"
                                     required
                                     aria-invalid={Boolean(form.errors.allowed_ips)}
-                                    className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                                    className="font-mono text-sm"
                                 />
                                 <InputError message={form.errors.allowed_ips} />
                             </div>
@@ -207,7 +207,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                 Permissions <span className="text-destructive">*</span>
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <textarea
+                                <EvaTextarea
                                     id="api-key-permissions"
                                     rows={5}
                                     value={form.data.permissions}
@@ -215,59 +215,59 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
                                     placeholder="GET:/api/jadwal-kuliah"
                                     required
                                     aria-invalid={Boolean(form.errors.permissions)}
-                                    className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                                    className="font-mono text-sm"
                                 />
                                 <InputError message={form.errors.permissions} />
                             </div>
                         </div>
 
-                        <DialogFooter className="pt-2">
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                        <EvaDialogFooter className="pt-2">
+                            <EvaButton type="button" variant="monolith" onClick={() => onOpenChange(false)}>
                                 Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
+                            </EvaButton>
+                            <EvaButton type="submit" variant="primary" disabled={form.processing}>
                                 {form.processing && <Spinner data-icon="inline-start" />}
                                 Submit
-                            </Button>
-                        </DialogFooter>
+                            </EvaButton>
+                        </EvaDialogFooter>
                     </form>
 
                     <div className="flex flex-col gap-4">
-                        <Card>
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm">Allowed IP Addresses Format</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
+                        <EvaCard>
+                            <EvaCardHeader className="pb-2">
+                                <EvaCardTitle className="text-sm">Allowed IP Addresses Format</EvaCardTitle>
+                            </EvaCardHeader>
+                            <EvaCardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
                                 <p>
                                     Enter each IP address or CIDR range on a new line. Use <code className="font-mono text-destructive">0.0.0.0/0</code> to allow access from all networks. Example:
                                 </p>
                                 <pre className="rounded-md bg-muted p-3 font-mono text-xs text-foreground">{`192.168.1.10\n10.10.1.0/24`}</pre>
-                            </CardContent>
-                        </Card>
+                            </EvaCardContent>
+                        </EvaCard>
 
-                        <Card>
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm">Permissions Format</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
+                        <EvaCard>
+                            <EvaCardHeader className="pb-2">
+                                <EvaCardTitle className="text-sm">Permissions Format</EvaCardTitle>
+                            </EvaCardHeader>
+                            <EvaCardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
                                 <p>Enter each permission on a new line using HTTP_METHOD:/path format. Example:</p>
                                 <pre className="rounded-md bg-muted p-3 font-mono text-xs text-foreground">
                                     {`GET:/api/resources\nPOST:/api/resources\nGET:/api/resources/{resourceId}\nPUT:/api/resources/{resourceId}\nDELETE:/api/resources/{resourceId}`}
                                 </pre>
-                            </CardContent>
-                        </Card>
+                            </EvaCardContent>
+                        </EvaCard>
 
-                        <Card>
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-sm">List of Internal API Resources</CardTitle>
-                            </CardHeader>
-                            <CardContent>
+                        <EvaCard>
+                            <EvaCardHeader className="pb-2">
+                                <EvaCardTitle className="text-sm">List of Internal API Resources</EvaCardTitle>
+                            </EvaCardHeader>
+                            <EvaCardContent>
                                 <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">{internalResources.join('\n')}</pre>
-                            </CardContent>
-                        </Card>
+                            </EvaCardContent>
+                        </EvaCard>
                     </div>
                 </div>
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

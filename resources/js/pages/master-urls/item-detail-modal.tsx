@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { edit as itemEdit, logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { CopyButton } from '@/components/copy-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CalendarIcon, ClockIcon, ExternalLinkIcon, GlobeIcon, HistoryIcon, KeyIcon, LinkIcon, PencilIcon, ServerIcon, TerminalIcon } from 'lucide-react';
 import type { ItemShort, MasterUrl } from '@/types';
 
@@ -23,17 +23,17 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
     const curlSample = `curl -X GET "${fullGatewayUrl}" \\\n  -H "Authorization: Bearer ${item.short_token}"`;
 
     return (
-        <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base">
+        <EvaDialog open={open} onOpenChange={(v) => !v && onClose()}>
+            <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle className="flex items-center gap-2 text-base">
                         <LinkIcon className="h-4 w-4 text-primary" />
                         Detail Short URL Item
-                    </DialogTitle>
-                    <DialogDescription>
+                    </EvaDialogTitle>
+                    <EvaDialogDescription>
                         Informasi gateway untuk <span className="font-semibold text-foreground">{item.short_name}</span>
-                    </DialogDescription>
-                </DialogHeader>
+                    </EvaDialogDescription>
+                </EvaDialogHeader>
 
                 <div className="flex flex-col gap-4 py-2 text-sm">
                     {/* Status, Master & Methods */}
@@ -41,18 +41,12 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">Status:</span>
-                                {isExpired ? (
-                                    <Badge variant="destructive">Expired</Badge>
-                                ) : (
-                                    <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-700">
-                                        Active
-                                    </Badge>
-                                )}
+                                {isExpired ? <EvaBadge variant="emergency">Expired</EvaBadge> : <EvaBadge variant="mint">Active</EvaBadge>}
                             </div>
-                            <Badge variant="outline" className="flex items-center gap-1">
+                            <EvaBadge variant="monolith" className="flex items-center gap-1">
                                 <ServerIcon className="h-3 w-3" />
                                 {master.original_name}
-                            </Badge>
+                            </EvaBadge>
                         </div>
                     </div>
 
@@ -64,14 +58,14 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
                             <div className="flex flex-wrap items-center gap-1">
                                 {item.allow_method && item.allow_method.length > 0 ? (
                                     item.allow_method.map((m) => (
-                                        <Badge key={m} variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                                        <EvaBadge key={m} variant="monolith" className="px-1.5 py-0 font-mono text-[10px]">
                                             {m}
-                                        </Badge>
+                                        </EvaBadge>
                                     ))
                                 ) : (
-                                    <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                                    <EvaBadge variant="monolith" className="px-1.5 py-0 font-mono text-[10px]">
                                         SEMUA (ALL)
-                                    </Badge>
+                                    </EvaBadge>
                                 )}
                             </div>
                         </div>
@@ -82,18 +76,14 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
                             <div className="flex flex-wrap items-center gap-1">
                                 {item.allow_endpoints && item.allow_endpoints.length > 0 ? (
                                     item.allow_endpoints.map((ep, idx) => (
-                                        <Badge
-                                            key={idx}
-                                            variant="secondary"
-                                            className="border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0 font-mono text-[10px] text-emerald-600 dark:text-emerald-400"
-                                        >
+                                        <EvaBadge key={idx} variant="mint" className="px-1.5 py-0 font-mono text-[10px]">
                                             /{ep}
-                                        </Badge>
+                                        </EvaBadge>
                                     ))
                                 ) : (
-                                    <Badge variant="secondary" className="border-blue-500/20 bg-blue-500/10 px-1.5 py-0 font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                                    <EvaBadge variant="blue" className="px-1.5 py-0 font-mono text-[10px]">
                                         SEMUA SUB-PATH (ALL)
-                                    </Badge>
+                                    </EvaBadge>
                                 )}
                             </div>
                         </div>
@@ -173,24 +163,24 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
                 </div>
 
                 <div className="flex items-center justify-end gap-2 border-t pt-4">
-                    <Button variant="outline" size="sm" onClick={onClose}>
+                    <EvaButton variant="monolith" size="sm" onClick={onClose}>
                         Tutup
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
+                    </EvaButton>
+                    <EvaButton variant="monolith" size="sm" asChild>
                         <Link href={itemLogs(item.id).url}>
                             <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
                             Riwayat Log
                         </Link>
-                    </Button>
-                    <Button size="sm" asChild>
+                    </EvaButton>
+                    <EvaButton variant="primary" size="sm" asChild>
                         <Link href={itemEdit(item.id).url}>
                             <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
                             Edit Item
                         </Link>
-                    </Button>
+                    </EvaButton>
                 </div>
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }
 

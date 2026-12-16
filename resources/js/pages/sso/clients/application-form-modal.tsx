@@ -1,18 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { store, update } from '@/actions/App/Http/Controllers/SsoClientController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
-import type { SsoClientItem } from './types';
+import type { SecondaryUrlItem, SsoClientItem } from './types';
 
 type InlineRoleInput = {
     name: string;
@@ -40,8 +40,19 @@ function FormFieldRow({ htmlFor, label, required = false, helper, error, childre
     );
 }
 
+function resolveOriginFromUrl(rawUrl: string): string {
+    const trimmed = rawUrl.trim().replace(/\/+$/, '');
+
+    try {
+        return new URL(trimmed).origin;
+    } catch {
+        return trimmed;
+    }
+}
+
 function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null; onClose: () => void }) {
     const isEditing = client !== null;
+    const [masterUrlInput, setMasterUrlInput] = useState<string>(client?.origin_url ?? '');
 
     const form = useForm<{
         name: string;
@@ -52,6 +63,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
         redirect_url: string;
         redirect_uris: string[];
         origin_url: string;
+        secondary_urls: SecondaryUrlItem[];
         logout_url: string;
         redirect_path: string;
         logo: File | null;
@@ -66,6 +78,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
         redirect_url: client?.redirect_uris[0] ?? '',
         redirect_uris: client?.redirect_uris ?? [],
         origin_url: client?.origin_url ?? '',
+        secondary_urls: client?.secondary_urls ?? [],
         logout_url: client?.logout_url ?? '',
         redirect_path: client?.redirect_path ?? '',
         logo: null,
@@ -108,12 +121,28 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const redirectUris = form.data.redirect_url.trim() ? [form.data.redirect_url.trim()] : [];
+        const normalizedSecondaries = form.data.secondary_urls
+            .map((item) => {
+                const origin = resolveOriginFromUrl(item.url);
+
+                return {
+                    url: origin,
+                    redirect_url: origin ? `${origin}/auth/callback` : '',
+                    active: Boolean(item.active),
+                };
+            })
+            .filter((item) => item.url !== '');
+
+        const redirectUris = [
+            ...(form.data.redirect_url.trim() ? [form.data.redirect_url.trim()] : []),
+            ...normalizedSecondaries.filter((item) => item.active && item.redirect_url !== '').map((item) => item.redirect_url),
+        ];
 
         if (isEditing) {
             form.transform((data) => ({
                 ...data,
                 redirect_uris: redirectUris,
+                secondary_urls: normalizedSecondaries,
                 _method: 'PATCH',
             }));
             form.post(update(client.id).url, {
@@ -132,6 +161,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
         form.transform((data) => ({
             ...data,
             redirect_uris: redirectUris,
+            secondary_urls: normalizedSecondaries,
             roles: filteredRoles,
         }));
         form.post(store().url, {
@@ -144,12 +174,66 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
         });
     };
 
+    const handleMasterUrlInputChange = (value: string) => {
+        setMasterUrlInput(value);
+        const trimmed = value.trim();
+
+        if (trimmed === '') {
+            form.setData((prev) => ({
+                ...prev,
+                origin_url: '',
+                redirect_url: '',
+            }));
+
+            return;
+        }
+
+        const originUrl = resolveOriginFromUrl(trimmed);
+
+        form.setData((prev) => ({
+            ...prev,
+            origin_url: originUrl,
+            redirect_url: `${originUrl}/auth/callback`,
+        }));
+    };
+
+    const addSecondaryUrlRow = () => {
+        form.setData('secondary_urls', [...form.data.secondary_urls, { url: '', redirect_url: '', active: true }]);
+    };
+
+    const updateSecondaryUrlRow = (rowIndex: number, patch: Partial<SecondaryUrlItem>) => {
+        form.setData(
+            'secondary_urls',
+            form.data.secondary_urls.map((row, idx) => {
+                if (idx !== rowIndex) {
+                    return row;
+                }
+
+                const nextUrl = patch.url !== undefined ? patch.url : row.url;
+                const origin = nextUrl.trim() ? resolveOriginFromUrl(nextUrl) : '';
+
+                return {
+                    ...row,
+                    ...patch,
+                    redirect_url: origin ? `${origin}/auth/callback` : '',
+                };
+            }),
+        );
+    };
+
+    const removeSecondaryUrlRow = (rowIndex: number) => {
+        form.setData(
+            'secondary_urls',
+            form.data.secondary_urls.filter((_, idx) => idx !== rowIndex),
+        );
+    };
+
     const redirectError = form.errors.redirect_url || form.errors.redirect_uris;
 
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2">
             <FormFieldRow htmlFor="app-name" label="Name" required error={form.errors.name}>
-                <Input
+                <EvaInput
                     id="app-name"
                     value={form.data.name}
                     onChange={(e) => form.setData('name', e.target.value)}
@@ -160,7 +244,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
             </FormFieldRow>
 
             <FormFieldRow htmlFor="app-description" label="Description" error={form.errors.description}>
-                <Input
+                <EvaInput
                     id="app-description"
                     value={form.data.description}
                     onChange={(e) => form.setData('description', e.target.value)}
@@ -173,24 +257,109 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
                 <span className="hidden sm:block" />
                 <div className="flex flex-col gap-2.5">
                     <label className="flex cursor-pointer items-center gap-2 text-sm">
-                        <Checkbox checked={form.data.confidential} onCheckedChange={(checked) => form.setData('confidential', Boolean(checked))} />
+                        <EvaCheckbox checked={form.data.confidential} onCheckedChange={(checked) => form.setData('confidential', Boolean(checked))} />
                         <span>Require Client Authentication</span>
                     </label>
 
                     <label className="flex cursor-pointer items-center gap-2 text-sm">
-                        <Checkbox checked={form.data.require_registration} onCheckedChange={(checked) => form.setData('require_registration', Boolean(checked))} />
+                        <EvaCheckbox checked={form.data.require_registration} onCheckedChange={(checked) => form.setData('require_registration', Boolean(checked))} />
                         <span>Require Registration</span>
                     </label>
 
                     <label className="flex cursor-pointer items-center gap-2 text-sm">
-                        <Checkbox checked={form.data.skip_authorization} onCheckedChange={(checked) => form.setData('skip_authorization', Boolean(checked))} />
+                        <EvaCheckbox checked={form.data.skip_authorization} onCheckedChange={(checked) => form.setData('skip_authorization', Boolean(checked))} />
                         <span>Trusted Application</span>
                     </label>
                 </div>
             </div>
+            <FormFieldRow
+                htmlFor="app-master-url"
+                label="Master"
+                helper="Masukkan base URL aplikasi utama (mengisi Origin URL & Redirect URL /auth/callback otomatis), lalu klik Add untuk menambah Secondary URL yang bisa aktif bersamaan."
+            >
+                <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center gap-2">
+                        <EvaInput
+                            id="app-master-url"
+                            type="url"
+                            value={masterUrlInput}
+                            onChange={(e) => handleMasterUrlInputChange(e.target.value)}
+                            placeholder="http://wisuda-unwahas.test"
+                            className="font-mono"
+                        />
+                        <EvaButton type="button" variant="monolith" size="sm" onClick={addSecondaryUrlRow} className="shrink-0">
+                            <Plus className="mr-1 size-4" />
+                            Add
+                        </EvaButton>
+                    </div>
 
+                    {form.data.secondary_urls.length > 0 && (
+                        <div className="flex flex-col gap-2 rounded-lg border bg-muted/25 p-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold text-muted-foreground">Secondary URLs</span>
+                                <span className="text-[11px] text-muted-foreground">{form.data.secondary_urls.filter((u) => u.active && u.url.trim() !== '').length} aktif bersamaan</span>
+                            </div>
+
+                            {form.data.secondary_urls.map((item, idx) => {
+                                const derivedCallback = item.url.trim() ? `${resolveOriginFromUrl(item.url)}/auth/callback` : '';
+
+                                return (
+                                    <div key={idx} className="flex flex-col gap-1 rounded-md border bg-background p-2.5">
+                                        <div className="flex items-center gap-2">
+                                            <label className="flex shrink-0 cursor-pointer items-center gap-1.5" title="Aktifkan URL ini agar client dapat login bersamaan">
+                                                <EvaCheckbox checked={item.active} onCheckedChange={(checked) => updateSecondaryUrlRow(idx, { active: Boolean(checked) })} />
+                                                {/* <Badge variant={item.active ? 'default' : 'secondary'} className="text-[10px]">
+                                                    {item.active ? 'Active' : 'Off'}
+                                                </Badge> */}
+                                            </label>
+
+                                            <EvaInput
+                                                type="url"
+                                                value={item.url}
+                                                onChange={(e) => updateSecondaryUrlRow(idx, { url: e.target.value })}
+                                                placeholder="http://client-lain.test"
+                                                className="h-8 font-mono text-xs"
+                                                required
+                                            />
+
+                                            <EvaButton
+                                                type="button"
+                                                size="icon"
+                                                variant="emergency"
+                                                className="size-8 shrink-0"
+                                                onClick={() => removeSecondaryUrlRow(idx)}
+                                                aria-label="Remove secondary URL"
+                                            >
+                                                <Trash2 className="size-3.5" />
+                                            </EvaButton>
+                                        </div>
+
+                                        {derivedCallback && (
+                                            <p className="pl-1 font-mono text-[11px] text-muted-foreground">
+                                                Callback: <span className="text-foreground">{derivedCallback}</span>
+                                            </p>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </FormFieldRow>
+            <FormFieldRow htmlFor="app-origin-url" label="Origin URL" required helper="e.g. https://myapp.com" error={form.errors.origin_url}>
+                <EvaInput
+                    id="app-origin-url"
+                    type="url"
+                    value={form.data.origin_url}
+                    onChange={(e) => form.setData('origin_url', e.target.value)}
+                    placeholder="https://myapp.com"
+                    className="font-mono"
+                    aria-invalid={Boolean(form.errors.origin_url)}
+                    required
+                />
+            </FormFieldRow>
             <FormFieldRow htmlFor="app-redirect-url" label="Redirect URL" required helper="e.g. https://myapp.com/auth/callback" error={redirectError}>
-                <Input
+                <EvaInput
                     id="app-redirect-url"
                     type="url"
                     value={form.data.redirect_url}
@@ -202,21 +371,8 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
                 />
             </FormFieldRow>
 
-            <FormFieldRow htmlFor="app-origin-url" label="Origin URL" required helper="e.g. https://myapp.com" error={form.errors.origin_url}>
-                <Input
-                    id="app-origin-url"
-                    type="url"
-                    value={form.data.origin_url}
-                    onChange={(e) => form.setData('origin_url', e.target.value)}
-                    placeholder="https://myapp.com"
-                    className="font-mono"
-                    aria-invalid={Boolean(form.errors.origin_url)}
-                    required
-                />
-            </FormFieldRow>
-
             <FormFieldRow htmlFor="app-logout-url" label="Logout URL" helper="e.g. https://myapp.com/auth/logout?prompt=none" error={form.errors.logout_url}>
-                <Input
+                <EvaInput
                     id="app-logout-url"
                     type="url"
                     value={form.data.logout_url}
@@ -228,7 +384,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
             </FormFieldRow>
 
             <FormFieldRow htmlFor="app-redirect-path" label="Redirect Path" helper='e.g. "dashboard", "admin/dashboard"' error={form.errors.redirect_path}>
-                <Input
+                <EvaInput
                     id="app-redirect-path"
                     value={form.data.redirect_path}
                     onChange={(e) => form.setData('redirect_path', e.target.value)}
@@ -239,7 +395,7 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
 
             <FormFieldRow htmlFor="app-logo" label="Logo" error={form.errors.logo}>
                 <div className="flex flex-col gap-3">
-                    <Input id="app-logo" type="file" accept="image/*" onChange={(e) => form.setData('logo', e.target.files?.[0] ?? null)} />
+                    <EvaInput id="app-logo" type="file" accept="image/*" onChange={(e) => form.setData('logo', e.target.files?.[0] ?? null)} />
 
                     {(client?.logo_url || logoPreviewUrl) && (
                         <div className="flex flex-wrap items-center gap-4">
@@ -273,10 +429,10 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
 
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
-                            <Button type="button" size="sm" variant="secondary" onClick={addRoleRow}>
+                            <EvaButton type="button" size="sm" variant="default" onClick={addRoleRow}>
                                 <Plus data-icon="inline-start" />
                                 Add role
-                            </Button>
+                            </EvaButton>
                             <span className="text-xs text-muted-foreground">Initial roles for this application</span>
                         </div>
 
@@ -291,18 +447,11 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
                                 </div>
                                 {form.data.roles.map((roleRow, rowIndex) => (
                                     <div key={rowIndex} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                                        <Input value={roleRow.name} onChange={(e) => updateRoleRow(rowIndex, 'name', e.target.value)} placeholder="Role name" />
-                                        <Input value={roleRow.description} onChange={(e) => updateRoleRow(rowIndex, 'description', e.target.value)} placeholder="Role description" />
-                                        <Button
-                                            type="button"
-                                            size="icon"
-                                            variant="ghost"
-                                            className="text-destructive hover:text-destructive"
-                                            onClick={() => removeRoleRow(rowIndex)}
-                                            aria-label="Remove role row"
-                                        >
+                                        <EvaInput value={roleRow.name} onChange={(e) => updateRoleRow(rowIndex, 'name', e.target.value)} placeholder="Role name" />
+                                        <EvaInput value={roleRow.description} onChange={(e) => updateRoleRow(rowIndex, 'description', e.target.value)} placeholder="Role description" />
+                                        <EvaButton type="button" size="icon" variant="emergency" onClick={() => removeRoleRow(rowIndex)} aria-label="Remove role row">
                                             <Trash2 />
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                 ))}
                             </div>
@@ -311,15 +460,15 @@ function ApplicationFormBody({ client, onClose }: { client: SsoClientItem | null
                 </>
             )}
 
-            <DialogFooter className="pt-2">
-                <Button type="button" variant="outline" onClick={onClose}>
+            <EvaDialogFooter className="pt-2">
+                <EvaButton type="button" variant="monolith" onClick={onClose}>
                     Cancel
-                </Button>
-                <Button type="submit" disabled={form.processing}>
+                </EvaButton>
+                <EvaButton type="submit" variant="primary" disabled={form.processing}>
                     {form.processing && <Spinner data-icon="inline-start" />}
                     Submit
-                </Button>
-            </DialogFooter>
+                </EvaButton>
+            </EvaDialogFooter>
         </form>
     );
 }
@@ -328,17 +477,17 @@ export function ApplicationFormModal({ open, client, onClose }: ApplicationFormM
     const isEditing = client !== null;
 
     return (
-        <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle className="uppercase">{isEditing ? 'Edit Application' : 'Add Application'}</DialogTitle>
-                    <DialogDescription>
+        <EvaDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+            <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle className="uppercase">{isEditing ? 'Edit Application' : 'Add Application'}</EvaDialogTitle>
+                    <EvaDialogDescription>
                         {isEditing ? 'Update SSO client settings and callback URLs.' : 'Register a new OAuth2 client application and optionally define its initial roles.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </EvaDialogDescription>
+                </EvaDialogHeader>
 
                 {open && <ApplicationFormBody key={client?.id ?? 'create'} client={client} onClose={onClose} />}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

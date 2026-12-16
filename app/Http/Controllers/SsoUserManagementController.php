@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -229,6 +230,59 @@ class SsoUserManagementController extends Controller
 
         return redirect()->route('sso.users.index')
             ->with('success', "Revoked active SSO sessions for {$user->name}.");
+    }
+
+    /**
+     * Switch the current authenticated web session to another SSO user (impersonate).
+     */
+    public function impersonate(Request $request, User $user): RedirectResponse
+    {
+        $currentUser = $request->user();
+
+        if ($currentUser !== null && $user->id === $currentUser->id) {
+            return redirect()->route('sso.users.index')
+                ->with('error', 'You are already signed in as this user.');
+        }
+
+        if ($user->is_locked) {
+            return redirect()->route('sso.users.index')
+                ->with('error', 'Cannot sign in as a locked user.');
+        }
+
+        if ($currentUser !== null && ! $request->session()->has('impersonator_id')) {
+            $request->session()->put('impersonator_id', $currentUser->id);
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('sso.portal.index')
+            ->with('success', "Now signed in as {$user->name}.");
+    }
+
+    /**
+     * Return from impersonation back to the original administrator session.
+     */
+    public function stopImpersonating(Request $request): RedirectResponse
+    {
+        $impersonatorId = $request->session()->pull('impersonator_id');
+
+        if ($impersonatorId === null) {
+            return redirect()->route('sso.users.index');
+        }
+
+        $originalUser = User::query()->find($impersonatorId);
+
+        if ($originalUser === null) {
+            return redirect()->route('sso.users.index')
+                ->with('error', 'Original user account not found.');
+        }
+
+        Auth::guard('web')->login($originalUser);
+        $request->session()->regenerate();
+
+        return redirect()->route('sso.users.index')
+            ->with('success', "Returned to {$originalUser->name}.");
     }
 
     /**

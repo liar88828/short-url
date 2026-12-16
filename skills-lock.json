@@ -1,24 +1,24 @@
 {
-  "skills": {
-    "migrate-radix-to-base": {
-      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
-      "skillPath": "skills/migrate-radix-to-base/SKILL.md",
-      "source": "shadcn/ui",
-      "sourceType": "github"
+    "skills": {
+        "migrate-radix-to-base": {
+            "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
+            "skillPath": "skills/migrate-radix-to-base/SKILL.md",
+            "source": "shadcn/ui",
+            "sourceType": "github"
+        },
+        "modern-web-guidance": {
+            "commit": "583b65a74d801452949eee62242c1e432b804b1e",
+            "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
+            "skillPath": "skills/modern-web-guidance/SKILL.md",
+            "source": "GoogleChrome/modern-web-guidance",
+            "sourceType": "github"
+        },
+        "shadcn": {
+            "computedHash": "c60d0a14a6c6f798b07e51093d9627917ca3425b92f5d419eaa57b9b15be89de",
+            "skillPath": "skills/shadcn/SKILL.md",
+            "source": "shadcn/ui",
+            "sourceType": "github"
+        }
     },
-    "modern-web-guidance": {
-      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
-      "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
-      "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "source": "GoogleChrome/modern-web-guidance",
-      "sourceType": "github"
-    },
-    "shadcn": {
-      "computedHash": "c60d0a14a6c6f798b07e51093d9627917ca3425b92f5d419eaa57b9b15be89de",
-      "skillPath": "skills/shadcn/SKILL.md",
-      "source": "shadcn/ui",
-      "sourceType": "github"
-    }
-  },
-  "version": 2
+    "version": 2
 }

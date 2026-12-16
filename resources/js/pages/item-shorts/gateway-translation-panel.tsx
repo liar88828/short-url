@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
 import { CopyButton } from '@/components/copy-button';
 import { KeyIcon, TerminalIcon } from 'lucide-react';
 
@@ -45,9 +45,9 @@ export function GatewayTranslationPanel({
                     {icon}
                     {title}
                 </span>
-                <Badge variant="secondary" className={`text-[10px] ${badgeClassName}`}>
+                <EvaBadge variant="monolith" className={`text-[10px] ${badgeClassName}`}>
                     {badgeLabel}
-                </Badge>
+                </EvaBadge>
             </div>
 
             {/* Destination / Calling URL */}

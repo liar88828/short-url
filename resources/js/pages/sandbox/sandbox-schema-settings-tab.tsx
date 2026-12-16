@@ -1,7 +1,7 @@
 import React from 'react';
-import { Input } from '@/components/ui/input';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useSandboxSchemaFormStore } from '@/stores/use-sandbox-schema-form-store';
 
 interface SandboxSchemaSettingsTabProps {
@@ -18,7 +18,7 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
                 <Label htmlFor="schema-label" className="text-xs">
                     Label / Nama Skema
                 </Label>
-                <Input
+                <EvaInput
                     id="schema-label"
                     type="text"
                     value={form.schemaLabel}
@@ -45,7 +45,7 @@ export const SandboxSchemaSettingsTab: React.FC<SandboxSchemaSettingsTabProps> =
             {/* Switches / Checkboxes */}
             <div className="flex flex-col gap-4 rounded-lg border bg-muted/20 p-4">
                 <div className="flex items-start gap-3">
-                    <Checkbox id="is-validated" checked={form.isValidated} onCheckedChange={(checked) => setFormField('isValidated', Boolean(checked))} className="mt-0.5" />
+                    <EvaCheckbox id="is-validated" checked={form.isValidated} onCheckedChange={(checked) => setFormField('isValidated', Boolean(checked))} className="mt-0.5" />
                     <div className="flex flex-col">
                         <Label htmlFor="is-validated" className="cursor-pointer text-xs font-semibold">
                             Validasi &amp; Setujui Skema Ini

@@ -15,6 +15,7 @@ use Laravel\Passport\Scope;
  * @property bool $skip_authorization
  * @property bool $require_registration
  * @property string|null $origin_url
+ * @property array<int, array{url: string, redirect_url: string, active: bool}>|null $secondary_urls
  * @property string|null $logout_url
  * @property string|null $redirect_path
  * @property string|null $logo_path
@@ -44,6 +45,7 @@ class OAuthClient extends PassportClient
             'require_client_auth' => 'bool',
             'skip_authorization' => 'bool',
             'require_registration' => 'bool',
+            'secondary_urls' => 'array',
         ];
     }
 

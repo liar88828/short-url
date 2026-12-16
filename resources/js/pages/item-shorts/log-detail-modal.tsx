@@ -2,11 +2,11 @@ import { Link } from '@inertiajs/react';
 import useSWR from 'swr';
 import { fetcher } from '@/lib/fetcher';
 import { schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
 import { CopyButton } from '@/components/copy-button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GatewayTranslationPanel } from './gateway-translation-panel';
 import { ArrowRightLeftIcon, CheckCircle2Icon, ClockIcon, GlobeIcon, HistoryIcon, LayersIcon, RefreshCwIcon, ServerIcon, ShieldAlertIcon, SparklesIcon, XCircleIcon } from 'lucide-react';
 import type { ItemShort, UrlAccessLog } from '@/types';
@@ -135,18 +135,18 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
     const log = data?.log ?? initialLog;
 
     return (
-        <Dialog open={log !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] w-full max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-3xl">
-                <DialogHeader>
+        <EvaDialog open={log !== null} onOpenChange={(open) => !open && onClose()}>
+            <EvaDialogContent className="max-h-[90vh] w-full max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-3xl">
+                <EvaDialogHeader>
                     <div className="flex items-center gap-2">
                         <HistoryIcon className="h-5 w-5 text-primary" />
-                        <DialogTitle className="flex items-center gap-2 text-lg">
+                        <EvaDialogTitle className="flex items-center gap-2 text-lg">
                             Detail Log Request #{log?.id}
                             {isValidating && <RefreshCwIcon className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
-                        </DialogTitle>
+                        </EvaDialogTitle>
                     </div>
-                    <DialogDescription>Dicatat pada {log?.accessed_at ? new Date(log.accessed_at).toLocaleString('id-ID') : '-'}</DialogDescription>
-                </DialogHeader>
+                    <EvaDialogDescription>Dicatat pada {log?.accessed_at ? new Date(log.accessed_at).toLocaleString('id-ID') : '-'}</EvaDialogDescription>
+                </EvaDialogHeader>
 
                 {log && (
                     <div className="flex min-w-0 flex-col gap-5 pt-2">
@@ -189,24 +189,24 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                         <p className="text-[11px] text-muted-foreground">Pemetaan dari request masuk client ke URL &amp; Token asli tujuan backend</p>
                                     </div>
                                 </div>
-                                <Badge variant="outline" className="font-mono text-[10px]">
+                                <EvaBadge variant="monolith" className="font-mono text-[10px]">
                                     {log.http_method} Translation
-                                </Badge>
+                                </EvaBadge>
                             </div>
 
                             <Tabs defaultValue="inbound" className="w-full min-w-0">
                                 <TabsList className="grid w-full grid-cols-2">
-                                    <TabsTrigger value="inbound">
+                                    <TabsTab value="inbound">
                                         <GlobeIcon />
                                         1. Request Masuk (Inbound)
-                                    </TabsTrigger>
-                                    <TabsTrigger value="outbound">
+                                    </TabsTab>
+                                    <TabsTab value="outbound">
                                         <ServerIcon />
                                         2. Target Backend (Outbound)
-                                    </TabsTrigger>
+                                    </TabsTab>
                                 </TabsList>
 
-                                <TabsContent value="inbound" className="min-w-0">
+                                <TabsPanel value="inbound" className="min-w-0">
                                     {(() => {
                                         const origin = typeof window !== 'undefined' ? window.location.origin : '';
                                         const pathSuffix = `${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
@@ -241,9 +241,9 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                             />
                                         );
                                     })()}
-                                </TabsContent>
+                                </TabsPanel>
 
-                                <TabsContent value="outbound" className="min-w-0">
+                                <TabsPanel value="outbound" className="min-w-0">
                                     {(() => {
                                         const pathSuffix = `${log.sub_path ? `/${log.sub_path}` : ''}${log.query_string ? `?${log.query_string}` : ''}`;
                                         const fallbackUrl = itemShort.master_url?.original_url ? `${itemShort.master_url.original_url}${pathSuffix}` : null;
@@ -281,7 +281,7 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                             />
                                         );
                                     })()}
-                                </TabsContent>
+                                </TabsPanel>
                             </Tabs>
                         </div>
 
@@ -331,22 +331,17 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                     Response Payload (Isi Respons)
                                 </span>
                                 <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="sm" className="h-7 border-primary/30 text-xs text-primary hover:bg-primary/10" asChild>
+                                    <EvaButton variant="monolith" size="sm" className="h-7 text-xs" asChild>
                                         <Link href={itemSchemas(itemShort.id).url}>
                                             <LayersIcon className="mr-1.5 h-3.5 w-3.5" />
                                             Kelola Schema
                                         </Link>
-                                    </Button>
+                                    </EvaButton>
                                     {log.response_payload && onOpenGenerateSchemaModal && (
-                                        <Button
-                                            variant="default"
-                                            size="sm"
-                                            className="h-7 bg-gradient-to-r from-primary to-indigo-600 text-xs text-primary-foreground shadow-sm hover:from-primary/90 hover:to-indigo-600/90"
-                                            onClick={() => onOpenGenerateSchemaModal(log)}
-                                        >
+                                        <EvaButton variant="primary" size="sm" className="h-7 text-xs" onClick={() => onOpenGenerateSchemaModal(log)}>
                                             <SparklesIcon className="mr-1.5 h-3.5 w-3.5" />
                                             Generate Schema
-                                        </Button>
+                                        </EvaButton>
                                     )}
                                 </div>
                             </div>
@@ -354,7 +349,7 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                         </div>
                     </div>
                 )}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

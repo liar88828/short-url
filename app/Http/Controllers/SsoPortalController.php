@@ -83,6 +83,7 @@ class SsoPortalController extends Controller
                 'client_secret' => $client->encrypted_secret,
                 'redirect_uris' => $client->redirect_uris,
                 'origin_url' => $client->origin_url,
+                'secondary_urls' => $client->secondary_urls ?? [],
                 'logout_url' => $client->logout_url,
                 'redirect_path' => $client->redirect_path,
                 'logo_url' => $client->logoUrl(),

@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import type { ItemShort, SchemaPayload } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { toast } from 'sonner';
 import { inferJsonSchema } from '@/lib/json-schema';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CheckCircle2Icon, ExternalLinkIcon, FileCodeIcon, GlobeIcon, LayersIcon, PlusIcon, RefreshCwIcon, ShieldCheckIcon, SparklesIcon, TrashIcon, XIcon } from 'lucide-react';
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { schemas as itemSchemas, updateAllowedEndpoints } from '@/actions/App/Http/Controllers/ItemShortController';
 import { useSchemaPayload } from '@/hooks/use-schema-payload';
-import { Select, SelectItem } from '@/components/ui/select';
 
 interface AllowedEndpointsModalProps {
     item: ItemShort;
@@ -164,19 +164,19 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
     return (
         <>
             {/* Schema JSON Preview Sub-Dialog */}
-            <Dialog open={previewSchema !== null} onOpenChange={(v) => !v && setPreviewSchema(null)}>
-                <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
+            <EvaDialog open={previewSchema !== null} onOpenChange={(v) => !v && setPreviewSchema(null)}>
+                <EvaDialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+                    <EvaDialogHeader>
                         <div className="flex items-center gap-2">
                             <FileCodeIcon className="h-5 w-5 text-primary" />
-                            <DialogTitle className="text-base">
+                            <EvaDialogTitle className="text-base">
                                 Response Schema: /{previewSchema?.sub_path} ({previewSchema?.http_method})
-                            </DialogTitle>
+                            </EvaDialogTitle>
                         </div>
-                        <DialogDescription className="text-xs">
+                        <EvaDialogDescription className="text-xs">
                             JSON Schema (Draft-07) tersimpan di tabel database <code className="font-mono">schema_payloads</code>.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </EvaDialogDescription>
+                    </EvaDialogHeader>
 
                     {previewSchema && (
                         <div className="flex flex-col gap-4 py-2">
@@ -196,37 +196,37 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                     )}
 
                     <div className="flex items-center justify-between border-t pt-3">
-                        <Button variant="outline" size="sm" asChild className="text-xs">
+                        <EvaButton variant="monolith" size="sm" asChild className="text-xs">
                             <Link href={itemSchemas(item.id).url}>
                                 <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
                                 Buka di Halaman Kelola Schema
                             </Link>
-                        </Button>
-                        <Button variant="default" size="sm" onClick={() => setPreviewSchema(null)}>
+                        </EvaButton>
+                        <EvaButton variant="primary" size="sm" onClick={() => setPreviewSchema(null)}>
                             Tutup
-                        </Button>
+                        </EvaButton>
                     </div>
-                </DialogContent>
-            </Dialog>
+                </EvaDialogContent>
+            </EvaDialog>
 
             {/* Main Allowed Endpoints & Schema Modal */}
-            <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-                <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
+            <EvaDialog open={open} onOpenChange={(v) => !v && onClose()}>
+                <EvaDialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+                    <EvaDialogHeader>
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
                                     <ShieldCheckIcon className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <DialogTitle className="text-base">Allowed Endpoints &amp; Response Schema Database</DialogTitle>
-                                    <DialogDescription className="text-xs">
+                                    <EvaDialogTitle className="text-base">Allowed Endpoints &amp; Response Schema Database</EvaDialogTitle>
+                                    <EvaDialogDescription className="text-xs">
                                         Kelola endpoint yang terdaftar, response schema JSON, dan izin akses gateway <code className="font-mono font-semibold text-primary">/{item.short_url}</code>
-                                    </DialogDescription>
+                                    </EvaDialogDescription>
                                 </div>
                             </div>
                         </div>
-                    </DialogHeader>
+                    </EvaDialogHeader>
 
                     {/* Tab Navigation */}
                     <div className="mt-1 flex border-b border-border text-xs">
@@ -269,10 +269,10 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                 <span className="text-muted-foreground">
                                     Tersimpan di tabel database <code className="font-mono font-semibold text-foreground">schema_payloads</code>
                                 </span>
-                                <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setActiveTab('add')}>
+                                <EvaButton type="button" variant="monolith" size="sm" className="h-7 text-xs" onClick={() => setActiveTab('add')}>
                                     <PlusIcon className="mr-1 h-3.5 w-3.5" />
                                     Tambah Baru
-                                </Button>
+                                </EvaButton>
                             </div>
 
                             {registeredSchemas.length === 0 ? (
@@ -280,19 +280,19 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                     <FileCodeIcon className="h-8 w-8 text-muted-foreground/50" />
                                     <p className="text-sm font-semibold">Belum Ada Endpoint Schema di Database</p>
                                     <p className="max-w-sm text-xs text-muted-foreground">Tambahkan endpoint beserta definisi response schema JSON untuk gateway ini.</p>
-                                    <Button type="button" size="sm" className="mt-2 text-xs" onClick={() => setActiveTab('add')}>
+                                    <EvaButton type="button" variant="primary" size="sm" className="mt-2 text-xs" onClick={() => setActiveTab('add')}>
                                         <PlusIcon className="mr-1 h-3.5 w-3.5" />
                                         Buat Endpoint Schema Pertama
-                                    </Button>
+                                    </EvaButton>
                                 </div>
                             ) : (
                                 <div className="flex max-h-[340px] flex-col gap-2 overflow-y-auto pr-1">
                                     {registeredSchemas.map((ep) => (
                                         <div key={ep.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3 shadow-xs transition-all hover:bg-muted/20">
                                             <div className="flex min-w-0 items-center gap-2.5">
-                                                <Badge variant="outline" className="font-mono text-[11px] font-bold">
+                                                <EvaBadge variant="monolith" className="font-mono text-[11px] font-bold">
                                                     {ep.http_method}
-                                                </Badge>
+                                                </EvaBadge>
                                                 <div className="flex min-w-0 flex-col">
                                                     <span className="truncate font-mono text-xs font-semibold text-foreground">/{ep.sub_path || '(root)'}</span>
                                                     {ep.label && <span className="truncate text-[11px] text-muted-foreground">{ep.label}</span>}
@@ -301,32 +301,26 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
 
                                             <div className="flex shrink-0 items-center gap-2">
                                                 {ep.response_schema ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-7 border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-                                                        onClick={() => setPreviewSchema(ep)}
-                                                    >
+                                                    <EvaButton type="button" variant="nominal" size="sm" className="h-7 text-xs" onClick={() => setPreviewSchema(ep)}>
                                                         <FileCodeIcon className="mr-1 h-3 w-3" />
                                                         Preview Schema
-                                                    </Button>
+                                                    </EvaButton>
                                                 ) : (
-                                                    <Badge variant="secondary" className="text-[10px]">
+                                                    <EvaBadge variant="monolith" className="text-[10px]">
                                                         No Schema
-                                                    </Badge>
+                                                    </EvaBadge>
                                                 )}
 
-                                                <Button
+                                                <EvaButton
                                                     type="button"
-                                                    variant="ghost"
+                                                    variant="emergency"
                                                     size="sm"
-                                                    className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                    className="h-7 w-7 p-0"
                                                     title="Hapus endpoint schema dari database"
                                                     onClick={() => handleDeleteEndpointSchema(ep.id)}
                                                 >
                                                     <TrashIcon className="h-3.5 w-3.5" />
-                                                </Button>
+                                                </EvaButton>
                                             </div>
                                         </div>
                                     ))}
@@ -341,24 +335,34 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="flex flex-col gap-1.5">
                                     <Label className="text-xs">HTTP Method</Label>
-                                    <Select value={newMethod} onValueChange={setNewMethod}>
-                                        <SelectItem value="GET">GET</SelectItem>
-                                        <SelectItem value="POST">POST</SelectItem>
-                                        <SelectItem value="PUT">PUT</SelectItem>
-                                        <SelectItem value="PATCH">PATCH</SelectItem>
-                                        <SelectItem value="DELETE">DELETE</SelectItem>
-                                    </Select>
+                                    <EvaSelect value={newMethod} onValueChange={setNewMethod}>
+                                        <EvaSelectTrigger className="h-9 text-xs">
+                                            <EvaSelectValue />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            <EvaSelectItem value="GET">GET</EvaSelectItem>
+                                            <EvaSelectItem value="POST">POST</EvaSelectItem>
+                                            <EvaSelectItem value="PUT">PUT</EvaSelectItem>
+                                            <EvaSelectItem value="PATCH">PATCH</EvaSelectItem>
+                                            <EvaSelectItem value="DELETE">DELETE</EvaSelectItem>
+                                        </EvaSelectContent>
+                                    </EvaSelect>
                                 </div>
 
                                 <div className="flex flex-col gap-1.5">
                                     <Label className="text-xs">Sub-Path Endpoint</Label>
-                                    <Input value={newSubPath} onChange={(e) => setNewSubPath(e.target.value)} placeholder="contoh: master-program-studi atau users" className="h-9 font-mono text-xs" />
+                                    <EvaInput
+                                        value={newSubPath}
+                                        onChange={(e) => setNewSubPath(e.target.value)}
+                                        placeholder="contoh: master-program-studi atau users"
+                                        className="h-9 font-mono text-xs"
+                                    />
                                 </div>
                             </div>
 
                             <div className="flex flex-col gap-1.5">
                                 <Label className="text-xs">Label / Deskripsi Endpoint</Label>
-                                <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="Contoh: Endpoint Data Program Studi Kampus" className="h-9 text-xs" />
+                                <EvaInput value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="Contoh: Endpoint Data Program Studi Kampus" className="h-9 text-xs" />
                             </div>
 
                             {/* Response Schema JSON Editor */}
@@ -366,9 +370,9 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                 <div className="flex items-center justify-between">
                                     <Label className="text-xs font-semibold">Response Schema (JSON Schema Draft-07)</Label>
                                     <div className="flex items-center gap-1.5">
-                                        <Button
+                                        <EvaButton
                                             type="button"
-                                            variant="outline"
+                                            variant="monolith"
                                             size="sm"
                                             className="h-6 px-2 text-[11px]"
                                             onClick={() => {
@@ -379,7 +383,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                         >
                                             <SparklesIcon className="mr-1 h-3 w-3 text-primary" />
                                             Infer dari Sample JSON
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                 </div>
                                 <textarea
@@ -392,7 +396,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                             </div>
 
                             <div className="flex items-center justify-end border-t pt-3">
-                                <Button type="button" size="sm" onClick={handleSaveNewEndpoint} disabled={savingSchema} className="bg-primary hover:bg-primary/90">
+                                <EvaButton type="button" variant="primary" size="sm" onClick={handleSaveNewEndpoint} disabled={savingSchema}>
                                     {savingSchema ? (
                                         <>
                                             <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -404,7 +408,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                             Simpan Endpoint &amp; Schema ke Database
                                         </>
                                     )}
-                                </Button>
+                                </EvaButton>
                             </div>
                         </div>
                     )}
@@ -456,7 +460,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                         <div className="flex gap-2">
                                             <div className="relative flex-1">
                                                 <span className="absolute top-1/2 left-3 -translate-y-1/2 font-mono text-xs text-muted-foreground">/</span>
-                                                <Input
+                                                <EvaInput
                                                     value={inputVal}
                                                     onChange={(e) => setInputVal(e.target.value)}
                                                     onKeyDown={(e) => {
@@ -469,10 +473,10 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                                     className="h-9 pl-6 font-mono text-xs"
                                                 />
                                             </div>
-                                            <Button type="button" size="sm" onClick={() => handleAddWhitelist()} className="h-9 px-3">
+                                            <EvaButton type="button" variant="primary" size="sm" onClick={() => handleAddWhitelist()} className="h-9 px-3">
                                                 <PlusIcon className="mr-1 h-3.5 w-3.5" />
                                                 Tambah
-                                            </Button>
+                                            </EvaButton>
                                         </div>
                                     </div>
 
@@ -511,11 +515,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                         ) : (
                                             <div className="flex max-h-[160px] flex-wrap gap-2 overflow-y-auto rounded-lg border bg-background p-3">
                                                 {endpoints.map((ep, idx) => (
-                                                    <Badge
-                                                        key={idx}
-                                                        variant="secondary"
-                                                        className="flex items-center gap-1.5 border-emerald-500/30 bg-emerald-500/10 py-1 pr-1 pl-2.5 font-mono text-xs text-emerald-700 dark:text-emerald-300"
-                                                    >
+                                                    <EvaBadge key={idx} variant="mint" className="flex items-center gap-1.5 py-1 pr-1 pl-2.5 font-mono text-xs">
                                                         <span>/{ep}</span>
                                                         <button
                                                             type="button"
@@ -525,7 +525,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                                         >
                                                             <XIcon className="h-3 w-3" />
                                                         </button>
-                                                    </Badge>
+                                                    </EvaBadge>
                                                 ))}
                                             </div>
                                         )}
@@ -534,7 +534,7 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                             )}
 
                             <div className="flex items-center justify-end border-t pt-3">
-                                <Button type="button" size="sm" onClick={handleSaveWhitelist} disabled={savingWhitelist} className="bg-emerald-600 text-white hover:bg-emerald-700">
+                                <EvaButton type="button" variant="nominal" size="sm" onClick={handleSaveWhitelist} disabled={savingWhitelist}>
                                     {savingWhitelist ? (
                                         <>
                                             <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -546,24 +546,24 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                                             Simpan Whitelist ke Database
                                         </>
                                     )}
-                                </Button>
+                                </EvaButton>
                             </div>
                         </div>
                     )}
 
                     <div className="flex items-center justify-between border-t pt-3">
-                        <Button variant="ghost" size="sm" asChild className="text-xs">
+                        <EvaButton variant="monolith" size="sm" asChild className="text-xs">
                             <Link href={itemSchemas(item.id).url}>
                                 <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
                                 Buka Halaman Penuh Schema
                             </Link>
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={onClose}>
+                        </EvaButton>
+                        <EvaButton variant="monolith" size="sm" onClick={onClose}>
                             Tutup
-                        </Button>
+                        </EvaButton>
                     </div>
-                </DialogContent>
-            </Dialog>
+                </EvaDialogContent>
+            </EvaDialog>
         </>
     );
 }

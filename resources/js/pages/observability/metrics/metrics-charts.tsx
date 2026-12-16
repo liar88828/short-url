@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EvaCard, EvaCardContent, EvaCardDescription, EvaCardHeader, EvaCardTitle } from '@/components/evangelion/card';
 
 export type MetricSeriesPoint = {
     label: string;
@@ -12,12 +12,12 @@ export function ThroughputBarChart({ series }: { series: MetricSeriesPoint[] }) 
     const maxRequests = Math.max(1, ...series.map((point) => point.requests));
 
     return (
-        <Card>
-            <CardHeader>
+        <EvaCard>
+            <EvaCardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <CardTitle className="text-base">Request Throughput & Error Volume</CardTitle>
-                        <CardDescription>Total requests vs 4xx/5xx error counts per time bucket</CardDescription>
+                        <EvaCardTitle className="text-base">Request Throughput & Error Volume</EvaCardTitle>
+                        <EvaCardDescription>Total requests vs 4xx/5xx error counts per time bucket</EvaCardDescription>
                     </div>
                     <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1.5">
@@ -30,8 +30,8 @@ export function ThroughputBarChart({ series }: { series: MetricSeriesPoint[] }) 
                         </span>
                     </div>
                 </div>
-            </CardHeader>
-            <CardContent>
+            </EvaCardHeader>
+            <EvaCardContent>
                 {series.length === 0 ? (
                     <div className="flex h-52 items-center justify-center text-sm text-muted-foreground">Belum ada data metrik pada rentang waktu ini.</div>
                 ) : (
@@ -62,8 +62,8 @@ export function ThroughputBarChart({ series }: { series: MetricSeriesPoint[] }) 
                         })}
                     </div>
                 )}
-            </CardContent>
-        </Card>
+            </EvaCardContent>
+        </EvaCard>
     );
 }
 
@@ -99,12 +99,12 @@ export function LatencyTrendChart({ series }: { series: MetricSeriesPoint[] }) {
     const p95Points = toPoints('p95_latency_ms');
 
     return (
-        <Card>
-            <CardHeader>
+        <EvaCard>
+            <EvaCardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <CardTitle className="text-base">Request Latency Trend (ms)</CardTitle>
-                        <CardDescription>Average vs P95 response time across time buckets</CardDescription>
+                        <EvaCardTitle className="text-base">Request Latency Trend (ms)</EvaCardTitle>
+                        <EvaCardDescription>Average vs P95 response time across time buckets</EvaCardDescription>
                     </div>
                     <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1.5">
@@ -117,8 +117,8 @@ export function LatencyTrendChart({ series }: { series: MetricSeriesPoint[] }) {
                         </span>
                     </div>
                 </div>
-            </CardHeader>
-            <CardContent>
+            </EvaCardHeader>
+            <EvaCardContent>
                 {series.length === 0 ? (
                     <div className="flex h-52 items-center justify-center text-sm text-muted-foreground">Belum ada data latency pada rentang waktu ini.</div>
                 ) : (
@@ -143,7 +143,7 @@ export function LatencyTrendChart({ series }: { series: MetricSeriesPoint[] }) {
                         </div>
                     </div>
                 )}
-            </CardContent>
-        </Card>
+            </EvaCardContent>
+        </EvaCard>
     );
 }

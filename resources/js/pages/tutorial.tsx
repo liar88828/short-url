@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
+import { ArrowRightIcon, CheckCircleIcon, GlobeIcon, KeyIcon, LinkIcon, PlusCircleIcon, ShieldCheckIcon } from 'lucide-react';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { dashboard, tutorial } from '@/routes';
-import { ArrowRightIcon, BookOpenIcon, CheckCircleIcon, GlobeIcon, KeyIcon, LinkIcon, PlusCircleIcon, ShieldCheckIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 type Step = {
     step: number;
@@ -66,60 +66,120 @@ export default function Tutorial() {
         <>
             <Head title="Tutorial — Cara Penggunaan" />
 
-            <div className="flex h-full flex-1 flex-col gap-8 p-6">
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
                 {/* Header */}
-                <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <BookOpenIcon className="h-6 w-6" />
+                <div className="flex flex-col gap-2 p-5" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <EvaStatusPlate tone="ok" label="DOCUMENTATION" labelJp="操作手順" live={false} />
+                        <span className="eu-badge" data-variant="blue">
+                            GATEWAY GUIDE
+                        </span>
                     </div>
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Tutorial</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">Cara menggunakan Short URL Gateway — jembatan antara Sistem Magang dan Sistem Rahasia.</p>
-                    </div>
+                    <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                        Tutorial
+                    </h1>
+                    <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                        Cara menggunakan Short URL Gateway — jembatan antara Sistem Magang dan Sistem Rahasia.
+                    </p>
                 </div>
 
                 {/* Overview diagram */}
-                <div className="rounded-xl border p-5">
-                    <h2 className="mb-4 font-semibold">Gambaran Alur</h2>
+                <section className="p-5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <h2 className="mb-4 text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                        Gambaran Alur
+                    </h2>
                     <div className="flex flex-wrap items-center gap-3 text-sm">
-                        <div className="flex items-center gap-2 rounded-lg bg-blue-500/10 px-3 py-2 font-medium text-blue-600 dark:text-blue-400">
-                            <GlobeIcon className="h-4 w-4" />
+                        <div
+                            className="flex items-center gap-2 px-3 py-2 font-medium"
+                            style={{
+                                border: '1px solid var(--eu-blue)',
+                                background: 'var(--eu-surface-2)',
+                                color: 'var(--eu-blue)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            <GlobeIcon className="size-4" />
                             Sistem Magang
                         </div>
-                        <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        <div className="flex items-center gap-2 rounded-lg bg-violet-500/10 px-3 py-2 font-medium text-violet-600 dark:text-violet-400">
-                            <LinkIcon className="h-4 w-4" />
+                        <ArrowRightIcon className="size-4 shrink-0" style={{ color: 'var(--eu-muted)' }} />
+                        <div
+                            className="flex items-center gap-2 px-3 py-2 font-medium"
+                            style={{
+                                border: '1px solid var(--eu-accent)',
+                                background: 'var(--eu-surface-2)',
+                                color: 'var(--eu-accent)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            <LinkIcon className="size-4" />
                             Short URL Gateway
-                            <Badge variant="secondary" className="ml-1 text-[10px]">
+                            <span className="eu-badge" data-variant="blue">
                                 validasi token
-                            </Badge>
+                            </span>
                         </div>
-                        <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 font-medium text-emerald-600 dark:text-emerald-400">
-                            <ShieldCheckIcon className="h-4 w-4" />
+                        <ArrowRightIcon className="size-4 shrink-0" style={{ color: 'var(--eu-muted)' }} />
+                        <div
+                            className="flex items-center gap-2 px-3 py-2 font-medium"
+                            style={{
+                                border: '1px solid var(--eu-mint)',
+                                background: 'var(--eu-surface-2)',
+                                color: 'var(--eu-mint)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            <ShieldCheckIcon className="size-4" />
                             Sistem Rahasia
                         </div>
                     </div>
-                    <p className="mt-3 text-xs text-muted-foreground">Gateway berfungsi sebagai proxy yang menyembunyikan identitas dan token Sistem Rahasia dari Sistem Magang.</p>
-                </div>
+                    <p className="mt-3 text-xs" style={{ color: 'var(--eu-muted)' }}>
+                        Gateway berfungsi sebagai proxy yang menyembunyikan identitas dan token Sistem Rahasia dari Sistem Magang.
+                    </p>
+                </section>
 
                 {/* Step-by-step */}
-                <div>
-                    <h2 className="mb-4 font-semibold">Langkah-langkah</h2>
+                <section>
+                    <h2 className="mb-4 text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                        Langkah-langkah
+                    </h2>
                     <div className="flex flex-col gap-4">
                         {steps.map((s) => (
-                            <div key={s.step} className="rounded-xl border p-5">
+                            <div key={s.step} className="p-5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                                 <div className="flex items-start gap-4">
-                                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{s.step}</div>
+                                    <div
+                                        className="flex size-7 shrink-0 items-center justify-center text-xs font-bold"
+                                        style={{
+                                            background: 'var(--eu-accent)',
+                                            color: 'var(--eu-accent-ink)',
+                                            fontFamily: 'var(--eva-mono), monospace',
+                                        }}
+                                    >
+                                        0{s.step}
+                                    </div>
                                     <div className="flex-1">
-                                        <h3 className="font-semibold">{s.title}</h3>
-                                        <p className="mt-1 text-sm text-muted-foreground">{s.description}</p>
+                                        <h3 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
+                                            {s.title}
+                                        </h3>
+                                        <p className="mt-1 text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                                            {s.description}
+                                        </p>
 
-                                        {s.code && <pre className="mt-3 overflow-x-auto rounded-md bg-muted px-4 py-3 font-mono text-xs">{s.code}</pre>}
+                                        {s.code && (
+                                            <pre
+                                                className="mt-3 overflow-x-auto px-4 py-3 text-xs"
+                                                style={{
+                                                    border: '1px solid var(--eu-border-soft)',
+                                                    background: 'var(--eu-bg)',
+                                                    color: 'var(--eu-mint)',
+                                                    fontFamily: 'var(--eva-mono), monospace',
+                                                }}
+                                            >
+                                                {s.code}
+                                            </pre>
+                                        )}
 
                                         {s.note && (
-                                            <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-                                                <CheckCircleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                                            <div className="mt-3 flex items-start gap-2 text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                <CheckCircleIcon className="mt-0.5 size-3.5 shrink-0" style={{ color: 'var(--eu-mint)' }} />
                                                 {s.note}
                                             </div>
                                         )}
@@ -128,60 +188,98 @@ export default function Tutorial() {
                             </div>
                         ))}
                     </div>
-                </div>
+                </section>
 
                 {/* Token explanation */}
-                <div className="rounded-xl border p-5">
+                <section className="p-5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                     <div className="mb-4 flex items-center gap-2">
-                        <KeyIcon className="h-4 w-4 text-primary" />
-                        <h2 className="font-semibold">Penjelasan Token</h2>
+                        <KeyIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
+                        <h2 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                            Penjelasan Token
+                        </h2>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-lg bg-muted/50 p-4">
-                            <p className="text-xs font-semibold tracking-wider text-blue-600 uppercase dark:text-blue-400">URL Token</p>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                Diberikan ke <strong>Sistem Magang</strong>. Digunakan sebagai <code className="rounded bg-muted px-1 text-xs">Authorization: Bearer</code> saat memanggil gateway.
+                        <div className="p-4" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                            <p className="text-xs font-semibold tracking-widest uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-blue)' }}>
+                                URL Token
+                            </p>
+                            <p className="mt-2 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                Diberikan ke <strong style={{ color: 'var(--eu-ink)' }}>Sistem Magang</strong>. Digunakan sebagai{' '}
+                                <code className="px-1 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', background: 'var(--eu-bg)', color: 'var(--eu-accent)' }}>
+                                    Authorization: Bearer
+                                </code>{' '}
+                                saat memanggil gateway.
                             </p>
                         </div>
-                        <div className="rounded-lg bg-muted/50 p-4">
-                            <p className="text-xs font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">API Token</p>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                Digunakan oleh <strong>gateway</strong> untuk memanggil Sistem Rahasia. Tidak pernah diekspos ke Sistem Magang.
+                        <div className="p-4" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                            <p className="text-xs font-semibold tracking-widest uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-mint)' }}>
+                                API Token
+                            </p>
+                            <p className="mt-2 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                Digunakan oleh <strong style={{ color: 'var(--eu-ink)' }}>gateway</strong> untuk memanggil Sistem Rahasia. Tidak pernah diekspos ke Sistem Magang.
                             </p>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 {/* Quick example */}
-                <div className="rounded-xl border p-5">
+                <section className="p-5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                     <div className="mb-4 flex items-center gap-2">
-                        <PlusCircleIcon className="h-4 w-4 text-primary" />
-                        <h2 className="font-semibold">Contoh Penggunaan</h2>
+                        <PlusCircleIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
+                        <h2 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                            Contoh Penggunaan
+                        </h2>
                     </div>
-                    <p className="mb-3 text-sm text-muted-foreground">Sistem Magang memanggil endpoint berikut:</p>
-                    <pre className="overflow-x-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-relaxed">
+                    <p className="mb-3 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                        Sistem Magang memanggil endpoint berikut:
+                    </p>
+                    <pre
+                        className="overflow-x-auto px-4 py-3 text-xs leading-relaxed"
+                        style={{
+                            border: '1px solid var(--eu-border-soft)',
+                            background: 'var(--eu-bg)',
+                            color: 'var(--eu-mint)',
+                            fontFamily: 'var(--eva-mono), monospace',
+                        }}
+                    >
                         {`GET https://short-url.test/magang-api
 Authorization: Bearer eyJhbGciOiJIUzI1...`}
                     </pre>
-                    <p className="mt-4 mb-3 text-sm text-muted-foreground">Gateway meneruskan request ke Sistem Rahasia:</p>
-                    <pre className="overflow-x-auto rounded-md bg-muted px-4 py-3 font-mono text-xs leading-relaxed">
+                    <p className="mt-4 mb-3 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                        Gateway meneruskan request ke Sistem Rahasia:
+                    </p>
+                    <pre
+                        className="overflow-x-auto px-4 py-3 text-xs leading-relaxed"
+                        style={{
+                            border: '1px solid var(--eu-border-soft)',
+                            background: 'var(--eu-bg)',
+                            color: 'var(--eu-accent)',
+                            fontFamily: 'var(--eva-mono), monospace',
+                        }}
+                    >
                         {`GET https://api.sistem-rahasia.com/endpoint
 Authorization: Bearer sk-rahasia-abc123...`}
                     </pre>
-                </div>
+                </section>
 
                 {/* FAQ */}
-                <div>
-                    <h2 className="mb-4 font-semibold">FAQ</h2>
+                <section>
+                    <h2 className="mb-4 text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                        FAQ
+                    </h2>
                     <div className="flex flex-col gap-3">
                         {faqItems.map((item, i) => (
-                            <div key={i} className="rounded-xl border p-4">
-                                <p className="text-sm font-medium">{item.q}</p>
-                                <p className="mt-1 text-sm text-muted-foreground">{item.a}</p>
+                            <div key={i} className="p-4" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                                <p className="text-sm font-semibold" style={{ color: 'var(--eu-ink)' }}>
+                                    {item.q}
+                                </p>
+                                <p className="mt-1 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                    {item.a}
+                                </p>
                             </div>
                         ))}
                     </div>
-                </div>
+                </section>
             </div>
         </>
     );

@@ -50,6 +50,8 @@
         "@tailwindcss/vite": "^4.3.5",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
+        "@ui-sdk/core": "0.1.0-beta.24",
+        "@ui-sdk/react": "0.1.0-beta.24",
         "@vitejs/plugin-react": "^5.2.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -80,7 +82,9 @@
         "lightningcss-win32-x64-msvc": "^1.33.0"
     },
     "workspaces": {
-        "packages": ["."],
+        "packages": [
+            "."
+        ],
         "catalog": {
             "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
             "vitest": "5.1.0",

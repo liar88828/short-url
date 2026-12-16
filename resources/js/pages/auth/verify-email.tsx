@@ -1,7 +1,7 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
+import { EvaButton } from '@/components/evangelion/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
@@ -18,10 +18,10 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
+                        <EvaButton disabled={processing} variant="monolith">
                             {processing && <Spinner />}
                             Resend verification email
-                        </Button>
+                        </EvaButton>
 
                         <TextLink href={logout()} className="mx-auto block text-sm">
                             Log out

@@ -2,8 +2,8 @@ import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInput } from '@/components/evangelion/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
@@ -53,7 +53,7 @@ export default function TwoFactorChallenge() {
                         <>
                             {showRecoveryInput ? (
                                 <>
-                                    <Input name="recovery_code" type="text" placeholder="Enter recovery code" autoFocus={showRecoveryInput} required />
+                                    <EvaInput name="recovery_code" type="text" placeholder="Enter recovery code" autoFocus={showRecoveryInput} required />
                                     <InputError message={errors.recovery_code} />
                                 </>
                             ) : (
@@ -71,9 +71,9 @@ export default function TwoFactorChallenge() {
                                 </div>
                             )}
 
-                            <Button type="submit" className="w-full" disabled={processing}>
+                            <EvaButton type="submit" variant="primary" className="w-full" disabled={processing}>
                                 Continue
-                            </Button>
+                            </EvaButton>
 
                             <div className="text-center text-sm text-muted-foreground">
                                 <span>or you can </span>

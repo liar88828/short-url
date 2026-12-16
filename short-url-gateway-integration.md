@@ -6,11 +6,11 @@ Short URL Gateway berfungsi sebagai **API Gateway** antara **Sistem Mahasiswa** 
 
 ### Keuntungan
 
-* Menyembunyikan alamat asli API Sistem Rahasia.
-* Menyembunyikan `api_token` Sistem Rahasia.
-* Seluruh request menggunakan satu endpoint Gateway.
-* Gateway melakukan autentikasi ke Sistem Rahasia.
-* Perubahan alamat API atau token cukup dilakukan pada Gateway tanpa mengubah Sistem Mahasiswa.
+- Menyembunyikan alamat asli API Sistem Rahasia.
+- Menyembunyikan `api_token` Sistem Rahasia.
+- Seluruh request menggunakan satu endpoint Gateway.
+- Gateway melakukan autentikasi ke Sistem Rahasia.
+- Perubahan alamat API atau token cukup dilakukan pada Gateway tanpa mengubah Sistem Mahasiswa.
 
 ---
 
@@ -106,7 +106,7 @@ Response dari Sistem Rahasia akan diteruskan kembali ke Sistem Mahasiswa tanpa p
 # Mapping URL
 
 | Sistem Mahasiswa                 | Sistem Rahasia                       |
-| --------------------------------- | ------------------------------------- |
+| -------------------------------- | ------------------------------------ |
 | GET `/mahasiswa/profile`         | GET `/api/mahasiswa/profile`         |
 | POST `/mahasiswa/login`          | POST `/api/mahasiswa/login`          |
 | PUT `/mahasiswa/profile/{id}`    | PUT `/api/mahasiswa/profile/{id}`    |
@@ -271,9 +271,9 @@ Sistem Mahasiswa
 
 2. **Short URL Gateway** menjalankan middleware `ValidateUrlToken` untuk:
 
-   * Memvalidasi `url_token`.
-   * Memastikan `short_code` tersedia.
-   * Memastikan URL belum kedaluwarsa (`expired_at`).
+    - Memvalidasi `url_token`.
+    - Memastikan `short_code` tersedia.
+    - Memastikan URL belum kedaluwarsa (`expired_at`).
 
 3. Gateway mengambil konfigurasi berdasarkan `short_code`.
 
@@ -319,15 +319,17 @@ Authorization: Bearer api_token
 
 # Ringkasan
 
-* Sistem Mahasiswa hanya mengetahui:
+- Sistem Mahasiswa hanya mengetahui:
 
-  * Base URL Gateway
-  * `short_code`
-  * `url_token`
-* Gateway mengetahui:
+    - Base URL Gateway
+    - `short_code`
+    - `url_token`
 
-  * `original_url`
-  * `api_token`
-* Sistem Rahasia hanya menerima request dari Gateway menggunakan `api_token`.
+- Gateway mengetahui:
+
+    - `original_url`
+    - `api_token`
+
+- Sistem Rahasia hanya menerima request dari Gateway menggunakan `api_token`.
 
 Dengan arsitektur ini, alamat API dan token Sistem Rahasia tetap aman serta tidak pernah diekspos ke aplikasi client.

@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
 import { Separator } from '@/components/ui/separator';
 import type { User } from '@/types';
 
@@ -57,9 +57,9 @@ export default function OAuthAuthorize({ client, scopes, request, authToken, csr
                                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                     <div className="flex flex-col gap-0.5">
                                         <span className="font-medium text-foreground">{scope.description}</span>
-                                        <Badge variant="secondary" className="w-fit font-mono text-[10px]">
+                                        <EvaBadge variant="monolith" className="w-fit font-mono text-[10px]">
                                             {scope.id}
-                                        </Badge>
+                                        </EvaBadge>
                                     </div>
                                 </li>
                             ))}
@@ -75,10 +75,10 @@ export default function OAuthAuthorize({ client, scopes, request, authToken, csr
                         <input type="hidden" name="state" value={request.state} />
                         <input type="hidden" name="client_id" value={client.id} />
                         <input type="hidden" name="auth_token" value={authToken} />
-                        <Button type="submit" className="w-full">
+                        <EvaButton type="submit" variant="primary" className="w-full">
                             <CheckCircle2 data-icon="inline-start" />
                             Authorize {client.name}
-                        </Button>
+                        </EvaButton>
                     </form>
 
                     <form method="post" action="/oauth/authorize" className="w-full">
@@ -87,10 +87,10 @@ export default function OAuthAuthorize({ client, scopes, request, authToken, csr
                         <input type="hidden" name="state" value={request.state} />
                         <input type="hidden" name="client_id" value={client.id} />
                         <input type="hidden" name="auth_token" value={authToken} />
-                        <Button type="submit" variant="outline" className="w-full">
+                        <EvaButton type="submit" variant="monolith" className="w-full">
                             <XCircle data-icon="inline-start" />
                             Cancel
-                        </Button>
+                        </EvaButton>
                     </form>
                 </div>
             </div>

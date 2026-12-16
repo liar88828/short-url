@@ -3,9 +3,9 @@ import { useForm } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { storeGroup, updateGroup } from '@/actions/App/Http/Controllers/SsoAccessControlController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import type { GroupItem } from './types';
 
@@ -66,38 +66,38 @@ export function GroupFormModal({ open, onOpenChange, editingGroup }: Props) {
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{editingGroup ? 'Edit Group' : 'Create Group'}</DialogTitle>
-                    <DialogDescription>Leave slug blank to generate automatically from the group name.</DialogDescription>
-                </DialogHeader>
+        <EvaDialog open={open} onOpenChange={onOpenChange}>
+            <EvaDialogContent>
+                <EvaDialogHeader>
+                    <EvaDialogTitle>{editingGroup ? 'Edit Group' : 'Create Group'}</EvaDialogTitle>
+                    <EvaDialogDescription>Leave slug blank to generate automatically from the group name.</EvaDialogDescription>
+                </EvaDialogHeader>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <div className="grid gap-2">
                         <Label htmlFor="group-name">Name</Label>
-                        <Input id="group-name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} required />
+                        <EvaInput id="group-name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} required />
                         <InputError message={form.errors.name} />
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="group-slug">Slug (optional)</Label>
-                        <Input id="group-slug" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} placeholder="e.g. engineering" className="font-mono" />
+                        <EvaInput id="group-slug" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} placeholder="e.g. engineering" className="font-mono" />
                         <InputError message={form.errors.slug} />
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="group-description">Description</Label>
-                        <Input id="group-description" value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} />
+                        <EvaInput id="group-description" value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} />
                         <InputError message={form.errors.description} />
                     </div>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                    <EvaDialogFooter>
+                        <EvaButton type="button" variant="monolith" onClick={() => onOpenChange(false)}>
                             Cancel
-                        </Button>
-                        <Button type="submit" disabled={form.processing}>
+                        </EvaButton>
+                        <EvaButton type="submit" variant="primary" disabled={form.processing}>
                             {form.processing ? 'Saving...' : 'Save Group'}
-                        </Button>
-                    </DialogFooter>
+                        </EvaButton>
+                    </EvaDialogFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

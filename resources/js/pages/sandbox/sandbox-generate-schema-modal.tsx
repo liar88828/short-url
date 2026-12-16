@@ -4,9 +4,9 @@ import useSWR from 'swr';
 import { fetcher } from '@/lib/fetcher';
 import { schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { JsonSchemaTab } from '@/pages/item-shorts/json-schema-tab';
 import { SandboxSchemaTab } from '@/pages/sandbox/sandbox-schema-tab';
@@ -297,7 +297,7 @@ export default function GenerateSchemaModal({
     };
 
     const saveButton = (
-        <Button type="button" size="sm" onClick={handleSaveSchema} disabled={savingSchema} className="bg-primary text-xs text-primary-foreground">
+        <EvaButton type="button" variant="primary" size="sm" onClick={handleSaveSchema} disabled={savingSchema} className="text-xs">
             {savingSchema ? (
                 <>
                     <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -309,7 +309,7 @@ export default function GenerateSchemaModal({
                     Simpan Schema Payload
                 </>
             )}
-        </Button>
+        </EvaButton>
     );
 
     if (!modalOpen) {
@@ -317,29 +317,31 @@ export default function GenerateSchemaModal({
     }
 
     return (
-        <Dialog open={modalOpen} onOpenChange={handleClose}>
-            <DialogContent className="max-h-[92vh] min-w-5xl overflow-y-auto">
-                <DialogHeader>
+        <EvaDialog open={modalOpen} onOpenChange={handleClose}>
+            <EvaDialogContent className="max-h-[92vh] min-w-5xl overflow-y-auto">
+                <EvaDialogHeader>
                     <div className="flex items-center gap-2">
                         <div className="rounded-md bg-primary/10 p-1.5 text-primary">
                             <SparklesIcon className="h-5 w-5" />
                         </div>
                         <div>
-                            <DialogTitle className="flex items-center gap-2 text-lg">
+                            <EvaDialogTitle className="flex items-center gap-2 text-lg">
                                 {isSandbox ? (editingSchema ? 'Edit Schema Payload' : 'Generate Schema Payload') : 'Generate Schema Payload'}
                                 {isValidating && <RefreshCwIcon className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
-                            </DialogTitle>
-                            <DialogDescription className="text-xs">
+                            </EvaDialogTitle>
+                            <EvaDialogDescription className="text-xs">
                                 {isSandbox ? 'Buat atau perbarui kontrak skema JSON terstruktur untuk endpoint ini.' : 'Otomatis menginferensi JSON Schema (Draft-07) dari response payload.'}
-                            </DialogDescription>
+                            </EvaDialogDescription>
                         </div>
                     </div>
-                </DialogHeader>
+                </EvaDialogHeader>
 
                 {/* Endpoint Target Info Ribbon */}
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-3 text-xs">
                     <div className="flex items-center gap-2">
-                        <Badge className={getMethodColor(currentMethod)}>{currentMethod}</Badge>
+                        <EvaBadge variant="monolith" className={getMethodColor(currentMethod)}>
+                            {currentMethod}
+                        </EvaBadge>
                         <span className="font-mono font-semibold text-foreground">
                             {isSandbox ? `/${activeShortCode}${currentSubPath ? `/${currentSubPath}` : ''}` : currentSubPath ? `/${currentSubPath}` : '(root path /)'}
                         </span>
@@ -386,35 +388,35 @@ export default function GenerateSchemaModal({
                 {/* Tab 2: Settings & Validation */}
                 {schemaTab === 'settings' && <SandboxSchemaSettingsTab shortCode={activeShortCode} cleanSubPath={activeCleanSubPath} />}
 
-                <DialogFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                <EvaDialogFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                     {isSandbox ? (
                         <>
                             {/* Left: Batal / Kembali */}
                             <div className="flex items-center gap-2">
                                 {prevTab ? (
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setSchemaTab(prevTab.id)} className="text-xs">
+                                    <EvaButton type="button" variant="monolith" size="sm" onClick={() => setSchemaTab(prevTab.id)} className="text-xs">
                                         <ArrowLeftIcon className="mr-1.5 h-3.5 w-3.5" />
                                         Kembali: {prevTab.short}
-                                    </Button>
+                                    </EvaButton>
                                 ) : (
-                                    <Button type="button" variant="outline" size="sm" onClick={() => handleClose(false)} disabled={savingSchema}>
+                                    <EvaButton type="button" variant="monolith" size="sm" onClick={() => handleClose(false)} disabled={savingSchema}>
                                         Batal
-                                    </Button>
+                                    </EvaButton>
                                 )}
                             </div>
 
                             {/* Right: Lanjut / Simpan */}
                             <div className="flex items-center gap-2">
                                 {nextTab ? (
-                                    <Button type="button" size="sm" onClick={goNext} className="bg-primary text-xs text-primary-foreground">
+                                    <EvaButton type="button" variant="primary" size="sm" onClick={goNext} className="text-xs">
                                         Lanjut: {nextTab.short}
                                         <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" />
-                                    </Button>
+                                    </EvaButton>
                                 ) : (
                                     <>
-                                        <Button type="button" variant="outline" size="sm" onClick={() => handleClose(false)} disabled={savingSchema}>
+                                        <EvaButton type="button" variant="monolith" size="sm" onClick={() => handleClose(false)} disabled={savingSchema}>
                                             Batal
-                                        </Button>
+                                        </EvaButton>
                                         {saveButton}
                                     </>
                                 )}
@@ -423,25 +425,25 @@ export default function GenerateSchemaModal({
                     ) : (
                         <>
                             {itemShort ? (
-                                <Button variant="ghost" size="sm" asChild className="text-xs">
+                                <EvaButton variant="monolith" size="sm" asChild className="text-xs">
                                     <Link href={itemSchemas(itemShort.id).url}>
                                         <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
                                         Buka Halaman Kelola Schema
                                     </Link>
-                                </Button>
+                                </EvaButton>
                             ) : (
                                 <div />
                             )}
                             <div className="flex items-center gap-2">
-                                <Button variant="outline" size="sm" onClick={() => handleClose(false)}>
+                                <EvaButton variant="monolith" size="sm" onClick={() => handleClose(false)}>
                                     Batal
-                                </Button>
+                                </EvaButton>
                                 {saveButton}
                             </div>
                         </>
                     )}
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </EvaDialogFooter>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

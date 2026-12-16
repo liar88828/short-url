@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Ban, Check, Copy, KeyRound, Pencil, Plus, Search, ShieldCheck, Trash2, UserCog } from 'lucide-react';
+import { Ban, Check, Copy, Pencil, Plus, Search, ShieldCheck, Trash2, UserCog } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { destroy, index, regenerateSecret, toggleRevoke } from '@/actions/App/Http/Controllers/SsoClientController';
 import { index as clientRolesIndex } from '@/actions/App/Http/Controllers/SsoClientRoleController';
 import { index as ssoUsersIndex } from '@/actions/App/Http/Controllers/SsoUserManagementController';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaPagination } from '@/components/evangelion/pagination';
+import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { playSfx } from '@/components/evangelion/sfx';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
+import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/evangelion/tooltip';
 import { copyToClipboard } from '@/hooks/use-copy';
 import { ApplicationDetailModal } from './application-detail-modal';
 import { ApplicationFormModal } from './application-form-modal';
@@ -38,17 +37,17 @@ type Props = {
     baseUrl: string;
 };
 
-function buildPageNumbers(current: number, last: number): number[] {
-    const start = Math.max(1, current - 2);
-    const end = Math.min(last, current + 2);
-    const pages: number[] = [];
+// function buildPageNumbers(current: number, last: number): number[] {
+//     const start = Math.max(1, current - 2);
+//     const end = Math.min(last, current + 2);
+//     const pages: number[] = [];
 
-    for (let page = start; page <= end; page += 1) {
-        pages.push(page);
-    }
+//     for (let page = start; page <= end; page += 1) {
+//         pages.push(page);
+//     }
 
-    return pages;
-}
+//     return pages;
+// }
 
 export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
     const page = usePage<{ flash?: { createdClient?: CreatedClientFlash | null } }>();
@@ -84,6 +83,7 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
             return;
         }
 
+        playSfx('select');
         router.get(index().url, { search: search || undefined, per_page: filters.per_page, page: pageNumber }, { preserveState: true, preserveScroll: true });
     };
 
@@ -91,20 +91,24 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
         const ok = await copyToClipboard(value);
 
         if (ok) {
+            playSfx('confirm');
             setCopiedFlash(true);
             toast.success('.env snippet copied to clipboard.');
             window.setTimeout(() => setCopiedFlash(false), 2000);
         } else {
+            playSfx('alert');
             toast.error('Failed to copy to clipboard.');
         }
     };
 
     const openCreateDialog = () => {
+        playSfx('click');
         setEditingClient(null);
         setFormDialogOpen(true);
     };
 
     const openEditDialog = (client: SsoClientItem) => {
+        playSfx('click');
         setEditingClient(client);
         setFormDialogOpen(true);
     };
@@ -116,6 +120,7 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
             return;
         }
 
+        playSfx('alert');
         router.post(
             toggleRevoke(client.id).url,
             {},
@@ -131,6 +136,7 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
             return;
         }
 
+        playSfx('alert');
         router.post(
             regenerateSecret(client.id).url,
             {},
@@ -149,223 +155,212 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
             return;
         }
 
+        playSfx('alert');
         router.delete(destroy(client.id).url, {
             preserveScroll: true,
             onSuccess: () => toast.success('Application deleted.'),
         });
     };
 
-    const pageNumbers = buildPageNumbers(clients.current_page, clients.last_page);
+    // const pageNumbers = buildPageNumbers(clients.current_page, clients.last_page);
 
     return (
         <>
             <Head title="Applications" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                            <KeyRound className="size-6 text-primary" />
-                            <h1 className="text-xl font-bold tracking-tight uppercase">Applications</h1>
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="OAUTH2 CLIENTS" labelJp="連携端末" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                OIDC // PASSPORT
+                            </span>
                         </div>
-                        <p className="text-sm text-muted-foreground">Register OAuth2/OIDC client applications, credentials, redirect URIs, and app-specific roles.</p>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            Applications
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Register OAuth2/OIDC client applications, credentials, redirect URIs, and app-specific roles.
+                        </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">Home &gt; Applications</p>
                 </div>
 
                 {flashedClient && (
-                    <Alert className="border-primary/40 bg-primary/5">
-                        <ShieldCheck className="size-4 text-primary" />
-                        <AlertTitle className="flex items-center justify-between gap-2">
-                            <span>Client Credentials Ready — {flashedClient.name}</span>
-                            <Button
+                    <div className="p-4" style={{ border: '1.5px solid var(--eu-mint)', background: 'var(--eu-surface-2)' }}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-mint)' }}>
+                                <ShieldCheck className="size-4" />
+                                <span>Client Credentials Ready — {flashedClient.name}</span>
+                            </div>
+                            <button
                                 type="button"
-                                size="sm"
-                                variant="outline"
+                                className="eu-btn"
+                                data-variant="nominal"
+                                style={{ padding: '4px 10px', fontSize: '11px' }}
                                 onClick={() => copyFlashSnippet(buildEnvSnippet(baseUrl, flashedClient.id, flashedClient.secret, flashedClient.redirect_uri))}
                             >
-                                {copiedFlash ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+                                {copiedFlash ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                                 Copy .env
-                            </Button>
-                        </AlertTitle>
-                        <AlertDescription className="mt-2 flex flex-col gap-2">
-                            <pre className="overflow-x-auto rounded-md border bg-background p-3 font-mono text-xs text-foreground">
-                                {buildEnvSnippet(baseUrl, flashedClient.id, flashedClient.secret, flashedClient.redirect_uri)}
-                            </pre>
-                        </AlertDescription>
-                    </Alert>
+                            </button>
+                        </div>
+                        <pre
+                            className="mt-3 overflow-x-auto p-3 text-xs"
+                            style={{
+                                border: '1px solid var(--eu-border-soft)',
+                                background: 'var(--eu-bg)',
+                                color: 'var(--eu-ink)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            {buildEnvSnippet(baseUrl, flashedClient.id, flashedClient.secret, flashedClient.redirect_uri)}
+                        </pre>
+                    </div>
                 )}
 
-                <Card>
-                    <CardHeader className="flex flex-col gap-4 pb-4">
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <span>Show</span>
-                                <Select value={String(filters.per_page)} onValueChange={handlePerPageChange}>
-                                    <SelectTrigger className="w-20">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="10">10</SelectItem>
-                                            <SelectItem value="25">25</SelectItem>
-                                            <SelectItem value="50">50</SelectItem>
-                                            <SelectItem value="100">100</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                                <span>entries</span>
-                            </div>
-
-                            <div className="relative w-full max-w-xs">
-                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search applications..." className="pl-9" />
-                            </div>
-                            <div className="flex justify-end">
-                                <Button onClick={openCreateDialog}>
-                                    <Plus data-icon="inline-start" />
-                                    Add application
-                                </Button>
-                            </div>
+                {/* Table Panel */}
+                <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-wrap items-center justify-between gap-4 p-4" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                        <div className="flex items-center gap-2 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                            <span>Show</span>
+                            <EvaSelect value={String(filters.per_page)} onValueChange={handlePerPageChange}>
+                                <EvaSelectTrigger className="w-20">
+                                    <EvaSelectValue />
+                                </EvaSelectTrigger>
+                                <EvaSelectContent>
+                                    <EvaSelectGroup>
+                                        <EvaSelectItem value="10">10</EvaSelectItem>
+                                        <EvaSelectItem value="25">25</EvaSelectItem>
+                                        <EvaSelectItem value="50">50</EvaSelectItem>
+                                        <EvaSelectItem value="100">100</EvaSelectItem>
+                                    </EvaSelectGroup>
+                                </EvaSelectContent>
+                            </EvaSelect>
+                            <span>entries</span>
                         </div>
-                    </CardHeader>
 
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader className="bg-muted/50">
-                                <TableRow>
-                                    <TableHead className="pl-6">Name</TableHead>
-                                    <TableHead>Id</TableHead>
-                                    <TableHead className="w-24">Roles</TableHead>
-                                    <TableHead className="w-24">Users</TableHead>
-                                    <TableHead className="pr-6 text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {clients.data.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
-                                            No applications found.
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    clients.data.map((client) => (
-                                        <TableRow key={client.id}>
-                                            <TableCell className="pl-6">
-                                                <div className="flex items-center gap-2 font-medium">
-                                                    <span>{client.name}</span>
-                                                    {client.revoked && (
-                                                        <Badge variant="destructive" className="text-[10px]">
-                                                            Revoked
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>
-                                                <code className="font-mono text-xs">{client.id}</code>
-                                            </TableCell>
-                                            <TableCell>
-                                                <Link href={clientRolesIndex(client.id).url} className="font-medium text-primary hover:underline">
-                                                    {client.roles_count}
-                                                </Link>
-                                            </TableCell>
-                                            <TableCell>
-                                                <Link href={ssoUsersIndex().url} className="font-medium text-primary hover:underline">
-                                                    {client.users_count}
-                                                </Link>
-                                            </TableCell>
-                                            <TableCell className="pr-6 text-right">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => setDetailClient(client)} aria-label={`View details for ${client.name}`}>
-                                                                <Search />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Application details</TooltipContent>
-                                                    </Tooltip>
-
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => openEditDialog(client)} aria-label={`Edit ${client.name}`}>
-                                                                <Pencil />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Edit application</TooltipContent>
-                                                    </Tooltip>
-
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" asChild aria-label={`Manage roles for ${client.name}`}>
-                                                                <Link href={clientRolesIndex(client.id).url}>
-                                                                    <UserCog />
-                                                                </Link>
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Manage roles ({client.roles_count})</TooltipContent>
-                                                    </Tooltip>
-
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                onClick={() => handleToggleRevoke(client)}
-                                                                aria-label={client.revoked ? `Restore ${client.name}` : `Revoke ${client.name}`}
-                                                            >
-                                                                <Ban />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>{client.revoked ? 'Restore application' : 'Revoke application'}</TooltipContent>
-                                                    </Tooltip>
-
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleDelete(client)}
-                                                                aria-label={`Delete ${client.name}`}
-                                                            >
-                                                                <Trash2 />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Delete application</TooltipContent>
-                                                    </Tooltip>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-
-                    <CardFooter className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {clients.from} to {clients.to} of {clients.total} {clients.total === 1 ? 'entry' : 'entries'}
-                        </p>
-
-                        <div className="flex items-center gap-1">
-                            <Button type="button" size="sm" variant="outline" disabled={clients.current_page <= 1} onClick={() => goToPage(clients.current_page - 1)}>
-                                &laquo; Previous
-                            </Button>
-
-                            {pageNumbers.map((pageNumber) => (
-                                <Button key={pageNumber} type="button" size="sm" variant={pageNumber === clients.current_page ? 'default' : 'outline'} onClick={() => goToPage(pageNumber)}>
-                                    {pageNumber}
-                                </Button>
-                            ))}
-
-                            <Button type="button" size="sm" variant="outline" disabled={clients.current_page >= clients.last_page} onClick={() => goToPage(clients.current_page + 1)}>
-                                Next &raquo;
-                            </Button>
+                        <div className="relative w-full max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search applications..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
                         </div>
-                    </CardFooter>
-                </Card>
+
+                        <div className="flex justify-end">
+                            <button type="button" className="eu-btn" data-variant="primary" onClick={openCreateDialog}>
+                                <Plus className="size-3.5" />
+                                Add application
+                            </button>
+                        </div>
+                    </div>
+
+                    <EvaTable>
+                        <EvaTableHeader>
+                            <EvaTableRow>
+                                <EvaTableHead className="pl-6">Name</EvaTableHead>
+                                <EvaTableHead>Id</EvaTableHead>
+                                <EvaTableHead className="w-24">Roles</EvaTableHead>
+                                <EvaTableHead className="w-24">Users</EvaTableHead>
+                                <EvaTableHead className="pr-6 text-right">Action</EvaTableHead>
+                            </EvaTableRow>
+                        </EvaTableHeader>
+                        <EvaTableBody>
+                            {clients.data.length === 0 ? (
+                                <EvaTableRow>
+                                    <EvaTableCell colSpan={5} className="py-10 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                        No applications found.
+                                    </EvaTableCell>
+                                </EvaTableRow>
+                            ) : (
+                                clients.data.map((client) => (
+                                    <EvaTableRow key={client.id}>
+                                        <EvaTableCell className="pl-6">
+                                            <div className="flex items-center gap-2 font-medium">
+                                                <span>{client.name}</span>
+                                                {client.revoked && (
+                                                    <span className="eu-badge" data-variant="emergency">
+                                                        Revoked
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </EvaTableCell>
+                                        <EvaTableCell>
+                                            <code className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                {client.id}
+                                            </code>
+                                        </EvaTableCell>
+                                        <EvaTableCell>
+                                            <Link href={clientRolesIndex(client.id).url} className="eu-badge" data-variant="blue">
+                                                {client.roles_count}
+                                            </Link>
+                                        </EvaTableCell>
+                                        <EvaTableCell>
+                                            <Link href={ssoUsersIndex().url} className="eu-badge" data-variant="mint">
+                                                {client.users_count}
+                                            </Link>
+                                        </EvaTableCell>
+                                        <EvaTableCell className="pr-6 text-right">
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton size="icon" onClick={() => setDetailClient(client)} aria-label={`View details for ${client.name}`}>
+                                                            <Search className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Application details</EvaTooltipContent>
+                                                </EvaTooltip>
+
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton size="icon" onClick={() => openEditDialog(client)} aria-label={`Edit ${client.name}`}>
+                                                            <Pencil className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Edit application</EvaTooltipContent>
+                                                </EvaTooltip>
+
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton asChild size="icon" aria-label={`Manage roles for ${client.name}`}>
+                                                            <Link href={clientRolesIndex(client.id).url}>
+                                                                <UserCog className="size-3.5" />
+                                                            </Link>
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Manage roles ({client.roles_count})</EvaTooltipContent>
+                                                </EvaTooltip>
+
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton
+                                                            size="icon"
+                                                            sfx="alert"
+                                                            onClick={() => handleToggleRevoke(client)}
+                                                            aria-label={client.revoked ? `Restore ${client.name}` : `Revoke ${client.name}`}
+                                                        >
+                                                            <Ban className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>{client.revoked ? 'Restore application' : 'Revoke application'}</EvaTooltipContent>
+                                                </EvaTooltip>
+
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(client)} aria-label={`Delete ${client.name}`}>
+                                                            <Trash2 className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Delete application</EvaTooltipContent>
+                                                </EvaTooltip>
+                                            </div>
+                                        </EvaTableCell>
+                                    </EvaTableRow>
+                                ))
+                            )}
+                        </EvaTableBody>
+                    </EvaTable>
+
+                    <EvaPagination from={clients.from} to={clients.to} total={clients.total} currentPage={clients.current_page} lastPage={clients.last_page} onPageChange={goToPage} />
+                </div>
             </div>
 
             <ApplicationFormModal open={formDialogOpen} client={editingClient} onClose={() => setFormDialogOpen(false)} />

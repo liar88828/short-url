@@ -274,4 +274,96 @@ class SsoManagementTest extends TestCase
 
         $this->assertDatabaseMissing('groups', ['id' => $group->id]);
     }
+
+    public function test_application_supports_multiple_active_secondary_urls_together(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('sso.clients.store'), [
+            'name' => 'Wisuda Multi-Env',
+            'origin_url' => 'http://wisuda-unwahas.test',
+            'redirect_url' => 'http://wisuda-unwahas.test/auth/callback',
+            'secondary_urls' => [
+                ['url' => 'http://wisuda-dev.test', 'active' => true],
+                ['url' => 'https://wisuda.unwahas.ac.id', 'active' => true],
+                ['url' => 'http://wisuda-disabled.test', 'active' => false],
+            ],
+        ])->assertRedirect(route('sso.clients.index'));
+
+        /** @var array{id: string} $created */
+        $created = session('createdClient');
+        $client = OAuthClient::query()->findOrFail($created['id']);
+
+        $this->assertCount(3, $client->secondary_urls ?? []);
+        $this->assertSame([
+            'http://wisuda-unwahas.test/auth/callback',
+            'http://wisuda-dev.test/auth/callback',
+            'https://wisuda.unwahas.ac.id/auth/callback',
+        ], $client->redirect_uris);
+
+        $this->actingAs($admin)->patch(route('sso.clients.update', $client), [
+            'name' => 'Wisuda Multi-Env',
+            'origin_url' => 'http://wisuda-unwahas.test',
+            'redirect_url' => 'http://wisuda-unwahas.test/auth/callback',
+            'secondary_urls' => [
+                ['url' => 'http://wisuda-dev.test', 'active' => false],
+                ['url' => 'https://wisuda.unwahas.ac.id', 'active' => true],
+                ['url' => 'http://wisuda-disabled.test', 'active' => true],
+            ],
+        ])->assertRedirect(route('sso.clients.index'));
+
+        $client->refresh();
+
+        $this->assertSame([
+            'http://wisuda-unwahas.test/auth/callback',
+            'https://wisuda.unwahas.ac.id/auth/callback',
+            'http://wisuda-disabled.test/auth/callback',
+        ], $client->redirect_uris);
+    }
+
+    public function test_client_role_users_can_be_listed_added_and_removed(): void
+    {
+        $admin = User::factory()->create();
+        $member = User::factory()->create(['name' => 'Mahasiswa Satu']);
+
+        $client = OAuthClient::create([
+            'name' => 'Portal App',
+            'redirect_uris' => ['http://portal.test/auth/callback'],
+            'grant_types' => ['authorization_code'],
+            'revoked' => false,
+        ]);
+
+        $role = $client->roles()->create([
+            'name' => 'Mahasiswa',
+            'slug' => 'mahasiswa',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('sso.clients.roles.users.store', [$client, $role]), [
+                'user_id' => $member->id,
+            ])
+            ->assertRedirect(route('sso.clients.roles.index', $client));
+
+        $this->assertTrue($role->users()->whereKey($member->id)->exists());
+        $this->assertDatabaseHas('sso_user_registrations', [
+            'user_id' => $member->id,
+            'oauth_client_id' => (string) $client->getKey(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('sso.clients.roles.index', $client))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('sso/clients/roles')
+                ->where('roles.data.0.users_count', 1)
+                ->where('roles.data.0.users.0.id', $member->id)
+                ->has('availableUsers')
+            );
+
+        $this->actingAs($admin)
+            ->delete(route('sso.clients.roles.users.destroy', [$client, $role, $member]))
+            ->assertRedirect(route('sso.clients.roles.index', $client));
+
+        $this->assertFalse($role->users()->whereKey($member->id)->exists());
+    }
 }

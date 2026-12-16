@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { show as showTrace } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CopyButton } from '@/components/copy-button';
 import { AlertTriangleIcon, ArrowRightIcon, ClockIcon, CpuIcon, DatabaseIcon, FlameIcon, GlobeIcon, LayersIcon, ServerIcon } from 'lucide-react';
@@ -124,18 +124,18 @@ function TraceWaterfallContent({ traceId }: { traceId: number }) {
 
     return (
         <>
-            <DialogHeader>
-                <DialogTitle className="flex flex-wrap items-center gap-2 text-base">
+            <EvaDialogHeader>
+                <EvaDialogTitle className="flex flex-wrap items-center gap-2 text-base">
                     <LayersIcon className="h-4 w-4 text-primary" />
                     Distributed Trace Waterfall
                     {trace && (
-                        <Badge variant="outline" className="font-mono text-xs">
+                        <EvaBadge variant="monolith" className="font-mono text-xs">
                             {trace.method} {trace.path}
-                        </Badge>
+                        </EvaBadge>
                     )}
-                </DialogTitle>
-                <DialogDescription>End-to-end execution path across middleware, controller, database queries, and outbound HTTP calls.</DialogDescription>
-            </DialogHeader>
+                </EvaDialogTitle>
+                <EvaDialogDescription>End-to-end execution path across middleware, controller, database queries, and outbound HTTP calls.</EvaDialogDescription>
+            </EvaDialogHeader>
 
             {loading && (
                 <div className="space-y-3 py-4">
@@ -161,16 +161,9 @@ function TraceWaterfallContent({ traceId }: { traceId: number }) {
                             <div className="text-[11px] text-muted-foreground">Total Duration & Status</div>
                             <div className="mt-1 flex items-center gap-2">
                                 <span className="font-mono text-sm font-bold">{trace.duration_ms} ms</span>
-                                <Badge
-                                    variant="outline"
-                                    className={
-                                        trace.is_error
-                                            ? 'border-rose-500/30 bg-rose-500/10 font-mono text-xs text-rose-600 dark:text-rose-400'
-                                            : 'border-emerald-500/30 bg-emerald-500/10 font-mono text-xs text-emerald-600 dark:text-emerald-400'
-                                    }
-                                >
+                                <EvaBadge variant={trace.is_error ? 'emergency' : 'mint'} className="font-mono text-xs">
                                     HTTP {trace.status_code}
-                                </Badge>
+                                </EvaBadge>
                             </div>
                         </div>
                         <div>
@@ -209,9 +202,9 @@ function TraceWaterfallContent({ traceId }: { traceId: number }) {
 
                                     return (
                                         <div key={item.component} className="flex items-center gap-1.5">
-                                            <Badge variant="outline" className={`font-mono text-[11px] ${color.badge}`}>
+                                            <EvaBadge variant="monolith" className={`font-mono text-[11px] ${color.badge}`}>
                                                 {item.component} ({item.count}x · {item.total_ms}ms)
-                                            </Badge>
+                                            </EvaBadge>
                                             {idx < detail.componentBreakdown.length - 1 && <ArrowRightIcon className="h-3 w-3 text-muted-foreground" />}
                                         </div>
                                     );
@@ -266,9 +259,9 @@ function TraceWaterfallContent({ traceId }: { traceId: number }) {
                                         }`}
                                     >
                                         <div className={`col-span-5 flex items-center gap-2 pr-2 ${isChild ? 'pl-3' : ''}`}>
-                                            <Badge variant="outline" className={`shrink-0 font-mono text-[10px] ${colors.badge}`}>
+                                            <EvaBadge variant="monolith" className={`shrink-0 font-mono text-[10px] ${colors.badge}`}>
                                                 {span.component}
-                                            </Badge>
+                                            </EvaBadge>
                                             <span className="truncate font-mono text-[11px] text-foreground">{span.operation}</span>
                                             {isBottleneck && (
                                                 <span title="Slowest span bottleneck" className="shrink-0">
@@ -302,9 +295,9 @@ function TraceWaterfallContent({ traceId }: { traceId: number }) {
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
                                     <span className="text-xs font-semibold text-muted-foreground uppercase">Span Inspector</span>
-                                    <Badge variant="outline" className="font-mono text-[10px]">
+                                    <EvaBadge variant="monolith" className="font-mono text-[10px]">
                                         {selectedSpan.component}
-                                    </Badge>
+                                    </EvaBadge>
                                     <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
                                         <ClockIcon className="h-3 w-3" />+{selectedSpan.start_offset_ms}ms · {selectedSpan.duration_ms}ms
                                     </span>
@@ -330,10 +323,10 @@ type Props = {
 
 export function TraceWaterfallModal({ traceId, onClose }: Props) {
     return (
-        <Dialog open={traceId !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[92vh] w-[96vw] max-w-[96vw] overflow-y-auto sm:max-w-[96vw]">
+        <EvaDialog open={traceId !== null} onOpenChange={(open) => !open && onClose()}>
+            <EvaDialogContent className="max-h-[92vh] w-[96vw] max-w-[96vw] overflow-y-auto sm:max-w-[96vw]">
                 {traceId !== null && <TraceWaterfallContent key={traceId} traceId={traceId} />}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

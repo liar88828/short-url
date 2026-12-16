@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
 import { CopyButton } from '@/components/copy-button';
 import { CodeIcon, ClockIcon, CheckCircle2Icon, HistoryIcon, SparklesIcon, PlayIcon } from 'lucide-react';
 import { useSandboxStore } from '@/stores/use-sandbox-store';
@@ -43,38 +43,34 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
 
                 {response && (
                     <div className="flex flex-wrap items-center gap-2">
-                        <Badge className={`text-xs ${getStatusColor(response.status)}`}>
+                        <EvaBadge
+                            variant={response.status >= 500 ? 'emergency' : response.status >= 400 ? 'default' : response.status >= 200 && response.status < 300 ? 'mint' : 'monolith'}
+                            className="text-xs"
+                        >
                             {response.status} {response.statusText}
-                        </Badge>
+                        </EvaBadge>
                         <span className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
                             <ClockIcon className="h-3 w-3" />
                             {response.timeMs} ms
                         </span>
                         {response.headers['x-gateway-cache'] && (
-                            <Badge
-                                variant="secondary"
-                                className={`font-mono text-[10px] ${
-                                    response.headers['x-gateway-cache'] === 'HIT'
-                                        ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                                        : 'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                }`}
-                            >
+                            <EvaBadge variant={response.headers['x-gateway-cache'] === 'HIT' ? 'mint' : 'default'} className="font-mono text-[10px]">
                                 Cache: {response.headers['x-gateway-cache']}
-                            </Badge>
+                            </EvaBadge>
                         )}
                         {savedSchemaInfo && (
-                            <Badge className="flex items-center gap-1 border-emerald-500/20 bg-emerald-500/10 text-[11px] text-emerald-600 dark:text-emerald-400">
+                            <EvaBadge variant="mint" className="flex items-center gap-1 text-[11px]">
                                 <CheckCircle2Icon className="h-3 w-3" />
                                 Schema Tersimpan di DB
-                            </Badge>
+                            </EvaBadge>
                         )}
                         {selectedItem && (
-                            <Button variant="outline" size="sm" className="h-6 px-2 text-[11px]" asChild>
+                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-[11px]" asChild>
                                 <Link href={itemLogs(selectedItem.id).url}>
                                     <HistoryIcon className="mr-1 h-3 w-3 text-primary" />
                                     Lihat di Log
                                 </Link>
-                            </Button>
+                            </EvaButton>
                         )}
                     </div>
                 )}
@@ -85,10 +81,10 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs text-muted-foreground">{response.isJson ? 'application/json' : 'text/plain'}</span>
                         <div className="flex items-center gap-2">
-                            <Button type="button" size="sm" onClick={onOpenGenerateSchema} className="h-7 bg-primary text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90">
+                            <EvaButton type="button" variant="primary" size="sm" onClick={onOpenGenerateSchema} className="h-7 text-xs">
                                 <SparklesIcon className="mr-1.5 h-3.5 w-3.5" />
                                 Generate Schema &amp; Mock
-                            </Button>
+                            </EvaButton>
                             <CopyButton text={response.body} label="Salin Body" variant="ghost" />
                         </div>
                     </div>
@@ -101,12 +97,12 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
                     {selectedItem && (
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
                             <span>Tercatat otomatis di log gateway</span>
-                            <Button variant="link" size="sm" className="h-auto p-0 text-xs font-semibold text-primary" asChild>
+                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-xs" asChild>
                                 <Link href={itemLogs(selectedItem.id).url}>
                                     <HistoryIcon className="mr-1 h-3.5 w-3.5" />
                                     Buka Log /{selectedItem.short_url} &rarr;
                                 </Link>
-                            </Button>
+                            </EvaButton>
                         </div>
                     )}
                 </div>

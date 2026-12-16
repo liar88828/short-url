@@ -4,8 +4,8 @@ import { Form } from '@inertiajs/react';
 import { store } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, LinkIcon, RefreshCwIcon } from 'lucide-react';
 import { generateToken } from '@/lib/generateToken';
@@ -31,12 +31,12 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 {/* Header */}
                 <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" asChild>
+                    <EvaButton variant="monolith" size="sm" asChild>
                         <Link href={masterIndex().url}>
                             <ArrowLeftIcon className="mr-1 h-4 w-4" />
                             Kembali
                         </Link>
-                    </Button>
+                    </EvaButton>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Tambah Short URL Item</h1>
                         <p className="mt-0.5 text-sm text-muted-foreground">Buat gateway short URL baru yang terhubung ke Master URL target</p>
@@ -73,14 +73,14 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                 {/* Short Name */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_name">Nama Short URL Item</Label>
-                                    <Input id="short_name" name="short_name" placeholder="Contoh: Akses Tim Magang Frontend" autoFocus />
+                                    <EvaInput id="short_name" name="short_name" placeholder="Contoh: Akses Tim Magang Frontend" autoFocus />
                                     {errors.short_name && <p className="text-sm text-destructive">{errors.short_name}</p>}
                                 </div>
 
                                 {/* Short URL (Code) */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_url">Short Code / Path Gateway</Label>
-                                    <Input id="short_url" name="short_url" placeholder="Contoh: magang-frontend" pattern="[a-zA-Z0-9_-]+" />
+                                    <EvaInput id="short_url" name="short_url" placeholder="Contoh: magang-frontend" pattern="[a-zA-Z0-9_-]+" />
                                     <p className="text-xs text-muted-foreground">
                                         Hanya huruf, angka, dash (-), dan underscore (_). Akses via: <code className="rounded bg-muted px-1">/{'{short_url}'}</code>
                                     </p>
@@ -113,10 +113,10 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_token">Client Token (short_token)</Label>
                                     <div className="flex gap-2">
-                                        <Input id="short_token" name="short_token" placeholder="Token yang diberikan ke klien" defaultValue={generateToken()} className="font-mono text-sm" />
-                                        <Button
+                                        <EvaInput id="short_token" name="short_token" placeholder="Token yang diberikan ke klien" defaultValue={generateToken()} className="font-mono text-sm" />
+                                        <EvaButton
                                             type="button"
-                                            variant="outline"
+                                            variant="monolith"
                                             size="icon"
                                             title="Generate token baru"
                                             onClick={() => {
@@ -126,7 +126,7 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                     <p className="text-xs text-muted-foreground">
                                         Token ini digunakan pemanggil sebagai <code className="rounded bg-muted px-1">Authorization: Bearer &lt;token&gt;</code>
@@ -137,20 +137,20 @@ export default function ItemShortCreate({ masterUrls, selectedMasterUrlId }: Pro
                                 {/* Expired At */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="expired_at">Tanggal Kadaluarsa (opsional)</Label>
-                                    <Input id="expired_at" name="expired_at" type="datetime-local" />
+                                    <EvaInput id="expired_at" name="expired_at" type="datetime-local" />
                                     <p className="text-xs text-muted-foreground">Kosongkan jika tidak ada batas waktu kadaluarsa.</p>
                                     {errors.expired_at && <p className="text-sm text-destructive">{errors.expired_at}</p>}
                                 </div>
 
                                 {/* Actions */}
                                 <div className="flex gap-3 pt-2">
-                                    <Button type="submit" disabled={processing}>
+                                    <EvaButton type="submit" variant="primary" disabled={processing}>
                                         <LinkIcon className="mr-2 h-4 w-4" />
                                         {processing ? 'Menyimpan...' : 'Simpan Short Item'}
-                                    </Button>
-                                    <Button variant="outline" asChild>
+                                    </EvaButton>
+                                    <EvaButton variant="monolith" asChild>
                                         <Link href={masterIndex().url}>Batal</Link>
-                                    </Button>
+                                    </EvaButton>
                                 </div>
                             </div>
                         )}

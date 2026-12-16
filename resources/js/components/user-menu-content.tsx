@@ -1,5 +1,6 @@
-import { Link, router } from '@inertiajs/react';
-import { LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { LogOut, Moon, Settings, Sun, Undo2 } from 'lucide-react';
+import { stopImpersonating } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -13,9 +14,15 @@ type Props = {
 };
 
 export function UserMenuContent({ user }: Props) {
+    const { auth } = usePage().props;
     const cleanup = useMobileNavigation();
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
+
+    const handleStopImpersonating = () => {
+        cleanup();
+        router.post(stopImpersonating().url, {}, { onSuccess: () => router.flushAll() });
+    };
 
     const handleLogout = () => {
         cleanup();
@@ -50,6 +57,15 @@ export function UserMenuContent({ user }: Props) {
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {auth.impersonating && (
+                <>
+                    <DropdownMenuItem className="cursor-pointer text-amber-600 dark:text-amber-400" onSelect={handleStopImpersonating}>
+                        <Undo2 className="mr-2" />
+                        Return to Admin
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                </>
+            )}
             <DropdownMenuItem asChild>
                 <Link className="block w-full cursor-pointer" href={logout()} as="button" onClick={handleLogout} data-test="logout-button">
                     <LogOut className="mr-2" />

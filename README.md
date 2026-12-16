@@ -7,18 +7,18 @@ Mahasiswa** dan **Sistem Rahasia**.
 
 ### Keuntungan
 
--   Menyembunyikan alamat asli API Sistem Rahasia.
--   Menyembunyikan `api_token` Sistem Rahasia.
--   Seluruh request menggunakan satu endpoint Gateway.
--   Gateway melakukan autentikasi ke Sistem Rahasia.
--   Perubahan alamat API atau token cukup dilakukan pada Gateway tanpa
-    mengubah Sistem Mahasiswa.
+- Menyembunyikan alamat asli API Sistem Rahasia.
+- Menyembunyikan `api_token` Sistem Rahasia.
+- Seluruh request menggunakan satu endpoint Gateway.
+- Gateway melakukan autentikasi ke Sistem Rahasia.
+- Perubahan alamat API atau token cukup dilakukan pada Gateway tanpa
+  mengubah Sistem Mahasiswa.
 
-------------------------------------------------------------------------
+---
 
 # Arsitektur
 
-``` text
+```text
 ┌──────────────────────┐
 │ Sistem Mahasiswa     │
 └──────────┬───────────┘
@@ -44,7 +44,7 @@ Mahasiswa** dan **Sistem Rahasia**.
 
 # Data Short URL
 
-``` php
+```php
 [
     'name'         => 'API Data Mahasiswa',
     'short_code'   => 'mahasiswa',
@@ -55,34 +55,37 @@ Mahasiswa** dan **Sistem Rahasia**.
 ]
 ```
 
-  -----------------------------------------------------------------------
-  Field                               Fungsi
-  ----------------------------------- -----------------------------------
-  short_code                          Prefix endpoint Gateway
+---
 
-  original_url                        Endpoint asli Sistem Rahasia
+Field Fungsi
 
-  url_token                           Token yang digunakan Sistem
-                                      Mahasiswa untuk mengakses Gateway
+---
 
-  api_token                           Token yang digunakan Gateway untuk
-                                      mengakses Sistem Rahasia
+short_code Prefix endpoint Gateway
 
-  expired_at                          Masa berlaku URL
-  -----------------------------------------------------------------------
+original_url Endpoint asli Sistem Rahasia
+
+url_token Token yang digunakan Sistem
+Mahasiswa untuk mengakses Gateway
+
+api_token Token yang digunakan Gateway untuk
+mengakses Sistem Rahasia
+
+expired_at Masa berlaku URL
+-----------------------------------------------------------------------
 
 # Konfigurasi
 
 ## .env
 
-``` env
+```env
 SHORT_URL_BASE_URL=http://short-url.test
 SHORT_URL_TOKEN=your_url_token
 ```
 
 ## config/services.php
 
-``` php
+```php
 'short_url' => [
     'base_url' => env('SHORT_URL_BASE_URL'),
     'token'    => env('SHORT_URL_TOKEN'),
@@ -91,7 +94,7 @@ SHORT_URL_TOKEN=your_url_token
 
 # Contoh Implementasi Controller
 
-``` php
+```php
 <?php
 
 namespace App\Http\Controllers;
@@ -152,7 +155,7 @@ class MahasiswaController extends Controller
 
 # Flow Detail
 
-``` text
+```text
 Sistem Mahasiswa
         │
         │ GET http://short-url.test/mahasiswa/profile?id=123

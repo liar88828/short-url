@@ -1,16 +1,12 @@
-import { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, ScrollTextIcon, SaveIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
+import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, SaveIcon, ScrollTextIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { EvaSwitch } from '@/components/evangelion/switch';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import { Switch } from '@/components/ui/switch';
 
 export interface GlobalSetting {
     id: number;
@@ -240,77 +236,103 @@ export default function GlobalSettingsIndex({ settings }: Props) {
         <>
             <Head title="Global Settings" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                        <SettingsIcon className="h-6 w-6 text-primary" />
-                        Global Settings
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">Atur perilaku global API Gateway untuk pencatatan log akses dan response caching.</p>
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="SYSTEM CONFIG" labelJp="設定制御" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                GLOBAL MATRIX
+                            </span>
+                        </div>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            Global Settings
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Atur perilaku global API Gateway, middleware <code className="font-mono">/api/v1/*</code>, dan parameter Observability.
+                        </p>
+                    </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Gateway Controls</CardTitle>
-                            <CardDescription>Pengaturan ini berlaku untuk seluruh endpoint Short URL gateway secara global.</CardDescription>
-                        </CardHeader>
+                <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                    {/* 01: Gateway Controls */}
+                    <section style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                        <div className="p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                            <div className="text-[11px] tracking-widest uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}>
+                                01 // GATEWAY CONTROLS
+                            </div>
+                            <h2 className="text-lg font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
+                                Gateway Controls
+                            </h2>
+                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                Pengaturan ini berlaku untuk seluruh endpoint Short URL gateway secara global.
+                            </p>
+                        </div>
 
-                        <CardContent className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-5 p-5">
+                            {/* Gateway Access Log */}
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-start gap-3">
-                                    <div className="mt-0.5 rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-                                        <ScrollTextIcon className="h-4 w-4" />
+                                    <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-blue)' }}>
+                                        <ScrollTextIcon className="size-4" />
                                     </div>
                                     <div className="flex flex-col gap-1">
                                         <div className="flex items-center gap-2">
                                             <Label htmlFor="global-log-switch" className="cursor-pointer text-sm font-semibold">
                                                 Gateway Access Log
                                             </Label>
-                                            <Badge variant={data.is_log_enabled ? 'default' : 'secondary'}>{data.is_log_enabled ? 'ON' : 'OFF'}</Badge>
+                                            <span className="eu-badge" data-variant={data.is_log_enabled ? 'mint' : undefined}>
+                                                {data.is_log_enabled ? 'ON' : 'OFF'}
+                                            </span>
                                         </div>
-                                        <p className="text-xs text-muted-foreground">
+                                        <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                             Catat setiap request gateway dan responsnya ke tabel <code className="font-mono">url_access_logs</code>.
                                         </p>
                                     </div>
                                 </div>
-                                <Switch id="global-log-switch" checked={data.is_log_enabled} onCheckedChange={(checked) => setData('is_log_enabled', checked)} />
+                                <EvaSwitch id="global-log-switch" checked={data.is_log_enabled} onCheckedChange={(checked) => setData('is_log_enabled', checked)} />
                             </div>
 
-                            <Separator />
+                            <div className="h-px w-full" style={{ background: 'var(--eu-border-soft)' }} />
 
+                            {/* Gateway Response Cache */}
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="mt-0.5 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
-                                            <DatabaseZapIcon className="h-4 w-4" />
+                                        <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-accent)' }}>
+                                            <DatabaseZapIcon className="size-4" />
                                         </div>
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2">
                                                 <Label htmlFor="global-cache-switch" className="cursor-pointer text-sm font-semibold">
                                                     Gateway Response Cache
                                                 </Label>
-                                                <Badge variant={data.is_cache_enabled ? 'default' : 'secondary'}>{data.is_cache_enabled ? 'ON' : 'OFF'}</Badge>
+                                                <span className="eu-badge" data-variant={data.is_cache_enabled ? 'mint' : undefined}>
+                                                    {data.is_cache_enabled ? 'ON' : 'OFF'}
+                                                </span>
                                             </div>
-                                            <p className="text-xs text-muted-foreground">
+                                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                                 Aktifkan pembacaan dan penyimpanan response cache di tabel <code className="font-mono">cache</code> untuk setiap request sukses (2xx).
                                             </p>
                                         </div>
                                     </div>
-                                    <Switch id="global-cache-switch" checked={data.is_cache_enabled} onCheckedChange={(checked) => setData('is_cache_enabled', checked)} />
+                                    <EvaSwitch id="global-cache-switch" checked={data.is_cache_enabled} onCheckedChange={(checked) => setData('is_cache_enabled', checked)} />
                                 </div>
 
-                                <div className="ml-11 flex flex-col gap-2.5 rounded-lg border bg-muted/30 p-3.5">
+                                <div className="ml-11 flex flex-col gap-2.5 p-3.5" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
                                     <div className="flex items-center justify-between gap-2">
                                         <Label htmlFor="global-cache-ttl" className="flex items-center gap-1.5 text-xs font-semibold">
-                                            <ClockIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                                            <ClockIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
                                             Durasi Cache Global (TTL)
                                         </Label>
-                                        <span className="font-mono text-[11px] text-muted-foreground">{formatTtlSummary(data.cache_ttl_seconds)}</span>
+                                        <span className="text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                            {formatTtlSummary(data.cache_ttl_seconds)}
+                                        </span>
                                     </div>
 
                                     <div className="flex items-center gap-2">
-                                        <Input
+                                        <input
                                             id="global-cache-ttl"
                                             type="number"
                                             min={1}
@@ -318,130 +340,151 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             disabled={!data.is_cache_enabled}
                                             onChange={(e) => handleAmountChange(e.target.value)}
                                             onBlur={handleAmountBlur}
-                                            className="w-28 font-mono text-sm"
+                                            className="eu-input h-9 w-28 px-3 font-mono text-sm"
                                         />
-                                        <Select value={unit} disabled={!data.is_cache_enabled} onValueChange={(val) => handleUnitChange(val as TimeUnit)}>
-                                            <SelectTrigger className="w-32 text-xs">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
+                                        <EvaSelect value={unit} disabled={!data.is_cache_enabled} onValueChange={(val) => handleUnitChange(val as TimeUnit)}>
+                                            <EvaSelectTrigger className="w-32 text-xs">
+                                                <EvaSelectValue />
+                                            </EvaSelectTrigger>
+                                            <EvaSelectContent>
                                                 {(['seconds', 'minutes', 'hours', 'days'] as TimeUnit[]).map((u) => (
-                                                    <SelectItem key={u} value={u} className="text-xs">
+                                                    <EvaSelectItem key={u} value={u} className="text-xs">
                                                         {UNIT_LABELS[u]}
-                                                    </SelectItem>
+                                                    </EvaSelectItem>
                                                 ))}
-                                            </SelectContent>
-                                        </Select>
+                                            </EvaSelectContent>
+                                        </EvaSelect>
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {PRESETS.map((preset) => (
-                                            <Button
+                                            <button
                                                 key={preset.seconds}
                                                 type="button"
-                                                size="sm"
-                                                variant={data.cache_ttl_seconds === preset.seconds ? 'default' : 'outline'}
+                                                className="eu-btn h-6 px-2 text-[11px]"
+                                                data-variant={data.cache_ttl_seconds === preset.seconds ? 'primary' : undefined}
                                                 disabled={!data.is_cache_enabled}
                                                 onClick={() => handlePresetClick(preset.seconds, preset.unit)}
-                                                className="h-6 px-2 text-[11px]"
+                                                style={{ padding: '0 8px' }}
                                             >
                                                 {preset.label}
-                                            </Button>
+                                            </button>
                                         ))}
                                     </div>
 
-                                    {errors.cache_ttl_seconds && <p className="text-xs text-destructive">{errors.cache_ttl_seconds}</p>}
+                                    {errors.cache_ttl_seconds && (
+                                        <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                            {errors.cache_ttl_seconds}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
 
-                    <Card className="mt-6">
-                        <CardHeader>
-                            <CardTitle>API v1 Middleware Controls</CardTitle>
-                            <CardDescription>
+                    {/* 02: API v1 Middleware Controls */}
+                    <section style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                        <div className="p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                            <div className="text-[11px] tracking-widest uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}>
+                                02 // API V1 MIDDLEWARE
+                            </div>
+                            <h2 className="text-lg font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
+                                API v1 Middleware Controls
+                            </h2>
+                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                 Aktifkan atau nonaktifkan middleware untuk seluruh endpoint SSO Provider <code className="font-mono">/api/v1/*</code>.
-                            </CardDescription>
-                        </CardHeader>
+                            </p>
+                        </div>
 
-                        <CardContent className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-5 p-5">
+                            {/* Response Schema */}
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-start gap-3">
-                                    <div className="mt-0.5 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
-                                        <ShieldCheckIcon className="h-4 w-4" />
+                                    <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-mint)' }}>
+                                        <ShieldCheckIcon className="size-4" />
                                     </div>
                                     <div className="flex flex-col gap-1">
                                         <div className="flex items-center gap-2">
                                             <Label htmlFor="api-v1-schema-switch" className="cursor-pointer text-sm font-semibold">
                                                 API v1 Response Schema
                                             </Label>
-                                            <Badge variant={data.is_api_v1_schema_enabled ? 'default' : 'secondary'}>{data.is_api_v1_schema_enabled ? 'ON' : 'OFF'}</Badge>
+                                            <span className="eu-badge" data-variant={data.is_api_v1_schema_enabled ? 'mint' : undefined}>
+                                                {data.is_api_v1_schema_enabled ? 'ON' : 'OFF'}
+                                            </span>
                                         </div>
-                                        <p className="text-xs text-muted-foreground">
+                                        <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                             Otomatis simpan response schema ke <code className="font-mono">schema_payloads</code> saat request <code className="font-mono">/api/v1/*</code> sukses
                                             (2xx).
                                         </p>
                                     </div>
                                 </div>
-                                <Switch id="api-v1-schema-switch" checked={data.is_api_v1_schema_enabled} onCheckedChange={(checked) => setData('is_api_v1_schema_enabled', checked)} />
+                                <EvaSwitch id="api-v1-schema-switch" checked={data.is_api_v1_schema_enabled} onCheckedChange={(checked) => setData('is_api_v1_schema_enabled', checked)} />
                             </div>
 
-                            <Separator />
+                            <div className="h-px w-full" style={{ background: 'var(--eu-border-soft)' }} />
 
+                            {/* Access Log */}
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-start gap-3">
-                                    <div className="mt-0.5 rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
-                                        <ScrollTextIcon className="h-4 w-4" />
+                                    <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-blue)' }}>
+                                        <ScrollTextIcon className="size-4" />
                                     </div>
                                     <div className="flex flex-col gap-1">
                                         <div className="flex items-center gap-2">
                                             <Label htmlFor="api-v1-log-switch" className="cursor-pointer text-sm font-semibold">
                                                 API v1 Access Log
                                             </Label>
-                                            <Badge variant={data.is_api_v1_log_enabled ? 'default' : 'secondary'}>{data.is_api_v1_log_enabled ? 'ON' : 'OFF'}</Badge>
+                                            <span className="eu-badge" data-variant={data.is_api_v1_log_enabled ? 'mint' : undefined}>
+                                                {data.is_api_v1_log_enabled ? 'ON' : 'OFF'}
+                                            </span>
                                         </div>
-                                        <p className="text-xs text-muted-foreground">
+                                        <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                             Catat setiap request dan respons <code className="font-mono">/api/v1/*</code> ke tabel <code className="font-mono">url_access_logs</code>.
                                         </p>
                                     </div>
                                 </div>
-                                <Switch id="api-v1-log-switch" checked={data.is_api_v1_log_enabled} onCheckedChange={(checked) => setData('is_api_v1_log_enabled', checked)} />
+                                <EvaSwitch id="api-v1-log-switch" checked={data.is_api_v1_log_enabled} onCheckedChange={(checked) => setData('is_api_v1_log_enabled', checked)} />
                             </div>
 
-                            <Separator />
+                            <div className="h-px w-full" style={{ background: 'var(--eu-border-soft)' }} />
 
+                            {/* Response Cache */}
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="mt-0.5 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-400">
-                                            <DatabaseZapIcon className="h-4 w-4" />
+                                        <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-accent)' }}>
+                                            <DatabaseZapIcon className="size-4" />
                                         </div>
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2">
                                                 <Label htmlFor="api-v1-cache-switch" className="cursor-pointer text-sm font-semibold">
                                                     API v1 Response Cache
                                                 </Label>
-                                                <Badge variant={data.is_api_v1_cache_enabled ? 'default' : 'secondary'}>{data.is_api_v1_cache_enabled ? 'ON' : 'OFF'}</Badge>
+                                                <span className="eu-badge" data-variant={data.is_api_v1_cache_enabled ? 'mint' : undefined}>
+                                                    {data.is_api_v1_cache_enabled ? 'ON' : 'OFF'}
+                                                </span>
                                             </div>
-                                            <p className="text-xs text-muted-foreground">
+                                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                                 Aktifkan response caching untuk endpoint <code className="font-mono">GET /api/v1/*</code> yang sukses (2xx).
                                             </p>
                                         </div>
                                     </div>
-                                    <Switch id="api-v1-cache-switch" checked={data.is_api_v1_cache_enabled} onCheckedChange={(checked) => setData('is_api_v1_cache_enabled', checked)} />
+                                    <EvaSwitch id="api-v1-cache-switch" checked={data.is_api_v1_cache_enabled} onCheckedChange={(checked) => setData('is_api_v1_cache_enabled', checked)} />
                                 </div>
 
-                                <div className="ml-11 flex flex-col gap-2.5 rounded-lg border bg-muted/30 p-3.5">
+                                <div className="ml-11 flex flex-col gap-2.5 p-3.5" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
                                     <div className="flex items-center justify-between gap-2">
                                         <Label htmlFor="api-v1-cache-ttl" className="flex items-center gap-1.5 text-xs font-semibold">
-                                            <ClockIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                                            <ClockIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
                                             Durasi Cache API v1 (TTL)
                                         </Label>
-                                        <span className="font-mono text-[11px] text-muted-foreground">{formatTtlSummary(data.api_v1_cache_ttl_seconds)}</span>
+                                        <span className="text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                            {formatTtlSummary(data.api_v1_cache_ttl_seconds)}
+                                        </span>
                                     </div>
 
                                     <div className="flex items-center gap-2">
-                                        <Input
+                                        <input
                                             id="api-v1-cache-ttl"
                                             type="number"
                                             min={1}
@@ -449,72 +492,79 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                             disabled={!data.is_api_v1_cache_enabled}
                                             onChange={(e) => handleApiV1AmountChange(e.target.value)}
                                             onBlur={handleApiV1AmountBlur}
-                                            className="w-28 font-mono text-sm"
+                                            className="eu-input h-9 w-28 px-3 font-mono text-sm"
                                         />
-                                        <Select value={apiV1Unit} disabled={!data.is_api_v1_cache_enabled} onValueChange={(val) => handleApiV1UnitChange(val as TimeUnit)}>
-                                            <SelectTrigger className="w-32 text-xs">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
+                                        <EvaSelect value={apiV1Unit} disabled={!data.is_api_v1_cache_enabled} onValueChange={(val) => handleApiV1UnitChange(val as TimeUnit)}>
+                                            <EvaSelectTrigger className="w-32 text-xs">
+                                                <EvaSelectValue />
+                                            </EvaSelectTrigger>
+                                            <EvaSelectContent>
                                                 {(['seconds', 'minutes', 'hours', 'days'] as TimeUnit[]).map((u) => (
-                                                    <SelectItem key={u} value={u} className="text-xs">
+                                                    <EvaSelectItem key={u} value={u} className="text-xs">
                                                         {UNIT_LABELS[u]}
-                                                    </SelectItem>
+                                                    </EvaSelectItem>
                                                 ))}
-                                            </SelectContent>
-                                        </Select>
+                                            </EvaSelectContent>
+                                        </EvaSelect>
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {PRESETS.map((preset) => (
-                                            <Button
+                                            <button
                                                 key={`api-v1-${preset.seconds}`}
                                                 type="button"
-                                                size="sm"
-                                                variant={data.api_v1_cache_ttl_seconds === preset.seconds ? 'default' : 'outline'}
+                                                className="eu-btn h-6 px-2 text-[11px]"
+                                                data-variant={data.api_v1_cache_ttl_seconds === preset.seconds ? 'primary' : undefined}
                                                 disabled={!data.is_api_v1_cache_enabled}
                                                 onClick={() => handleApiV1PresetClick(preset.seconds, preset.unit)}
-                                                className="h-6 px-2 text-[11px]"
+                                                style={{ padding: '0 8px' }}
                                             >
                                                 {preset.label}
-                                            </Button>
+                                            </button>
                                         ))}
                                     </div>
 
-                                    {errors.api_v1_cache_ttl_seconds && <p className="text-xs text-destructive">{errors.api_v1_cache_ttl_seconds}</p>}
+                                    {errors.api_v1_cache_ttl_seconds && (
+                                        <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                            {errors.api_v1_cache_ttl_seconds}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
-                            <Separator />
+                            <div className="h-px w-full" style={{ background: 'var(--eu-border-soft)' }} />
 
+                            {/* Error Block */}
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="flex items-start gap-3">
-                                        <div className="mt-0.5 rounded-lg bg-red-500/10 p-2 text-red-600 dark:text-red-400">
-                                            <ShieldAlertIcon className="h-4 w-4" />
+                                        <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-alert)' }}>
+                                            <ShieldAlertIcon className="size-4" />
                                         </div>
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2">
                                                 <Label htmlFor="api-v1-block-switch" className="cursor-pointer text-sm font-semibold">
                                                     API v1 Error Block (4xx / 5xx)
                                                 </Label>
-                                                <Badge variant={data.is_api_v1_block_enabled ? 'default' : 'secondary'}>{data.is_api_v1_block_enabled ? 'ON' : 'OFF'}</Badge>
+                                                <span className="eu-badge" data-variant={data.is_api_v1_block_enabled ? 'emergency' : undefined}>
+                                                    {data.is_api_v1_block_enabled ? 'ON' : 'OFF'}
+                                                </span>
                                             </div>
-                                            <p className="text-xs text-muted-foreground">
+                                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
                                                 Blokir sementara URL <code className="font-mono">/api/v1/*</code> jika melebihi batas error <code className="font-mono">4xx/5xx</code>.
                                             </p>
                                         </div>
                                     </div>
-                                    <Switch id="api-v1-block-switch" checked={data.is_api_v1_block_enabled} onCheckedChange={(checked) => setData('is_api_v1_block_enabled', checked)} />
+                                    <EvaSwitch id="api-v1-block-switch" checked={data.is_api_v1_block_enabled} onCheckedChange={(checked) => setData('is_api_v1_block_enabled', checked)} />
                                 </div>
 
-                                <div className="ml-11 flex flex-col gap-3 rounded-lg border bg-muted/30 p-3.5">
+                                <div className="ml-11 flex flex-col gap-3 p-3.5" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div className="flex flex-col gap-1.5">
                                             <Label htmlFor="api-v1-block-max-errors" className="text-xs font-semibold">
                                                 Batas Error (Limit)
                                             </Label>
-                                            <Input
+                                            <input
                                                 id="api-v1-block-max-errors"
                                                 type="number"
                                                 min={1}
@@ -522,22 +572,30 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                 value={data.api_v1_block_max_errors}
                                                 disabled={!data.is_api_v1_block_enabled}
                                                 onChange={(e) => setData('api_v1_block_max_errors', Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-                                                className="font-mono text-sm"
+                                                className="eu-input h-9 px-3 font-mono text-sm"
                                             />
-                                            <span className="text-[11px] text-muted-foreground">Blokir setelah {data.api_v1_block_max_errors}x error 4xx/5xx</span>
-                                            {errors.api_v1_block_max_errors && <p className="text-xs text-destructive">{errors.api_v1_block_max_errors}</p>}
+                                            <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
+                                                Blokir setelah {data.api_v1_block_max_errors}x error 4xx/5xx
+                                            </span>
+                                            {errors.api_v1_block_max_errors && (
+                                                <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                                    {errors.api_v1_block_max_errors}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <div className="flex flex-col gap-1.5">
                                             <div className="flex items-center justify-between gap-2">
                                                 <Label htmlFor="api-v1-block-duration" className="flex items-center gap-1.5 text-xs font-semibold">
-                                                    <ClockIcon className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
+                                                    <ClockIcon className="size-3.5" style={{ color: 'var(--eu-alert)' }} />
                                                     Durasi Block
                                                 </Label>
-                                                <span className="font-mono text-[11px] text-muted-foreground">{formatTtlSummary(data.api_v1_block_duration_seconds)}</span>
+                                                <span className="text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                    {formatTtlSummary(data.api_v1_block_duration_seconds)}
+                                                </span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <Input
+                                                <input
                                                     id="api-v1-block-duration"
                                                     type="number"
                                                     min={1}
@@ -545,199 +603,237 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                                     disabled={!data.is_api_v1_block_enabled}
                                                     onChange={(e) => handleBlockAmountChange(e.target.value)}
                                                     onBlur={handleBlockAmountBlur}
-                                                    className="w-24 font-mono text-sm"
+                                                    className="eu-input h-9 w-24 px-3 font-mono text-sm"
                                                 />
-                                                <Select value={blockUnit} disabled={!data.is_api_v1_block_enabled} onValueChange={(val) => handleBlockUnitChange(val as TimeUnit)}>
-                                                    <SelectTrigger className="w-28 text-xs">
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
+                                                <EvaSelect value={blockUnit} disabled={!data.is_api_v1_block_enabled} onValueChange={(val) => handleBlockUnitChange(val as TimeUnit)}>
+                                                    <EvaSelectTrigger className="w-28 text-xs">
+                                                        <EvaSelectValue />
+                                                    </EvaSelectTrigger>
+                                                    <EvaSelectContent>
                                                         {(['seconds', 'minutes', 'hours', 'days'] as TimeUnit[]).map((u) => (
-                                                            <SelectItem key={u} value={u} className="text-xs">
+                                                            <EvaSelectItem key={u} value={u} className="text-xs">
                                                                 {UNIT_LABELS[u]}
-                                                            </SelectItem>
+                                                            </EvaSelectItem>
                                                         ))}
-                                                    </SelectContent>
-                                                </Select>
+                                                    </EvaSelectContent>
+                                                </EvaSelect>
                                             </div>
-                                            {errors.api_v1_block_duration_seconds && <p className="text-xs text-destructive">{errors.api_v1_block_duration_seconds}</p>}
+                                            {errors.api_v1_block_duration_seconds && (
+                                                <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                                    {errors.api_v1_block_duration_seconds}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {PRESETS.map((preset) => (
-                                            <Button
+                                            <button
                                                 key={`block-${preset.seconds}`}
                                                 type="button"
-                                                size="sm"
-                                                variant={data.api_v1_block_duration_seconds === preset.seconds ? 'default' : 'outline'}
+                                                className="eu-btn h-6 px-2 text-[11px]"
+                                                data-variant={data.api_v1_block_duration_seconds === preset.seconds ? 'primary' : undefined}
                                                 disabled={!data.is_api_v1_block_enabled}
                                                 onClick={() => handleBlockPresetClick(preset.seconds, preset.unit)}
-                                                className="h-6 px-2 text-[11px]"
+                                                style={{ padding: '0 8px' }}
                                             >
                                                 {preset.label}
-                                            </Button>
+                                            </button>
                                         ))}
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </section>
 
-                            <Separator />
+                    {/* 03: Observability Controls */}
+                    <section style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                        <div className="p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                            <div className="text-[11px] tracking-widest uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}>
+                                03 // OBSERVABILITY
+                            </div>
+                            <h2 className="text-lg font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
+                                Observability Controls (Traces &amp; Metrics)
+                            </h2>
+                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                Atur perekaman distributed trace, batas slow query SQL, retensi data trace, dan interval snapshot metrik sistem.
+                            </p>
+                        </div>
 
-                            {/* Observability Settings */}
-                            <div className="flex flex-col gap-5">
-                                <div>
-                                    <h3 className="text-sm font-semibold">Observability Controls (Traces &amp; Metrics)</h3>
-                                    <p className="text-xs text-muted-foreground">Atur perekaman distributed trace, batas slow query SQL, retensi data trace, dan interval snapshot metrik sistem.</p>
+                        <div className="flex flex-col gap-5 p-5">
+                            {/* Distributed Tracing */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="flex items-start gap-3">
+                                        <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-blue)' }}>
+                                            <GitForkIcon className="size-4" />
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <div className="flex items-center gap-2">
+                                                <Label htmlFor="obs-traces-switch" className="cursor-pointer text-sm font-semibold">
+                                                    Distributed Request Tracing
+                                                </Label>
+                                                <span className="eu-badge" data-variant={data.is_observability_traces_enabled ? 'mint' : undefined}>
+                                                    {data.is_observability_traces_enabled ? 'ON' : 'OFF'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                Rekam trace &amp; span (HTTP, Controller, SQL, Outbound HTTP) ke tabel <code className="font-mono">request_traces</code> dan{' '}
+                                                <code className="font-mono">trace_spans</code>.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <EvaSwitch
+                                        id="obs-traces-switch"
+                                        checked={data.is_observability_traces_enabled}
+                                        onCheckedChange={(checked) => setData('is_observability_traces_enabled', checked)}
+                                    />
                                 </div>
 
-                                {/* Distributed Tracing */}
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex items-start justify-between gap-4">
-                                        <div className="flex items-start gap-3">
-                                            <div className="mt-0.5 rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
-                                                <GitForkIcon className="h-4 w-4" />
-                                            </div>
-                                            <div className="flex flex-col gap-1">
-                                                <div className="flex items-center gap-2">
-                                                    <Label htmlFor="obs-traces-switch" className="cursor-pointer text-sm font-semibold">
-                                                        Distributed Request Tracing
-                                                    </Label>
-                                                    <Badge variant={data.is_observability_traces_enabled ? 'default' : 'secondary'}>{data.is_observability_traces_enabled ? 'ON' : 'OFF'}</Badge>
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Rekam trace &amp; span (HTTP, Controller, SQL, Outbound HTTP) ke tabel <code className="font-mono">request_traces</code> dan{' '}
-                                                    <code className="font-mono">trace_spans</code>.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <Switch
-                                            id="obs-traces-switch"
-                                            checked={data.is_observability_traces_enabled}
-                                            onCheckedChange={(checked) => setData('is_observability_traces_enabled', checked)}
-                                        />
-                                    </div>
-
-                                    <div className="ml-11 grid gap-4 rounded-lg border bg-muted/30 p-3.5 sm:grid-cols-2">
-                                        <div className="flex flex-col gap-1.5">
-                                            <Label htmlFor="obs-trace-retention" className="flex items-center gap-1.5 text-xs font-semibold">
-                                                <DatabaseIcon className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                                                Batas Retensi Trace
-                                            </Label>
-                                            <Input
-                                                id="obs-trace-retention"
-                                                type="number"
-                                                min={100}
-                                                max={50000}
-                                                value={data.observability_trace_retention_limit}
-                                                disabled={!data.is_observability_traces_enabled}
-                                                onChange={(e) => {
-                                                    const parsed = Number.parseInt(e.target.value, 10);
-
-                                                    if (!Number.isNaN(parsed) && parsed >= 100) {
-                                                        setData('observability_trace_retention_limit', parsed);
-                                                    }
-                                                }}
-                                                className="font-mono text-sm"
-                                            />
-                                            <span className="text-[11px] text-muted-foreground">Maksimal {data.observability_trace_retention_limit} trace terbaru yang disimpan (100–50.000).</span>
-                                            {errors.observability_trace_retention_limit && <p className="text-xs text-destructive">{errors.observability_trace_retention_limit}</p>}
-                                        </div>
-
-                                        <div className="flex flex-col gap-1.5">
-                                            <Label htmlFor="obs-slow-query" className="flex items-center gap-1.5 text-xs font-semibold">
-                                                <ClockIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                                                Ambang Slow Query SQL (ms)
-                                            </Label>
-                                            <Input
-                                                id="obs-slow-query"
-                                                type="number"
-                                                min={1}
-                                                max={10000}
-                                                value={data.observability_slow_query_ms}
-                                                disabled={!data.is_observability_traces_enabled}
-                                                onChange={(e) => {
-                                                    const parsed = Number.parseInt(e.target.value, 10);
-
-                                                    if (!Number.isNaN(parsed) && parsed >= 1) {
-                                                        setData('observability_slow_query_ms', parsed);
-                                                    }
-                                                }}
-                                                className="font-mono text-sm"
-                                            />
-                                            <span className="text-[11px] text-muted-foreground">Tandai query SQL ≥ {data.observability_slow_query_ms} ms sebagai warning di waterfall.</span>
-                                            {errors.observability_slow_query_ms && <p className="text-xs text-destructive">{errors.observability_slow_query_ms}</p>}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Auto System Metrics Snapshot */}
-                                <div className="flex flex-col gap-4">
-                                    <div className="flex items-start justify-between gap-4">
-                                        <div className="flex items-start gap-3">
-                                            <div className="mt-0.5 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
-                                                <ActivityIcon className="h-4 w-4" />
-                                            </div>
-                                            <div className="flex flex-col gap-1">
-                                                <div className="flex items-center gap-2">
-                                                    <Label htmlFor="obs-snapshot-switch" className="cursor-pointer text-sm font-semibold">
-                                                        Auto System Metrics Snapshot
-                                                    </Label>
-                                                    <Badge variant={data.is_observability_metrics_snapshot_enabled ? 'default' : 'secondary'}>
-                                                        {data.is_observability_metrics_snapshot_enabled ? 'ON' : 'OFF'}
-                                                    </Badge>
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Rekam sampel CPU, RAM host, PHP peak memory, dan disk ke tabel <code className="font-mono">system_metric_snapshots</code> secara berkala.
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <Switch
-                                            id="obs-snapshot-switch"
-                                            checked={data.is_observability_metrics_snapshot_enabled}
-                                            onCheckedChange={(checked) => setData('is_observability_metrics_snapshot_enabled', checked)}
-                                        />
-                                    </div>
-
-                                    <div className="ml-11 flex flex-col gap-2 rounded-lg border bg-muted/30 p-3.5 sm:max-w-sm">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <Label htmlFor="obs-snapshot-interval" className="flex items-center gap-1.5 text-xs font-semibold">
-                                                <ClockIcon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                                                Interval Snapshot (Detik)
-                                            </Label>
-                                            <span className="font-mono text-[11px] text-muted-foreground">{formatTtlSummary(data.observability_metrics_snapshot_interval_seconds)}</span>
-                                        </div>
-                                        <Input
-                                            id="obs-snapshot-interval"
+                                <div className="ml-11 grid gap-4 p-3.5 sm:grid-cols-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                                    <div className="flex flex-col gap-1.5">
+                                        <Label htmlFor="obs-trace-retention" className="flex items-center gap-1.5 text-xs font-semibold">
+                                            <DatabaseIcon className="size-3.5" style={{ color: 'var(--eu-blue)' }} />
+                                            Batas Retensi Trace
+                                        </Label>
+                                        <input
+                                            id="obs-trace-retention"
                                             type="number"
-                                            min={10}
-                                            max={3600}
-                                            value={data.observability_metrics_snapshot_interval_seconds}
-                                            disabled={!data.is_observability_metrics_snapshot_enabled}
+                                            min={100}
+                                            max={50000}
+                                            value={data.observability_trace_retention_limit}
+                                            disabled={!data.is_observability_traces_enabled}
                                             onChange={(e) => {
                                                 const parsed = Number.parseInt(e.target.value, 10);
 
-                                                if (!Number.isNaN(parsed) && parsed >= 10) {
-                                                    setData('observability_metrics_snapshot_interval_seconds', parsed);
+                                                if (!Number.isNaN(parsed) && parsed >= 100) {
+                                                    setData('observability_trace_retention_limit', parsed);
                                                 }
                                             }}
-                                            className="font-mono text-sm"
+                                            className="eu-input h-9 px-3 font-mono text-sm"
                                         />
-                                        <span className="text-[11px] text-muted-foreground">Minimal 10 detik, maksimal 3600 detik (1 jam).</span>
-                                        {errors.observability_metrics_snapshot_interval_seconds && <p className="text-xs text-destructive">{errors.observability_metrics_snapshot_interval_seconds}</p>}
+                                        <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
+                                            Maksimal {data.observability_trace_retention_limit} trace terbaru yang disimpan (100–50.000).
+                                        </span>
+                                        {errors.observability_trace_retention_limit && (
+                                            <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                                {errors.observability_trace_retention_limit}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-col gap-1.5">
+                                        <Label htmlFor="obs-slow-query" className="flex items-center gap-1.5 text-xs font-semibold">
+                                            <ClockIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
+                                            Ambang Slow Query SQL (ms)
+                                        </Label>
+                                        <input
+                                            id="obs-slow-query"
+                                            type="number"
+                                            min={1}
+                                            max={10000}
+                                            value={data.observability_slow_query_ms}
+                                            disabled={!data.is_observability_traces_enabled}
+                                            onChange={(e) => {
+                                                const parsed = Number.parseInt(e.target.value, 10);
+
+                                                if (!Number.isNaN(parsed) && parsed >= 1) {
+                                                    setData('observability_slow_query_ms', parsed);
+                                                }
+                                            }}
+                                            className="eu-input h-9 px-3 font-mono text-sm"
+                                        />
+                                        <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
+                                            Tandai query SQL ≥ {data.observability_slow_query_ms} ms sebagai warning di waterfall.
+                                        </span>
+                                        {errors.observability_slow_query_ms && (
+                                            <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                                {errors.observability_slow_query_ms}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                             </div>
-                        </CardContent>
 
-                        <CardFooter className="flex items-center justify-between border-t pt-4">
-                            <span className="text-xs text-muted-foreground">{isDirty ? 'Ada perubahan yang belum disimpan.' : 'Pengaturan sudah tersimpan.'}</span>
-                            <Button type="submit" disabled={processing || !isDirty}>
-                                <SaveIcon data-icon="inline-start" />
+                            <div className="h-px w-full" style={{ background: 'var(--eu-border-soft)' }} />
+
+                            {/* Auto System Metrics Snapshot */}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="flex items-start gap-3">
+                                        <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-mint)' }}>
+                                            <ActivityIcon className="size-4" />
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <div className="flex items-center gap-2">
+                                                <Label htmlFor="obs-snapshot-switch" className="cursor-pointer text-sm font-semibold">
+                                                    Auto System Metrics Snapshot
+                                                </Label>
+                                                <span className="eu-badge" data-variant={data.is_observability_metrics_snapshot_enabled ? 'mint' : undefined}>
+                                                    {data.is_observability_metrics_snapshot_enabled ? 'ON' : 'OFF'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                Rekam sampel CPU, RAM host, PHP peak memory, dan disk ke tabel <code className="font-mono">system_metric_snapshots</code> secara berkala.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <EvaSwitch
+                                        id="obs-snapshot-switch"
+                                        checked={data.is_observability_metrics_snapshot_enabled}
+                                        onCheckedChange={(checked) => setData('is_observability_metrics_snapshot_enabled', checked)}
+                                    />
+                                </div>
+
+                                <div className="ml-11 flex flex-col gap-2 p-3.5 sm:max-w-sm" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <Label htmlFor="obs-snapshot-interval" className="flex items-center gap-1.5 text-xs font-semibold">
+                                            <ClockIcon className="size-3.5" style={{ color: 'var(--eu-mint)' }} />
+                                            Interval Snapshot (Detik)
+                                        </Label>
+                                        <span className="text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                            {formatTtlSummary(data.observability_metrics_snapshot_interval_seconds)}
+                                        </span>
+                                    </div>
+                                    <input
+                                        id="obs-snapshot-interval"
+                                        type="number"
+                                        min={10}
+                                        max={3600}
+                                        value={data.observability_metrics_snapshot_interval_seconds}
+                                        disabled={!data.is_observability_metrics_snapshot_enabled}
+                                        onChange={(e) => {
+                                            const parsed = Number.parseInt(e.target.value, 10);
+
+                                            if (!Number.isNaN(parsed) && parsed >= 10) {
+                                                setData('observability_metrics_snapshot_interval_seconds', parsed);
+                                            }
+                                        }}
+                                        className="eu-input h-9 px-3 font-mono text-sm"
+                                    />
+                                    <span className="text-[11px]" style={{ color: 'var(--eu-muted)' }}>
+                                        Minimal 10 detik, maksimal 3600 detik (1 jam).
+                                    </span>
+                                    {errors.observability_metrics_snapshot_interval_seconds && (
+                                        <p className="text-xs" style={{ color: 'var(--eu-alert)' }}>
+                                            {errors.observability_metrics_snapshot_interval_seconds}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer Save Bar */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4" style={{ borderTop: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)' }}>
+                            <span className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: isDirty ? 'var(--eu-accent)' : 'var(--eu-muted)' }}>
+                                {isDirty ? 'UNSAVED CHANGES // ADA PERUBAHAN YANG BELUM DISIMPAN.' : 'SYNCHRONIZED // PENGATURAN SUDAH TERSIMPAN.'}
+                            </span>
+                            <button type="submit" className="eu-btn" data-variant="primary" disabled={processing || !isDirty}>
+                                <SaveIcon className="size-4" />
                                 {processing ? 'Menyimpan...' : 'Simpan Pengaturan'}
-                            </Button>
-                        </CardFooter>
-                    </Card>
+                            </button>
+                        </div>
+                    </section>
                 </form>
             </div>
         </>

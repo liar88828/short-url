@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { index, create, edit, destroy } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaButton } from '@/components/evangelion/button';
 import { DetailModal } from './detail-modal';
 import type { ShortUrl } from './detail-modal';
 import { PlusIcon, PencilIcon, TrashIcon, LinkIcon, ClockIcon, EyeIcon } from 'lucide-react';
@@ -41,12 +41,12 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                         <h1 className="text-2xl font-bold tracking-tight">Short URLs</h1>
                         <p className="mt-1 text-sm text-muted-foreground">Kelola gateway URL untuk Sistem Magang → Sistem Rahasia</p>
                     </div>
-                    <Button asChild>
+                    <EvaButton variant="primary" asChild>
                         <Link href={create().url}>
                             <PlusIcon className="mr-2 h-4 w-4" />
                             Tambah Short URL
                         </Link>
-                    </Button>
+                    </EvaButton>
                 </div>
 
                 {/* Table */}
@@ -84,13 +84,7 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
-                                                {isExpired(shortUrl.expired_at) ? (
-                                                    <Badge variant="destructive">Expired</Badge>
-                                                ) : (
-                                                    <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-700">
-                                                        Active
-                                                    </Badge>
-                                                )}
+                                                {isExpired(shortUrl.expired_at) ? <EvaBadge variant="emergency">Expired</EvaBadge> : <EvaBadge variant="mint">Active</EvaBadge>}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {shortUrl.expired_at ? (
@@ -108,18 +102,18 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <Button variant="ghost" size="sm" title="Lihat detail" onClick={() => setSelectedShortUrl(shortUrl)}>
+                                                    <EvaButton variant="monolith" size="sm" title="Lihat detail" onClick={() => setSelectedShortUrl(shortUrl)}>
                                                         <EyeIcon className="h-4 w-4" />
-                                                    </Button>
+                                                    </EvaButton>
 
-                                                    <Button variant="ghost" size="sm" asChild>
+                                                    <EvaButton variant="monolith" size="sm" asChild>
                                                         <Link href={edit(shortUrl.id).url}>
                                                             <PencilIcon className="h-4 w-4" />
                                                         </Link>
-                                                    </Button>
-                                                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => handleDelete(shortUrl.id)}>
+                                                    </EvaButton>
+                                                    <EvaButton variant="emergency" size="sm" onClick={() => handleDelete(shortUrl.id)}>
                                                         <TrashIcon className="h-4 w-4" />
-                                                    </Button>
+                                                    </EvaButton>
                                                 </div>
                                             </td>
                                         </tr>
@@ -137,14 +131,14 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                             </span>
                             <div className="flex gap-2">
                                 {shortUrls.prev_page_url && (
-                                    <Button variant="outline" size="sm" asChild>
+                                    <EvaButton variant="monolith" size="sm" asChild>
                                         <Link href={shortUrls.prev_page_url}>← Sebelumnya</Link>
-                                    </Button>
+                                    </EvaButton>
                                 )}
                                 {shortUrls.next_page_url && (
-                                    <Button variant="outline" size="sm" asChild>
+                                    <EvaButton variant="monolith" size="sm" asChild>
                                         <Link href={shortUrls.next_page_url}>Berikutnya →</Link>
-                                    </Button>
+                                    </EvaButton>
                                 )}
                             </div>
                         </div>

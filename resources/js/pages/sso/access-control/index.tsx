@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, ShieldCheck, Trash2, UserCog, Users } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { destroyGroup, destroyRole } from '@/actions/App/Http/Controllers/SsoAccessControlController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { playSfx } from '@/components/evangelion/sfx';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { AssignUserAccessModal } from './assign-user-access-modal';
 import { GroupFormModal } from './group-form-modal';
 import { RoleFormModal } from './role-form-modal';
@@ -27,11 +26,13 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
     const [assigningUser, setAssigningUser] = useState<UserAccessItem | null>(null);
 
     const openCreateRole = () => {
+        playSfx('click');
         setEditingRole(null);
         setRoleDialogOpen(true);
     };
 
     const openEditRole = (role: RoleItem) => {
+        playSfx('click');
         setEditingRole(role);
         setRoleDialogOpen(true);
     };
@@ -41,6 +42,7 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
             return;
         }
 
+        playSfx('alert');
         router.delete(destroyRole(role.id).url, {
             preserveScroll: true,
             onSuccess: () => toast.success('Role deleted.'),
@@ -48,11 +50,13 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
     };
 
     const openCreateGroup = () => {
+        playSfx('click');
         setEditingGroup(null);
         setGroupDialogOpen(true);
     };
 
     const openEditGroup = (group: GroupItem) => {
+        playSfx('click');
         setEditingGroup(group);
         setGroupDialogOpen(true);
     };
@@ -62,6 +66,7 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
             return;
         }
 
+        playSfx('alert');
         router.delete(destroyGroup(group.id).url, {
             preserveScroll: true,
             onSuccess: () => toast.success('Group deleted.'),
@@ -72,219 +77,267 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
         <>
             <Head title="Roles & Groups" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                        <ShieldCheck className="h-6 w-6 text-primary" />
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
+                {/* Header */}
+                <div className="flex flex-col gap-2 p-5" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <EvaStatusPlate tone="ok" label="ACCESS CONTROL" labelJp="権限管理" live={false} />
+                        <span className="eu-badge" data-variant="blue">
+                            RBAC // CLAIMS
+                        </span>
+                    </div>
+                    <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
                         SSO Roles &amp; Groups
                     </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
                         Manage roles and groups returned by <code className="font-mono">/api/user</code> when clients request <code className="font-mono">UAUTH_SCOPES=&quot;roles groups&quot;</code>.
                     </p>
                 </div>
 
-                <Tabs defaultValue="users" className="w-full">
+                <Tabs defaultValue="users" onValueChange={() => playSfx('select')}>
                     <TabsList>
-                        <TabsTrigger value="users" className="gap-1.5">
-                            <UserCog className="h-4 w-4" />
+                        <TabsTab value="users" className="flex items-center gap-1.5">
+                            <UserCog className="size-4" />
                             User Assignments ({users.length})
-                        </TabsTrigger>
-                        <TabsTrigger value="roles" className="gap-1.5">
-                            <ShieldCheck className="h-4 w-4" />
+                        </TabsTab>
+                        <TabsTab value="roles" className="flex items-center gap-1.5">
+                            <ShieldCheck className="size-4" />
                             Roles ({roles.length})
-                        </TabsTrigger>
-                        <TabsTrigger value="groups" className="gap-1.5">
-                            <Users className="h-4 w-4" />
+                        </TabsTab>
+                        <TabsTab value="groups" className="flex items-center gap-1.5">
+                            <Users className="size-4" />
                             Groups ({groups.length})
-                        </TabsTrigger>
+                        </TabsTab>
                     </TabsList>
 
-                    <TabsContent value="users" className="mt-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>User Access Assignments</CardTitle>
-                                <CardDescription>Assign roles and groups to each user account.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>User</TableHead>
-                                            <TableHead>Roles</TableHead>
-                                            <TableHead>Groups</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {users.map((user) => (
-                                            <TableRow key={user.id}>
-                                                <TableCell>
-                                                    <div className="font-medium">{user.name}</div>
-                                                    <div className="text-xs text-muted-foreground">{user.email}</div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {user.roles.length === 0 ? (
-                                                            <span className="text-xs text-muted-foreground">None</span>
-                                                        ) : (
-                                                            user.roles.map((role) => (
-                                                                <Badge key={role.id} variant="default" className="font-mono text-xs">
-                                                                    {role.slug}
-                                                                </Badge>
-                                                            ))
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {user.groups.length === 0 ? (
-                                                            <span className="text-xs text-muted-foreground">None</span>
-                                                        ) : (
-                                                            user.groups.map((group) => (
-                                                                <Badge key={group.id} variant="secondary" className="font-mono text-xs">
-                                                                    {group.slug}
-                                                                </Badge>
-                                                            ))
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    <Button type="button" size="sm" variant="outline" onClick={() => setAssigningUser(user)}>
-                                                        <UserCog data-icon="inline-start" />
-                                                        Assign
-                                                    </Button>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
+                    <TabsPanel value="users">
+                        <div style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            <div className="p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                                <h2 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                                    User Access Assignments
+                                </h2>
+                                <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                    Assign roles and groups to each user account.
+                                </p>
+                            </div>
+                            <EvaTable>
+                                <EvaTableHeader>
+                                    <EvaTableRow>
+                                        <EvaTableHead>User</EvaTableHead>
+                                        <EvaTableHead>Roles</EvaTableHead>
+                                        <EvaTableHead>Groups</EvaTableHead>
+                                        <EvaTableHead className="text-right">Actions</EvaTableHead>
+                                    </EvaTableRow>
+                                </EvaTableHeader>
+                                <EvaTableBody>
+                                    {users.map((user) => (
+                                        <EvaTableRow key={user.id}>
+                                            <EvaTableCell>
+                                                <div className="font-medium">{user.name}</div>
+                                                <div className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                    {user.email}
+                                                </div>
+                                            </EvaTableCell>
+                                            <EvaTableCell>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {user.roles.length === 0 ? (
+                                                        <span className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                            None
+                                                        </span>
+                                                    ) : (
+                                                        user.roles.map((role) => (
+                                                            <span key={role.id} className="eu-badge" data-variant="blue">
+                                                                {role.slug}
+                                                            </span>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </EvaTableCell>
+                                            <EvaTableCell>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {user.groups.length === 0 ? (
+                                                        <span className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                            None
+                                                        </span>
+                                                    ) : (
+                                                        user.groups.map((group) => (
+                                                            <span key={group.id} className="eu-badge" data-variant="mint">
+                                                                {group.slug}
+                                                            </span>
+                                                        ))
+                                                    )}
+                                                </div>
+                                            </EvaTableCell>
+                                            <EvaTableCell className="text-right">
+                                                <button
+                                                    type="button"
+                                                    className="eu-btn"
+                                                    style={{ padding: '4px 10px', fontSize: '11px' }}
+                                                    onClick={() => {
+                                                        playSfx('click');
+                                                        setAssigningUser(user);
+                                                    }}
+                                                >
+                                                    <UserCog className="size-3.5" />
+                                                    Assign
+                                                </button>
+                                            </EvaTableCell>
+                                        </EvaTableRow>
+                                    ))}
+                                </EvaTableBody>
+                            </EvaTable>
+                        </div>
+                    </TabsPanel>
 
-                    <TabsContent value="roles" className="mt-4">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between gap-4">
+                    <TabsPanel value="roles">
+                        <div style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            <div className="flex flex-row items-center justify-between gap-4 p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
                                 <div>
-                                    <CardTitle>Roles</CardTitle>
-                                    <CardDescription>Role slugs are returned in the roles claim for tokens with the roles scope.</CardDescription>
+                                    <h2 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                                        Roles
+                                    </h2>
+                                    <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                        Role slugs are returned in the roles claim for tokens with the roles scope.
+                                    </p>
                                 </div>
-                                <Button size="sm" onClick={openCreateRole}>
-                                    <Plus data-icon="inline-start" />
+                                <button type="button" className="eu-btn" data-variant="primary" onClick={openCreateRole}>
+                                    <Plus className="size-3.5" />
                                     New Role
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                {roles.length === 0 ? (
-                                    <p className="py-8 text-center text-sm text-muted-foreground">No roles created yet.</p>
-                                ) : (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Name</TableHead>
-                                                <TableHead>Slug</TableHead>
-                                                <TableHead>Description</TableHead>
-                                                <TableHead>Users</TableHead>
-                                                <TableHead className="text-right">Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {roles.map((role) => (
-                                                <TableRow key={role.id}>
-                                                    <TableCell className="font-medium">{role.name}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="outline" className="font-mono text-xs">
-                                                            {role.slug}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-sm text-muted-foreground">{role.description ?? '—'}</TableCell>
-                                                    <TableCell>{role.users_count}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => openEditRole(role)}>
-                                                                <Pencil className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleDeleteRole(role)}
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
+                                </button>
+                            </div>
+                            {roles.length === 0 ? (
+                                <p className="py-8 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                    No roles created yet.
+                                </p>
+                            ) : (
+                                <EvaTable>
+                                    <EvaTableHeader>
+                                        <EvaTableRow>
+                                            <EvaTableHead>Name</EvaTableHead>
+                                            <EvaTableHead>Slug</EvaTableHead>
+                                            <EvaTableHead>Description</EvaTableHead>
+                                            <EvaTableHead>Users</EvaTableHead>
+                                            <EvaTableHead className="text-right">Actions</EvaTableHead>
+                                        </EvaTableRow>
+                                    </EvaTableHeader>
+                                    <EvaTableBody>
+                                        {roles.map((role) => (
+                                            <EvaTableRow key={role.id}>
+                                                <EvaTableCell className="font-medium">{role.name}</EvaTableCell>
+                                                <EvaTableCell>
+                                                    <span className="eu-badge" data-variant="blue">
+                                                        {role.slug}
+                                                    </span>
+                                                </EvaTableCell>
+                                                <EvaTableCell className="text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                                    {role.description ?? '—'}
+                                                </EvaTableCell>
+                                                <EvaTableCell style={{ fontFamily: 'var(--eva-mono), monospace' }}>{role.users_count}</EvaTableCell>
+                                                <EvaTableCell className="text-right">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            className="eu-btn"
+                                                            style={{ padding: '4px 8px' }}
+                                                            onClick={() => openEditRole(role)}
+                                                            aria-label={`Edit role ${role.name}`}
+                                                        >
+                                                            <Pencil className="size-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="eu-btn"
+                                                            data-variant="emergency"
+                                                            style={{ padding: '4px 8px' }}
+                                                            onClick={() => handleDeleteRole(role)}
+                                                            aria-label={`Delete role ${role.name}`}
+                                                        >
+                                                            <Trash2 className="size-3.5" />
+                                                        </button>
+                                                    </div>
+                                                </EvaTableCell>
+                                            </EvaTableRow>
+                                        ))}
+                                    </EvaTableBody>
+                                </EvaTable>
+                            )}
+                        </div>
+                    </TabsPanel>
 
-                    <TabsContent value="groups" className="mt-4">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between gap-4">
+                    <TabsPanel value="groups">
+                        <div style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            <div className="flex flex-row items-center justify-between gap-4 p-5" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
                                 <div>
-                                    <CardTitle>Groups</CardTitle>
-                                    <CardDescription>Group slugs are returned in the groups claim for tokens with the groups scope.</CardDescription>
+                                    <h2 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent)' }}>
+                                        Groups
+                                    </h2>
+                                    <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                        Group slugs are returned in the groups claim for tokens with the groups scope.
+                                    </p>
                                 </div>
-                                <Button size="sm" onClick={openCreateGroup}>
-                                    <Plus data-icon="inline-start" />
+                                <button type="button" className="eu-btn" data-variant="primary" onClick={openCreateGroup}>
+                                    <Plus className="size-3.5" />
                                     New Group
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                {groups.length === 0 ? (
-                                    <p className="py-8 text-center text-sm text-muted-foreground">No groups created yet.</p>
-                                ) : (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Name</TableHead>
-                                                <TableHead>Slug</TableHead>
-                                                <TableHead>Description</TableHead>
-                                                <TableHead>Users</TableHead>
-                                                <TableHead className="text-right">Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {groups.map((group) => (
-                                                <TableRow key={group.id}>
-                                                    <TableCell className="font-medium">{group.name}</TableCell>
-                                                    <TableCell>
-                                                        <Badge variant="outline" className="font-mono text-xs">
-                                                            {group.slug}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-sm text-muted-foreground">{group.description ?? '—'}</TableCell>
-                                                    <TableCell>{group.users_count}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => openEditGroup(group)}>
-                                                                <Pencil className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleDeleteGroup(group)}
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </TabsContent>
+                                </button>
+                            </div>
+                            {groups.length === 0 ? (
+                                <p className="py-8 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                    No groups created yet.
+                                </p>
+                            ) : (
+                                <EvaTable>
+                                    <EvaTableHeader>
+                                        <EvaTableRow>
+                                            <EvaTableHead>Name</EvaTableHead>
+                                            <EvaTableHead>Slug</EvaTableHead>
+                                            <EvaTableHead>Description</EvaTableHead>
+                                            <EvaTableHead>Users</EvaTableHead>
+                                            <EvaTableHead className="text-right">Actions</EvaTableHead>
+                                        </EvaTableRow>
+                                    </EvaTableHeader>
+                                    <EvaTableBody>
+                                        {groups.map((group) => (
+                                            <EvaTableRow key={group.id}>
+                                                <EvaTableCell className="font-medium">{group.name}</EvaTableCell>
+                                                <EvaTableCell>
+                                                    <span className="eu-badge" data-variant="mint">
+                                                        {group.slug}
+                                                    </span>
+                                                </EvaTableCell>
+                                                <EvaTableCell className="text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                                    {group.description ?? '—'}
+                                                </EvaTableCell>
+                                                <EvaTableCell style={{ fontFamily: 'var(--eva-mono), monospace' }}>{group.users_count}</EvaTableCell>
+                                                <EvaTableCell className="text-right">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            className="eu-btn"
+                                                            style={{ padding: '4px 8px' }}
+                                                            onClick={() => openEditGroup(group)}
+                                                            aria-label={`Edit group ${group.name}`}
+                                                        >
+                                                            <Pencil className="size-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="eu-btn"
+                                                            data-variant="emergency"
+                                                            style={{ padding: '4px 8px' }}
+                                                            onClick={() => handleDeleteGroup(group)}
+                                                            aria-label={`Delete group ${group.name}`}
+                                                        >
+                                                            <Trash2 className="size-3.5" />
+                                                        </button>
+                                                    </div>
+                                                </EvaTableCell>
+                                            </EvaTableRow>
+                                        ))}
+                                    </EvaTableBody>
+                                </EvaTable>
+                            )}
+                        </div>
+                    </TabsPanel>
                 </Tabs>
             </div>
 

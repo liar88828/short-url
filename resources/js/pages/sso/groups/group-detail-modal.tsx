@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { copyToClipboard } from '@/hooks/use-copy';
 import type { SsoGroupRow } from './types';
 import { formatCreatedAt } from './types';
@@ -28,23 +28,23 @@ export function GroupDetailModal({ detailGroup, onClose }: Props) {
     };
 
     return (
-        <Dialog open={detailGroup !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-                <DialogHeader>
-                    <DialogTitle>Details</DialogTitle>
-                    <DialogDescription className="sr-only">SSO group details and assigned application roles</DialogDescription>
-                </DialogHeader>
+        <EvaDialog open={detailGroup !== null} onOpenChange={(open) => !open && onClose()}>
+            <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle>Details</EvaDialogTitle>
+                    <EvaDialogDescription className="sr-only">SSO group details and assigned application roles</EvaDialogDescription>
+                </EvaDialogHeader>
 
                 {detailGroup && (
                     <div className="flex flex-col gap-5">
-                        <div className="divide-y rounded-md border text-sm">
+                        <div className="divide-y border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] text-sm">
                             <div className="grid grid-cols-[160px_1fr] items-center gap-2 px-4 py-2.5">
                                 <span className="font-medium text-muted-foreground">Id</span>
                                 <div className="flex items-center gap-2">
                                     <code className="font-mono text-xs break-all">{detailGroup.uuid}</code>
-                                    <Button type="button" size="icon" variant="ghost" className="size-7 shrink-0" onClick={() => copyUuid(detailGroup.uuid)}>
-                                        {copiedId ? <Check /> : <Copy />}
-                                    </Button>
+                                    <EvaButton size="icon" sfx="confirm" onClick={() => copyUuid(detailGroup.uuid)}>
+                                        {copiedId ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                                    </EvaButton>
                                 </div>
                             </div>
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
@@ -60,9 +60,9 @@ export function GroupDetailModal({ detailGroup, onClose }: Props) {
                         <div className="flex flex-col gap-2">
                             <h3 className="text-sm font-semibold">Application Roles</h3>
                             {detailGroup.application_roles.length === 0 ? (
-                                <p className="rounded-md border px-4 py-3 text-sm text-muted-foreground">No application roles assigned to this group.</p>
+                                <p className="border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] px-4 py-3 text-sm text-muted-foreground">No application roles assigned to this group.</p>
                             ) : (
-                                <div className="divide-y rounded-md border text-sm">
+                                <div className="divide-y border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] text-sm">
                                     {detailGroup.application_roles.map((entry) => (
                                         <div key={entry.client_name} className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
                                             <span className="font-medium text-muted-foreground">{entry.client_name}</span>
@@ -73,14 +73,14 @@ export function GroupDetailModal({ detailGroup, onClose }: Props) {
                             )}
                         </div>
 
-                        <DialogFooter>
-                            <Button type="button" onClick={onClose}>
+                        <EvaDialogFooter>
+                            <EvaButton variant="primary" onClick={onClose}>
                                 Close
-                            </Button>
-                        </DialogFooter>
+                            </EvaButton>
+                        </EvaDialogFooter>
                     </div>
                 )}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

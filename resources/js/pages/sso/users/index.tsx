@@ -1,17 +1,17 @@
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ListChecks, Lock, LockOpen, LogIn, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { ListChecks, Lock, LockOpen, LogOut, Plus, Search, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { show as showUser } from '@/actions/App/Http/Controllers/SsoUserDetailController';
-import { destroy, index, revokeTokens, toggleLock } from '@/actions/App/Http/Controllers/SsoUserManagementController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { destroy, impersonate, index, toggleLock } from '@/actions/App/Http/Controllers/SsoUserManagementController';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaPagination } from '@/components/evangelion/pagination';
+import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { playSfx } from '@/components/evangelion/sfx';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
+import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/evangelion/tooltip';
 import type { PaginatedUsers, RoleOption, RoleOrGroupOption, SsoUserRow } from './types';
 import { UserFormModal } from './user-form-modal';
 
@@ -45,19 +45,8 @@ function formatCreatedAt(iso: string | null): string {
     }).format(date);
 }
 
-function buildPageNumbers(current: number, last: number): number[] {
-    const start = Math.max(1, current - 2);
-    const end = Math.min(last, current + 2);
-    const pages: number[] = [];
-
-    for (let page = start; page <= end; page += 1) {
-        pages.push(page);
-    }
-
-    return pages;
-}
-
 export default function SsoUsersIndex({ users, filters, roles, groups }: Props) {
+    const { auth } = usePage().props;
     const [search, setSearch] = useState(filters.search);
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -88,6 +77,7 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
             return;
         }
 
+        playSfx('select');
         router.get(index().url, { search: search || undefined, per_page: filters.per_page, page }, { preserveState: true, preserveScroll: true });
     };
 
@@ -106,11 +96,13 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
     };
 
     const openCreateDialog = () => {
+        playSfx('click');
         setEditingUser(null);
         setDialogOpen(true);
     };
 
     const openEditDialog = (user: SsoUserRow) => {
+        playSfx('click');
         setEditingUser(user);
         setDialogOpen(true);
     };
@@ -122,6 +114,7 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
             return;
         }
 
+        playSfx('alert');
         router.post(
             toggleLock(user.id).url,
             {},
@@ -132,17 +125,18 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
         );
     };
 
-    const handleRevokeTokens = (user: SsoUserRow) => {
-        if (!window.confirm(`Revoke all active SSO tokens for "${user.name}"?`)) {
+    const handleImpersonate = (user: SsoUserRow) => {
+        if (!window.confirm(`Login as "${user.name}" (${user.email})? Your current session will switch to this user.`)) {
             return;
         }
 
+        playSfx('cut');
         router.post(
-            revokeTokens(user.id).url,
+            impersonate(user.id).url,
             {},
             {
-                preserveScroll: true,
-                onSuccess: () => toast.success('Active SSO sessions revoked.'),
+                onSuccess: () => toast.success(`Signed in as ${user.name}.`),
+                onError: () => toast.error('Failed to switch user.'),
             },
         );
     };
@@ -152,219 +146,211 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
             return;
         }
 
+        playSfx('alert');
         router.delete(destroy(user.id).url, {
             preserveScroll: true,
             onSuccess: () => toast.success('User deleted.'),
         });
     };
 
-    const pageNumbers = buildPageNumbers(users.current_page, users.last_page);
-
     return (
         <>
             <Head title="Users" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                            <Users className="size-6 text-primary" />
-                            <h1 className="text-xl font-bold tracking-tight uppercase">Users</h1>
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="IDENTITY DIRECTORY" labelJp="利用者管理" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                SSO USERS
+                            </span>
                         </div>
-                        <p className="text-sm text-muted-foreground">Manage SSO user accounts, profile details, application registrations, and group memberships.</p>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            Users
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Manage SSO user accounts, profile details, application registrations, and group memberships.
+                        </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">Home &gt; Users</p>
                 </div>
 
-                <Card>
-                    <CardHeader className="flex flex-col gap-4 pb-4">
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <span>Show</span>
-                                <Select value={String(filters.per_page)} onValueChange={handlePerPageChange}>
-                                    <SelectTrigger className="w-20">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="10">10</SelectItem>
-                                            <SelectItem value="25">25</SelectItem>
-                                            <SelectItem value="50">50</SelectItem>
-                                            <SelectItem value="100">100</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                                <span>entries</span>
-                            </div>
-
-                            <div className="relative w-full max-w-xs">
-                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, username..." className="pl-9" />
-                            </div>
-                            <div className="flex justify-end">
-                                <Button onClick={openCreateDialog}>
-                                    <Plus data-icon="inline-start" />
-                                    Add user
-                                </Button>
-                            </div>
+                {/* Table Panel */}
+                <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-wrap items-center justify-between gap-4 p-4" style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}>
+                        <div className="flex items-center gap-2 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                            <span>Show</span>
+                            <EvaSelect value={String(filters.per_page)} onValueChange={handlePerPageChange}>
+                                <EvaSelectTrigger className="w-20">
+                                    <EvaSelectValue />
+                                </EvaSelectTrigger>
+                                <EvaSelectContent>
+                                    <EvaSelectGroup>
+                                        <EvaSelectItem value="10">10</EvaSelectItem>
+                                        <EvaSelectItem value="25">25</EvaSelectItem>
+                                        <EvaSelectItem value="50">50</EvaSelectItem>
+                                        <EvaSelectItem value="100">100</EvaSelectItem>
+                                    </EvaSelectGroup>
+                                </EvaSelectContent>
+                            </EvaSelect>
+                            <span>entries</span>
                         </div>
-                    </CardHeader>
 
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader className="bg-muted/50">
-                                <TableRow>
-                                    <TableHead className="w-10 pl-6">
-                                        <Checkbox checked={allVisibleSelected} onCheckedChange={(checked) => toggleSelectAll(Boolean(checked))} aria-label="Select all users" />
-                                    </TableHead>
-                                    <TableHead className="w-12">#</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>Work Email</TableHead>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Username</TableHead>
-                                    <TableHead>Created</TableHead>
-                                    <TableHead className="pr-6 text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {users.data.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
-                                            No users found.
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    users.data.map((user, idx) => (
-                                        <TableRow key={user.id}>
-                                            <TableCell className="pl-6">
-                                                <Checkbox checked={selectedIds.includes(user.id)} onCheckedChange={() => toggleSelectRow(user.id)} aria-label={`Select ${user.name}`} />
-                                            </TableCell>
-                                            <TableCell className="font-mono text-xs text-muted-foreground">{users.from + idx}</TableCell>
-                                            <TableCell className="font-medium">{user.email}</TableCell>
-                                            <TableCell className="text-muted-foreground">{user.work_email ?? '-'}</TableCell>
-                                            <TableCell>
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-2 font-medium">
-                                                        <Link href={showUser(user.id).url} className="hover:text-primary hover:underline">
-                                                            {user.name}
-                                                        </Link>
-                                                        {user.is_locked && (
-                                                            <Badge variant="destructive" className="text-[10px]">
-                                                                Locked
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                    {(user.roles.length > 0 || user.groups.length > 0) && (
-                                                        <div className="flex flex-wrap gap-1">
-                                                            {user.roles.map((role) => (
-                                                                <Badge key={`r-${role.id}`} variant="default" className="font-mono text-[10px]">
-                                                                    {role.slug}
-                                                                </Badge>
-                                                            ))}
-                                                            {user.groups.map((group) => (
-                                                                <Badge key={`g-${group.id}`} variant="secondary" className="font-mono text-[10px]">
-                                                                    {group.slug}
-                                                                </Badge>
-                                                            ))}
-                                                        </div>
+                        <div className="relative w-full max-w-xs">
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                            <input
+                                type="search"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search name, email, username..."
+                                className="eu-input h-9 w-full pr-3 pl-9 text-xs"
+                            />
+                        </div>
+
+                        <div className="flex justify-end">
+                            <button type="button" className="eu-btn" data-variant="primary" onClick={openCreateDialog}>
+                                <Plus className="size-3.5" />
+                                Add user
+                            </button>
+                        </div>
+                    </div>
+
+                    <EvaTable>
+                        <EvaTableHeader>
+                            <EvaTableRow>
+                                <EvaTableHead className="w-10 pl-6">
+                                    <EvaCheckbox checked={allVisibleSelected} onCheckedChange={(checked) => toggleSelectAll(Boolean(checked))} aria-label="Select all users" />
+                                </EvaTableHead>
+                                <EvaTableHead className="w-12">#</EvaTableHead>
+                                <EvaTableHead>Email</EvaTableHead>
+                                <EvaTableHead>Work Email</EvaTableHead>
+                                <EvaTableHead>Name</EvaTableHead>
+                                <EvaTableHead>Username</EvaTableHead>
+                                <EvaTableHead>Created</EvaTableHead>
+                                <EvaTableHead className="pr-6 text-right">Action</EvaTableHead>
+                            </EvaTableRow>
+                        </EvaTableHeader>
+                        <EvaTableBody>
+                            {users.data.length === 0 ? (
+                                <EvaTableRow>
+                                    <EvaTableCell colSpan={8} className="py-10 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
+                                        No users found.
+                                    </EvaTableCell>
+                                </EvaTableRow>
+                            ) : (
+                                users.data.map((user, idx) => (
+                                    <EvaTableRow key={user.id}>
+                                        <EvaTableCell className="pl-6">
+                                            <EvaCheckbox checked={selectedIds.includes(user.id)} onCheckedChange={() => toggleSelectRow(user.id)} aria-label={`Select ${user.name}`} />
+                                        </EvaTableCell>
+                                        <EvaTableCell className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                            {users.from + idx}
+                                        </EvaTableCell>
+                                        <EvaTableCell className="font-medium">{user.email}</EvaTableCell>
+                                        <EvaTableCell style={{ color: 'var(--eu-muted)' }}>{user.work_email ?? '-'}</EvaTableCell>
+                                        <EvaTableCell>
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2 font-medium">
+                                                    <Link href={showUser(user.id).url} className="transition-colors hover:text-[var(--eu-accent)] hover:underline" style={{ color: 'var(--eu-ink)' }}>
+                                                        {user.name}
+                                                    </Link>
+                                                    {user.is_locked && (
+                                                        <span className="eu-badge" data-variant="emergency">
+                                                            Locked
+                                                        </span>
                                                     )}
                                                 </div>
-                                            </TableCell>
-                                            <TableCell className="font-mono text-sm">{user.username ?? '-'}</TableCell>
-                                            <TableCell className="text-sm text-muted-foreground">{formatCreatedAt(user.created_at)}</TableCell>
-                                            <TableCell className="pr-6 text-right">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" asChild aria-label={`View ${user.name}`}>
-                                                                <Link href={showUser(user.id).url}>
-                                                                    <Search />
-                                                                </Link>
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>User details &amp; logs</TooltipContent>
-                                                    </Tooltip>
+                                                {(user.roles.length > 0 || user.groups.length > 0) && (
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {user.roles.map((role) => (
+                                                            <span key={`r-${role.id}`} className="eu-badge" data-variant="blue">
+                                                                {role.slug}
+                                                            </span>
+                                                        ))}
+                                                        {user.groups.map((group) => (
+                                                            <span key={`g-${group.id}`} className="eu-badge" data-variant="mint">
+                                                                {group.slug}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </EvaTableCell>
+                                        <EvaTableCell className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace' }}>
+                                            {user.username ?? '-'}
+                                        </EvaTableCell>
+                                        <EvaTableCell className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                            {formatCreatedAt(user.created_at)}
+                                        </EvaTableCell>
+                                        <EvaTableCell className="pr-6 text-right">
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton asChild size="icon" aria-label={`View ${user.name}`}>
+                                                            <Link href={showUser(user.id).url}>
+                                                                <Search className="size-3.5" />
+                                                            </Link>
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>User details &amp; logs</EvaTooltipContent>
+                                                </EvaTooltip>
 
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => openEditDialog(user)} aria-label={`Edit ${user.name}`}>
-                                                                <ListChecks />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Edit user, roles &amp; groups</TooltipContent>
-                                                    </Tooltip>
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton size="icon" onClick={() => openEditDialog(user)} aria-label={`Edit ${user.name}`}>
+                                                            <ListChecks className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Edit user, roles &amp; groups</EvaTooltipContent>
+                                                </EvaTooltip>
 
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleToggleLock(user)}
-                                                                aria-label={user.is_locked ? `Unlock ${user.name}` : `Lock ${user.name}`}
-                                                            >
-                                                                {user.is_locked ? <LockOpen /> : <Lock />}
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>{user.is_locked ? 'Unlock account' : 'Lock account'}</TooltipContent>
-                                                    </Tooltip>
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton
+                                                            size="icon"
+                                                            variant={user.is_locked ? 'nominal' : 'default'}
+                                                            onClick={() => handleToggleLock(user)}
+                                                            aria-label={user.is_locked ? `Unlock ${user.name}` : `Lock ${user.name}`}
+                                                        >
+                                                            {user.is_locked ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>{user.is_locked ? 'Unlock account' : 'Lock account'}</EvaTooltipContent>
+                                                </EvaTooltip>
 
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => handleRevokeTokens(user)} aria-label={`Force logout ${user.name}`}>
-                                                                <LogOut />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Revoke SSO sessions ({user.active_tokens_count} active)</TooltipContent>
-                                                    </Tooltip>
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton
+                                                            size="icon"
+                                                            disabled={auth.user?.id === user.id || user.is_locked}
+                                                            onClick={() => handleImpersonate(user)}
+                                                            aria-label={`Login as ${user.name}`}
+                                                        >
+                                                            <LogIn className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Login as {user.name}</EvaTooltipContent>
+                                                </EvaTooltip>
 
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleDelete(user)}
-                                                                aria-label={`Delete ${user.name}`}
-                                                            >
-                                                                <Trash2 />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Delete user</TooltipContent>
-                                                    </Tooltip>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
+                                                <EvaTooltip>
+                                                    <EvaTooltipTrigger asChild>
+                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(user)} aria-label={`Delete ${user.name}`}>
+                                                            <Trash2 className="size-3.5" />
+                                                        </EvaButton>
+                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipContent>Delete user</EvaTooltipContent>
+                                                </EvaTooltip>
+                                            </div>
+                                        </EvaTableCell>
+                                    </EvaTableRow>
+                                ))
+                            )}
+                        </EvaTableBody>
+                    </EvaTable>
 
-                    <CardFooter className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {users.from} to {users.to} of {users.total} {users.total === 1 ? 'entry' : 'entries'}
-                        </p>
-
-                        <div className="flex items-center gap-1">
-                            <Button type="button" size="sm" variant="outline" disabled={users.current_page <= 1} onClick={() => goToPage(users.current_page - 1)}>
-                                &laquo; Previous
-                            </Button>
-
-                            {pageNumbers.map((pageNumber) => (
-                                <Button key={pageNumber} type="button" size="sm" variant={pageNumber === users.current_page ? 'default' : 'outline'} onClick={() => goToPage(pageNumber)}>
-                                    {pageNumber}
-                                </Button>
-                            ))}
-
-                            <Button type="button" size="sm" variant="outline" disabled={users.current_page >= users.last_page} onClick={() => goToPage(users.current_page + 1)}>
-                                Next &raquo;
-                            </Button>
-                        </div>
-                    </CardFooter>
-                </Card>
+                    <EvaPagination from={users.from} to={users.to} total={users.total} currentPage={users.current_page} lastPage={users.last_page} onPageChange={goToPage} />
+                </div>
             </div>
 
             <UserFormModal open={dialogOpen} onOpenChange={setDialogOpen} editingUser={editingUser} roles={roles} groups={groups} />

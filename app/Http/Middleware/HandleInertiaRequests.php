@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'impersonating' => fn (): bool => $request->session()->has('impersonator_id'),
             ],
             'flash' => [
                 'success' => fn (): mixed => $request->session()->get('success'),

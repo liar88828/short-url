@@ -2,8 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
 import { update, index } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { ArrowLeftIcon, RefreshCwIcon } from 'lucide-react';
 import { generateToken } from '@/lib/generateToken';
@@ -31,12 +31,12 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 {/* Header */}
                 <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" asChild>
+                    <EvaButton variant="monolith" size="sm" asChild>
                         <Link href={index().url}>
                             <ArrowLeftIcon className="mr-1 h-4 w-4" />
                             Kembali
                         </Link>
-                    </Button>
+                    </EvaButton>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Edit Short URL</h1>
                         <p className="mt-0.5 text-sm text-muted-foreground">{shortUrl.name}</p>
@@ -51,14 +51,14 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 {/* Name */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="name">Nama</Label>
-                                    <Input id="name" name="name" defaultValue={shortUrl.name} autoFocus />
+                                    <EvaInput id="name" name="name" defaultValue={shortUrl.name} autoFocus />
                                     {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
                                 </div>
 
                                 {/* Short Code */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="short_code">Short Code</Label>
-                                    <Input id="short_code" name="short_code" defaultValue={shortUrl.short_code} pattern="[a-zA-Z0-9_-]+" />
+                                    <EvaInput id="short_code" name="short_code" defaultValue={shortUrl.short_code} pattern="[a-zA-Z0-9_-]+" />
                                     <p className="text-xs text-muted-foreground">
                                         URL saat ini: <code className="rounded bg-muted px-1">/{shortUrl.short_code}</code>
                                     </p>
@@ -68,7 +68,7 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 {/* Original URL */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="original_url">Original URL (Sistem Rahasia)</Label>
-                                    <Input id="original_url" name="original_url" type="url" defaultValue={shortUrl.original_url} />
+                                    <EvaInput id="original_url" name="original_url" type="url" defaultValue={shortUrl.original_url} />
                                     {errors.original_url && <p className="text-sm text-destructive">{errors.original_url}</p>}
                                 </div>
 
@@ -76,10 +76,10 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="url_token">URL Token (dari Sistem Magang)</Label>
                                     <div className="flex gap-2">
-                                        <Input id="url_token" name="url_token" defaultValue={shortUrl.url_token} className="font-mono text-sm" />
-                                        <Button
+                                        <EvaInput id="url_token" name="url_token" defaultValue={shortUrl.url_token} className="font-mono text-sm" />
+                                        <EvaButton
                                             type="button"
-                                            variant="outline"
+                                            variant="monolith"
                                             size="icon"
                                             title="Generate token baru"
                                             onClick={() => {
@@ -89,7 +89,7 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                     {errors.url_token && <p className="text-sm text-destructive">{errors.url_token}</p>}
                                 </div>
@@ -98,10 +98,10 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="api_token">API Token (ke Sistem Rahasia)</Label>
                                     <div className="flex gap-2">
-                                        <Input id="api_token" name="api_token" defaultValue={shortUrl.api_token} className="font-mono text-sm" />
-                                        <Button
+                                        <EvaInput id="api_token" name="api_token" defaultValue={shortUrl.api_token} className="font-mono text-sm" />
+                                        <EvaButton
                                             type="button"
-                                            variant="outline"
+                                            variant="monolith"
                                             size="icon"
                                             title="Generate token baru"
                                             onClick={() => {
@@ -111,7 +111,7 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                             }}
                                         >
                                             <RefreshCwIcon className="h-4 w-4" />
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                     {errors.api_token && <p className="text-sm text-destructive">{errors.api_token}</p>}
                                 </div>
@@ -119,18 +119,18 @@ export default function ShortUrlEdit({ shortUrl }: Props) {
                                 {/* Expired At */}
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="expired_at">Tanggal Kadaluarsa (opsional)</Label>
-                                    <Input id="expired_at" name="expired_at" type="datetime-local" defaultValue={toDatetimeLocal(shortUrl.expired_at)} />
+                                    <EvaInput id="expired_at" name="expired_at" type="datetime-local" defaultValue={toDatetimeLocal(shortUrl.expired_at)} />
                                     {errors.expired_at && <p className="text-sm text-destructive">{errors.expired_at}</p>}
                                 </div>
 
                                 {/* Actions */}
                                 <div className="flex gap-3 pt-2">
-                                    <Button type="submit" disabled={processing}>
+                                    <EvaButton type="submit" variant="primary" disabled={processing}>
                                         {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
-                                    </Button>
-                                    <Button variant="outline" asChild>
+                                    </EvaButton>
+                                    <EvaButton variant="monolith" asChild>
                                         <Link href={index().url}>Batal</Link>
-                                    </Button>
+                                    </EvaButton>
                                 </div>
                             </div>
                         )}

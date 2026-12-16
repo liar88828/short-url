@@ -82,6 +82,7 @@ class SsoClientController extends Controller
                     'client_secret' => $client->encrypted_secret,
                     'redirect_uris' => $client->redirect_uris,
                     'origin_url' => $client->origin_url,
+                    'secondary_urls' => $client->secondary_urls ?? [],
                     'logout_url' => $client->logout_url,
                     'redirect_path' => $client->redirect_path,
                     'logo_url' => $client->logoUrl(),
@@ -128,7 +129,8 @@ class SsoClientController extends Controller
      */
     public function store(StoreSsoClientRequest $request): RedirectResponse
     {
-        $redirectUris = $this->resolveRedirectUris($request);
+        $secondaryUrls = $this->resolveSecondaryUrls($request);
+        $redirectUris = $this->resolveRedirectUris($request, $secondaryUrls);
         $requireClientAuth = $request->boolean('confidential', true);
 
         $client = $this->clients->createAuthorizationCodeGrantClient(
@@ -149,6 +151,7 @@ class SsoClientController extends Controller
             'require_registration' => $request->boolean('require_registration', false),
             'skip_authorization' => $request->boolean('skip_authorization', false),
             'origin_url' => $this->nullableTrim($request->string('origin_url')->toString()),
+            'secondary_urls' => $secondaryUrls,
             'logout_url' => $this->nullableTrim($request->string('logout_url')->toString()),
             'redirect_path' => $this->nullableTrim($request->string('redirect_path')->toString()),
             'logo_path' => is_string($logoPath) ? $logoPath : null,
@@ -171,13 +174,15 @@ class SsoClientController extends Controller
      */
     public function update(UpdateSsoClientRequest $request, OAuthClient $ssoClient): RedirectResponse
     {
-        $redirectUris = $this->resolveRedirectUris($request);
+        $secondaryUrls = $this->resolveSecondaryUrls($request);
+        $redirectUris = $this->resolveRedirectUris($request, $secondaryUrls);
 
         $attributes = [
             'name' => $request->string('name')->trim()->toString(),
             'description' => $this->nullableTrim($request->string('description')->toString()),
             'redirect_uris' => $redirectUris,
             'origin_url' => $this->nullableTrim($request->string('origin_url')->toString()),
+            'secondary_urls' => $secondaryUrls,
             'logout_url' => $this->nullableTrim($request->string('logout_url')->toString()),
             'redirect_path' => $this->nullableTrim($request->string('redirect_path')->toString()),
             'require_client_auth' => $request->boolean('confidential', (bool) $ssoClient->require_client_auth),
@@ -258,16 +263,60 @@ class SsoClientController extends Controller
     }
 
     /**
-     * Resolve redirect URIs from either redirect_uris[] or single redirect_url.
+     * Normalize secondary application URL entries.
      *
+     * @return array<int, array{url: string, redirect_url: string, active: bool}>
+     */
+    protected function resolveSecondaryUrls(Request $request): array
+    {
+        $rawItems = $request->array('secondary_urls');
+        $normalized = [];
+
+        foreach ($rawItems as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $url = isset($item['url']) && is_string($item['url']) ? rtrim(trim($item['url']), '/') : '';
+
+            if ($url === '') {
+                continue;
+            }
+
+            $redirectUrl = isset($item['redirect_url']) && is_string($item['redirect_url']) && trim($item['redirect_url']) !== ''
+                ? trim($item['redirect_url'])
+                : $url.'/auth/callback';
+
+            $active = filter_var($item['active'] ?? true, FILTER_VALIDATE_BOOLEAN);
+
+            $normalized[] = [
+                'url' => $url,
+                'redirect_url' => $redirectUrl,
+                'active' => $active,
+            ];
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Resolve redirect URIs from redirect_uris[] or single redirect_url, plus all active secondary URLs.
+     *
+     * @param  array<int, array{url: string, redirect_url: string, active: bool}>  $secondaryUrls
      * @return array<int, string>
      */
-    protected function resolveRedirectUris(Request $request): array
+    protected function resolveRedirectUris(Request $request, array $secondaryUrls = []): array
     {
         $rawUris = $request->array('redirect_uris');
 
         if ($rawUris === [] && $request->filled('redirect_url')) {
             $rawUris = [$request->string('redirect_url')->toString()];
+        }
+
+        foreach ($secondaryUrls as $secondary) {
+            if ($secondary['active']) {
+                $rawUris[] = $secondary['redirect_url'];
+            }
         }
 
         return $this->normalizeRedirectUris($rawUris);

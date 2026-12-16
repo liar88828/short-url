@@ -1,15 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { AppWindow, ExternalLink, Info, LayoutGrid, MoreHorizontal, Pencil, Search, Sparkles, Star } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { regenerateSecret } from '@/actions/App/Http/Controllers/SsoClientController';
 import { index, toggleFavorite } from '@/actions/App/Http/Controllers/SsoPortalController';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { ApplicationDetailModal } from '@/pages/sso/clients/application-detail-modal';
 import { ApplicationFormModal } from '@/pages/sso/clients/application-form-modal';
 import type { SsoClientItem } from '@/pages/sso/clients/types';
@@ -59,16 +58,27 @@ function AppPortalCard({
 
     return (
         <li className="portal-card-item" style={{ viewTransitionName: transitionName }}>
-            <Card className="relative h-full transition-[border-color,background-color,box-shadow,transform] duration-150 ease-out hover:border-primary/60 hover:bg-accent/30 hover:shadow-sm active:scale-[0.99] has-[[data-card-primary]:focus-visible]:ring-2 has-[[data-card-primary]:focus-visible]:ring-ring has-[[data-card-primary]:focus-visible]:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100">
-                <article className="flex h-full flex-col">
-                    <CardContent className="flex flex-1 flex-col gap-3 pt-5">
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-3">
-                                <Avatar className="size-11 shrink-0 rounded-lg border bg-primary/5">
-                                    {app.logo_url && <AvatarImage src={app.logo_url} alt="" />}
-                                    <AvatarFallback className="rounded-lg bg-primary/10 text-xs font-bold text-primary">{appInitials(app.name)}</AvatarFallback>
-                                </Avatar>
-                                <h3 className="min-w-0 truncate text-sm font-semibold">
+            <article
+                className="relative flex h-full flex-col justify-between p-4 transition-[border-color,background-color,transform] duration-150 ease-out hover:border-[var(--eu-accent)] active:scale-[0.99] has-[[data-card-primary]:focus-visible]:ring-2 has-[[data-card-primary]:focus-visible]:ring-ring motion-reduce:transition-none motion-reduce:active:scale-100"
+                style={{
+                    border: '1px solid var(--eu-border)',
+                    background: 'var(--eu-surface)',
+                }}
+            >
+                <div className="flex flex-1 flex-col gap-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                            <Avatar className="size-20 shrink-0 rounded-none border" style={{ borderColor: 'var(--eu-border)', background: 'var(--eu-surface-2)' }}>
+                                {app.logo_url && <AvatarImage src={app.logo_url} alt="" className="object-contain p-1" />}
+                                <AvatarFallback
+                                    className="rounded-none text-lg font-bold"
+                                    style={{ background: 'var(--eu-surface-2)', color: 'var(--eu-accent)', fontFamily: 'var(--eva-mono), monospace' }}
+                                >
+                                    {appInitials(app.name)}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 flex-1">
+                                <h3 className="min-w-0 truncate text-sm font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
                                     {app.launch_url ? (
                                         <a href={app.launch_url} target="_blank" rel="noopener noreferrer" data-card-primary="" className="after:absolute after:inset-0 focus-visible:outline-none">
                                             {app.name}
@@ -84,53 +94,65 @@ function AppPortalCard({
                                         </button>
                                     )}
                                 </h3>
+                                <div className="mt-0.5 flex items-center gap-1.5">
+                                    <span className="eu-badge" data-variant={app.launch_url ? 'mint' : undefined}>
+                                        {app.launch_url ? 'ONLINE' : 'NO URL'}
+                                    </span>
+                                    {app.is_favorite && (
+                                        <span className="eu-badge" data-variant="blue">
+                                            PINNED
+                                        </span>
+                                    )}
+                                </div>
                             </div>
-
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button type="button" size="icon" variant="ghost" className="relative z-10 size-8 shrink-0" aria-label={`Actions for ${app.name}`}>
-                                        <MoreHorizontal aria-hidden="true" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuGroup>
-                                        {app.launch_url ? (
-                                            <DropdownMenuItem asChild>
-                                                <a href={app.launch_url} target="_blank" rel="noopener noreferrer">
-                                                    <ExternalLink className="size-4" aria-hidden="true" />
-                                                    Go
-                                                </a>
-                                            </DropdownMenuItem>
-                                        ) : (
-                                            <DropdownMenuItem onSelect={notifyMissingUrl}>
-                                                <ExternalLink className="size-4" aria-hidden="true" />
-                                                Go
-                                            </DropdownMenuItem>
-                                        )}
-                                        <DropdownMenuItem onSelect={() => onDetail(app)}>
-                                            <Info className="size-4" aria-hidden="true" />
-                                            Detail
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem onSelect={() => onEdit(app)}>
-                                            <Pencil className="size-4" aria-hidden="true" />
-                                            Edit
-                                        </DropdownMenuItem>
-                                    </DropdownMenuGroup>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuGroup>
-                                        <DropdownMenuItem onSelect={() => onToggleFavorite(app)}>
-                                            <Star className="size-4" aria-hidden="true" />
-                                            {app.is_favorite ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}
-                                        </DropdownMenuItem>
-                                    </DropdownMenuGroup>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
                         </div>
 
-                        <p className="line-clamp-2 min-h-[2.25rem] text-xs text-muted-foreground">{app.description || '-'}</p>
-                    </CardContent>
-                </article>
-            </Card>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <EvaButton size="icon" className="relative z-10 shrink-0" aria-label={`Actions for ${app.name}`}>
+                                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                                </EvaButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuGroup>
+                                    {app.launch_url ? (
+                                        <DropdownMenuItem asChild>
+                                            <a href={app.launch_url} target="_blank" rel="noopener noreferrer">
+                                                <ExternalLink className="size-4" aria-hidden="true" />
+                                                Go
+                                            </a>
+                                        </DropdownMenuItem>
+                                    ) : (
+                                        <DropdownMenuItem onSelect={notifyMissingUrl}>
+                                            <ExternalLink className="size-4" aria-hidden="true" />
+                                            Go
+                                        </DropdownMenuItem>
+                                    )}
+                                    <DropdownMenuItem onSelect={() => onDetail(app)}>
+                                        <Info className="size-4" aria-hidden="true" />
+                                        Detail
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onSelect={() => onEdit(app)}>
+                                        <Pencil className="size-4" aria-hidden="true" />
+                                        Edit
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem onSelect={() => onToggleFavorite(app)}>
+                                        <Star className="size-4" aria-hidden="true" />
+                                        {app.is_favorite ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+
+                    <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                        {app.description || '-'}
+                    </p>
+                </div>
+            </article>
         </li>
     );
 }
@@ -203,11 +225,21 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
         <>
             <Head title="App Portal" />
 
-            <div className="flex h-full flex-1 flex-col gap-8 p-6">
-                <header className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-1">
-                        <h1 className="text-xl font-bold tracking-tight uppercase">App Portal</h1>
-                        <p className="text-sm text-muted-foreground">Launch registered SSO applications, inspect integration details, or pin favorites.</p>
+            <div className="flex h-full flex-1 flex-col gap-8 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
+                <header className="flex flex-col gap-4 p-5" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="APP LAUNCHER" labelJp="起動端末" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                SSO PORTAL
+                            </span>
+                        </div>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            App Portal
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Launch registered SSO applications, inspect integration details, or pin favorites.
+                        </p>
                     </div>
 
                     {/* Search Bar */}
@@ -215,15 +247,15 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                         <label htmlFor={searchInputId} className="sr-only">
                             Cari aplikasi
                         </label>
-                        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                        <Input
+                        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} aria-hidden="true" />
+                        <input
                             id={searchInputId}
                             type="search"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari Aplikasi ..."
                             autoComplete="off"
-                            className="h-11 rounded-full pl-11"
+                            className="eu-input h-11 w-full pr-4 pl-11 text-sm"
                         />
                     </div>
                 </header>
@@ -231,10 +263,19 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                 {/* Favorite */}
                 {favoriteApps.length > 0 && (
                     <section aria-labelledby={favoriteHeadingId} className="flex flex-col gap-3">
-                        <h2 id={favoriteHeadingId} className="flex items-center gap-2 text-sm font-medium">
-                            <Sparkles className="size-4 text-primary" aria-hidden="true" />
-                            <span>Favorite</span>
-                        </h2>
+                        <div className="flex items-center justify-between gap-2 pb-2" style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                            <h2
+                                id={favoriteHeadingId}
+                                className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase"
+                                style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}
+                            >
+                                <Sparkles className="size-4" aria-hidden="true" />
+                                <span>FAVORITE // PINNED</span>
+                            </h2>
+                            <span className="eu-badge" data-variant="blue">
+                                {favoriteApps.length}
+                            </span>
+                        </div>
 
                         <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
                             {favoriteApps.map((app) => (
@@ -253,18 +294,26 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
 
                 {/* All Applications */}
                 <section aria-labelledby={allAppsHeadingId} className="flex flex-col gap-3">
-                    <h2 id={allAppsHeadingId} className="flex items-center gap-2 text-sm font-medium">
-                        <LayoutGrid className="size-4 text-primary" aria-hidden="true" />
-                        <span>All Applications</span>
-                    </h2>
+                    <div className="flex items-center justify-between gap-2 pb-2" style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                        <h2
+                            id={allAppsHeadingId}
+                            className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase"
+                            style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}
+                        >
+                            <LayoutGrid className="size-4" aria-hidden="true" />
+                            <span>ALL APPLICATIONS // REGISTRY</span>
+                        </h2>
+                        <span className="eu-badge">{applications.length}</span>
+                    </div>
 
                     {applications.length === 0 ? (
-                        <Card className="border-dashed">
-                            <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-muted-foreground">
-                                <AppWindow className="size-8 opacity-50" aria-hidden="true" />
-                                <span>Tidak ada aplikasi yang tersedia.</span>
-                            </CardContent>
-                        </Card>
+                        <div
+                            className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm"
+                            style={{ border: '1px dashed var(--eu-border)', background: 'var(--eu-surface)', color: 'var(--eu-muted)' }}
+                        >
+                            <AppWindow className="size-8 opacity-50" style={{ color: 'var(--eu-accent)' }} aria-hidden="true" />
+                            <span>Tidak ada aplikasi yang tersedia.</span>
+                        </div>
                     ) : (
                         <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
                             {applications.map((app) => (
@@ -286,24 +335,22 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
 
             <ApplicationDetailModal client={detailApp} baseUrl={baseUrl} onClose={() => setDetailApp(null)} onRegenerateSecret={(client) => setConfirmRegenerateClient(client)} />
 
-            <Dialog open={confirmRegenerateClient !== null} onOpenChange={(open) => !open && setConfirmRegenerateClient(null)}>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Regenerate Client Secret</DialogTitle>
-                        <DialogDescription>
+            <EvaDialog open={confirmRegenerateClient !== null} onOpenChange={(open) => !open && setConfirmRegenerateClient(null)}>
+                <EvaDialogContent className="sm:max-w-md">
+                    <EvaDialogHeader>
+                        <EvaDialogTitle>Regenerate Client Secret</EvaDialogTitle>
+                        <EvaDialogDescription>
                             Are you sure you want to regenerate the client secret for &ldquo;{confirmRegenerateClient?.name}&rdquo;? The existing secret will stop working immediately.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setConfirmRegenerateClient(null)}>
-                            Cancel
-                        </Button>
-                        <Button type="button" variant="destructive" onClick={confirmRegenerateSecret}>
+                        </EvaDialogDescription>
+                    </EvaDialogHeader>
+                    <EvaDialogFooter>
+                        <EvaButton onClick={() => setConfirmRegenerateClient(null)}>Cancel</EvaButton>
+                        <EvaButton variant="emergency" sfx="alert" onClick={confirmRegenerateSecret}>
                             Regenerate Secret
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                        </EvaButton>
+                    </EvaDialogFooter>
+                </EvaDialogContent>
+            </EvaDialog>
         </>
     );
 }

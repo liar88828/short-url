@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { copyToClipboard } from '@/hooks/use-copy';
 import type { ApiKeyRow } from './types';
 import { formatDateTime } from './types';
@@ -29,16 +29,16 @@ export function ApiKeyDetailModal({ detailKey, onClose, baseV1Url }: Props) {
     };
 
     return (
-        <Dialog open={detailKey !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle>Details</DialogTitle>
-                    <DialogDescription className="sr-only">API Key details and permissions</DialogDescription>
-                </DialogHeader>
+        <EvaDialog open={detailKey !== null} onOpenChange={(open) => !open && onClose()}>
+            <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle>Details</EvaDialogTitle>
+                    <EvaDialogDescription className="sr-only">API Key details and permissions</EvaDialogDescription>
+                </EvaDialogHeader>
 
                 {detailKey && (
                     <div className="flex flex-col gap-4">
-                        <div className="divide-y rounded-md border text-sm">
+                        <div className="divide-y border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] text-sm">
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
                                 <span className="font-medium text-muted-foreground">Id</span>
                                 <code className="font-mono text-xs break-all">{detailKey.uuid}</code>
@@ -47,9 +47,9 @@ export function ApiKeyDetailModal({ detailKey, onClose, baseV1Url }: Props) {
                                 <span className="font-medium text-muted-foreground">Key</span>
                                 <div className="flex items-center gap-2">
                                     <code className="font-mono text-xs break-all">{detailKey.plain_key}</code>
-                                    <Button type="button" size="icon" variant="ghost" className="size-7 shrink-0" onClick={() => copyText(detailKey.plain_key, 'detail-key', 'API Key')}>
-                                        {copiedField === 'detail-key' ? <Check /> : <Copy />}
-                                    </Button>
+                                    <EvaButton size="icon" sfx="confirm" onClick={() => copyText(detailKey.plain_key, 'detail-key', 'API Key')}>
+                                        {copiedField === 'detail-key' ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                                    </EvaButton>
                                 </div>
                             </div>
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
@@ -72,11 +72,11 @@ export function ApiKeyDetailModal({ detailKey, onClose, baseV1Url }: Props) {
                             </div>
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
                                 <span className="font-medium text-muted-foreground">Permissions</span>
-                                <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">{detailKey.permissions.join('\n')}</pre>
+                                <pre className="overflow-x-auto border border-[var(--eu-border-soft)] bg-[var(--eu-bg)] p-3 font-mono text-xs text-foreground">{detailKey.permissions.join('\n')}</pre>
                             </div>
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
                                 <span className="font-medium text-muted-foreground">Allowed IP Addresses</span>
-                                <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">{detailKey.allowed_ips.join('\n')}</pre>
+                                <pre className="overflow-x-auto border border-[var(--eu-border-soft)] bg-[var(--eu-bg)] p-3 font-mono text-xs text-foreground">{detailKey.allowed_ips.join('\n')}</pre>
                             </div>
                             <div className="grid grid-cols-[160px_1fr] gap-2 px-4 py-2.5">
                                 <span className="font-medium text-muted-foreground">Created</span>
@@ -84,14 +84,14 @@ export function ApiKeyDetailModal({ detailKey, onClose, baseV1Url }: Props) {
                             </div>
                         </div>
 
-                        <DialogFooter>
-                            <Button type="button" onClick={onClose}>
+                        <EvaDialogFooter>
+                            <EvaButton variant="primary" onClick={onClose}>
                                 Close
-                            </Button>
-                        </DialogFooter>
+                            </EvaButton>
+                        </EvaDialogFooter>
                     </div>
                 )}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

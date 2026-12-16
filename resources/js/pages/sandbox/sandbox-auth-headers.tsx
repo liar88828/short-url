@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { KeyIcon, ShieldCheckIcon } from 'lucide-react';
 
@@ -24,15 +24,15 @@ export function SandboxAuthHeaders({ token, setToken, selectedItem, className = 
                         Divalidasi oleh middleware gateway
                     </span>
                 </div>
-                <Input id="auth-token" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Masukkan short_token..." className="font-mono text-xs" />
+                <EvaInput id="auth-token" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Masukkan short_token..." className="font-mono text-xs" />
             </div>
 
             {/* Quick Token Presets */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
                 <span className="text-xs text-muted-foreground">Tes Cepat:</span>
-                <Button
+                <EvaButton
                     type="button"
-                    variant="outline"
+                    variant="monolith"
                     size="sm"
                     className="h-7 text-xs"
                     onClick={() => {
@@ -42,13 +42,13 @@ export function SandboxAuthHeaders({ token, setToken, selectedItem, className = 
                     }}
                 >
                     Gunakan Token Asli
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setToken('invalid_token_sample_123')}>
+                </EvaButton>
+                <EvaButton type="button" variant="monolith" size="sm" className="h-7 text-xs" onClick={() => setToken('invalid_token_sample_123')}>
                     Tes Token Salah (401)
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setToken('')}>
+                </EvaButton>
+                <EvaButton type="button" variant="monolith" size="sm" className="h-7 text-xs" onClick={() => setToken('')}>
                     Kosongkan Token (401)
-                </Button>
+                </EvaButton>
             </div>
         </div>
     );

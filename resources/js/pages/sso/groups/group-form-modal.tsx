@@ -3,10 +3,10 @@ import { useForm } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { store, update } from '@/actions/App/Http/Controllers/SsoGroupController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
@@ -73,20 +73,20 @@ export function GroupFormModal({ open, onOpenChange, editingGroup, applications 
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle className="uppercase">{editingGroup ? 'Edit Group' : 'Add Group'}</DialogTitle>
-                    <DialogDescription>
+        <EvaDialog open={open} onOpenChange={onOpenChange}>
+            <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                <EvaDialogHeader>
+                    <EvaDialogTitle>{editingGroup ? 'Edit Group' : 'Add Group'}</EvaDialogTitle>
+                    <EvaDialogDescription>
                         {editingGroup ? 'Update group name and the application roles granted to its members.' : 'Create a new SSO group and choose the application roles granted to its members.'}
-                    </DialogDescription>
-                </DialogHeader>
+                    </EvaDialogDescription>
+                </EvaDialogHeader>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2">
                     {editingGroup && (
                         <div className="grid items-start gap-2 sm:grid-cols-[180px_1fr] sm:items-center">
                             <Label htmlFor="group-id">Id</Label>
-                            <Input id="group-id" value={editingGroup.uuid} disabled className="font-mono" />
+                            <EvaInput id="group-id" value={editingGroup.uuid} disabled className="font-mono" />
                         </div>
                     )}
 
@@ -95,7 +95,7 @@ export function GroupFormModal({ open, onOpenChange, editingGroup, applications 
                             Name <span className="text-destructive">*</span>
                         </Label>
                         <div className="flex flex-col gap-1">
-                            <Input
+                            <EvaInput
                                 id="group-name"
                                 value={form.data.name}
                                 onChange={(e) => form.setData('name', e.target.value)}
@@ -121,7 +121,7 @@ export function GroupFormModal({ open, onOpenChange, editingGroup, applications 
                                         <div className="flex flex-col gap-2">
                                             {app.roles.map((role) => (
                                                 <label key={role.id} className="flex cursor-pointer items-center gap-2.5 text-sm">
-                                                    <Checkbox checked={form.data.role_ids.includes(role.id)} onCheckedChange={() => toggleRoleId(role.id)} />
+                                                    <EvaCheckbox checked={form.data.role_ids.includes(role.id)} onCheckedChange={() => toggleRoleId(role.id)} />
                                                     <span>{role.name}</span>
                                                 </label>
                                             ))}
@@ -132,17 +132,15 @@ export function GroupFormModal({ open, onOpenChange, editingGroup, applications 
                         )}
                     </div>
 
-                    <DialogFooter className="pt-2">
-                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                            Cancel
-                        </Button>
-                        <Button type="submit" disabled={form.processing}>
+                    <EvaDialogFooter className="pt-2">
+                        <EvaButton onClick={() => onOpenChange(false)}>Cancel</EvaButton>
+                        <EvaButton type="submit" variant="primary" sfx="confirm" disabled={form.processing}>
                             {form.processing && <Spinner data-icon="inline-start" />}
                             Submit
-                        </Button>
-                    </DialogFooter>
+                        </EvaButton>
+                    </EvaDialogFooter>
                 </form>
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

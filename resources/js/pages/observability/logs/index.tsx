@@ -1,34 +1,19 @@
-import { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Pagination } from '@/components/pagination';
+import { EyeIcon, FileTextIcon, GlobeIcon, RefreshCwIcon, RotateCcwIcon, SearchIcon, ShieldCheckIcon, Trash2Icon, XIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
+import { playSfx } from '@/components/evangelion/sfx';
+import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
+import { Pagination } from '@/components/pagination';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { EvaSwitch } from '@/components/evangelion/switch';
+import { Label } from '@/components/ui/label';
+import type { PaginatedData, UrlAccessLog } from '@/types';
 import { LogEntryModal, LogLevelBadge } from './log-entry-modal';
 import type { SystemLogEntry } from './log-entry-modal';
-import type { PaginatedData, UrlAccessLog } from '@/types';
-import {
-    AlertCircleIcon,
-    AlertTriangleIcon,
-    EyeIcon,
-    FileTextIcon,
-    GlobeIcon,
-    InfoIcon,
-    RefreshCwIcon,
-    RotateCcwIcon,
-    ScrollTextIcon,
-    SearchIcon,
-    ShieldCheckIcon,
-    Trash2Icon,
-    XIcon,
-} from 'lucide-react';
 
 type LogFileMeta = {
     name: string;
@@ -129,6 +114,7 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
     }
 
     function handleTabChange(nextTab: string) {
+        playSfx('select');
         setSearch('');
         router.get(
             index().url,
@@ -145,6 +131,7 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
             return;
         }
 
+        playSfx('alert');
         router.post(
             clear().url,
             { file: selectedFile },
@@ -164,266 +151,260 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
 
             <LogEntryModal entry={selectedEntry} onClose={() => setSelectedEntry(null)} />
 
-            <div className="flex flex-1 flex-col gap-6 p-6">
+            <div className="flex flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                <ScrollTextIcon className="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-tight">System & Event Logs</h1>
-                                <p className="text-sm text-muted-foreground">Captures application events, levels (error, warning, info, debug), timestamps, context, and stack traces.</p>
-                            </div>
+                <div className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="EVENT STREAM" labelJp="記録監視" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                OBSERVABILITY // LOGS
+                            </span>
                         </div>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            System &amp; Event Logs
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Captures application events, levels (error, warning, info, debug), timestamps, context, and stack traces.
+                        </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium">
-                            <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
-                            <span>Live Poll (5s)</span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <label
+                            className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-xs font-medium"
+                            style={{
+                                border: '1px solid var(--eu-border)',
+                                background: 'var(--eu-surface-2)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            <EvaSwitch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                            <span>LIVE POLL (5S)</span>
                         </label>
-                        <Button variant="outline" size="sm" onClick={() => router.reload({ preserveUrl: true })}>
-                            <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5" />
+                        <button
+                            type="button"
+                            className="eu-btn"
+                            onClick={() => {
+                                playSfx('click');
+                                router.reload({ preserveUrl: true });
+                            }}
+                        >
+                            <RefreshCwIcon className="size-3.5" />
                             Refresh
-                        </Button>
+                        </button>
                         {tab === 'system' && selectedFile && (
-                            <Button variant="destructive" size="sm" onClick={handleClearLogFile}>
-                                <Trash2Icon className="mr-1.5 h-3.5 w-3.5" />
+                            <button type="button" className="eu-btn" data-variant="emergency" onClick={handleClearLogFile}>
+                                <Trash2Icon className="size-3.5" />
                                 Clear File
-                            </Button>
+                            </button>
                         )}
                     </div>
                 </div>
 
                 <Tabs value={tab} onValueChange={handleTabChange}>
                     <TabsList>
-                        <TabsTrigger value="system" className="gap-1.5">
-                            <FileTextIcon className="h-3.5 w-3.5" />
+                        <TabsTab value="system" className="flex items-center gap-1.5">
+                            <FileTextIcon className="size-3.5" />
                             System Logs
-                        </TabsTrigger>
-                        <TabsTrigger value="gateway" className="gap-1.5">
-                            <GlobeIcon className="h-3.5 w-3.5" />
-                            Gateway & API Logs
-                        </TabsTrigger>
-                        <TabsTrigger value="sso" className="gap-1.5">
-                            <ShieldCheckIcon className="h-3.5 w-3.5" />
+                        </TabsTab>
+                        <TabsTab value="gateway" className="flex items-center gap-1.5">
+                            <GlobeIcon className="size-3.5" />
+                            Gateway &amp; API Logs
+                        </TabsTab>
+                        <TabsTab value="sso" className="flex items-center gap-1.5">
+                            <ShieldCheckIcon className="size-3.5" />
                             SSO Auth Logs
-                        </TabsTrigger>
+                        </TabsTab>
                     </TabsList>
 
                     {/* SYSTEM LOGS TAB */}
-                    <TabsContent value="system" className="mt-4 space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardDescription>Total Parsed Entries</CardDescription>
-                                    <CardTitle className="text-2xl font-bold tabular-nums">{summary.total}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-xs text-muted-foreground">{systemLogs?.truncated ? 'Showing latest 2 MB tail' : `File: ${selectedFile}`}</CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardDescription className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
-                                        <AlertCircleIcon className="h-3.5 w-3.5" />
-                                        Errors & Critical
-                                    </CardDescription>
-                                    <CardTitle className="text-2xl font-bold text-rose-600 tabular-nums dark:text-rose-400">{summary.error}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-xs text-muted-foreground">error, critical, alert, emergency</CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardDescription className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                                        <AlertTriangleIcon className="h-3.5 w-3.5" />
-                                        Warnings
-                                    </CardDescription>
-                                    <CardTitle className="text-2xl font-bold text-amber-600 tabular-nums dark:text-amber-400">{summary.warning}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-xs text-muted-foreground">Non-fatal anomalies & notices</CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardDescription className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
-                                        <InfoIcon className="h-3.5 w-3.5" />
-                                        Info & Debug
-                                    </CardDescription>
-                                    <CardTitle className="text-2xl font-bold text-sky-600 tabular-nums dark:text-sky-400">{summary.info + summary.debug}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-xs text-muted-foreground">
-                                    Info: {summary.info} · Debug: {summary.debug}
-                                </CardContent>
-                            </Card>
+                    <TabsPanel value="system" className="space-y-4">
+                        <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <EvaStatTile
+                                label="TOTAL PARSED"
+                                labelJp="総件数"
+                                value={summary.total}
+                                unit="ENTRIES"
+                                caption={systemLogs?.truncated ? 'Showing latest 2 MB tail' : `File: ${selectedFile}`}
+                                tone="default"
+                            />
+                            <EvaStatTile
+                                label="ERRORS & CRITICAL"
+                                labelJp="異常"
+                                value={summary.error}
+                                unit="ERR"
+                                caption="error, critical, alert, emergency"
+                                tone={summary.error > 0 ? 'alert' : 'default'}
+                            />
+                            <EvaStatTile label="WARNINGS" labelJp="警告" value={summary.warning} unit="WARN" caption="Non-fatal anomalies & notices" tone={summary.warning > 0 ? 'warn' : 'default'} />
+                            <EvaStatTile label="INFO & DEBUG" labelJp="情報" value={summary.info + summary.debug} unit="LOG" caption={`Info: ${summary.info} · Debug: ${summary.debug}`} tone="ok" />
                         </div>
 
                         {/* Filters */}
-                        <Card className="py-4">
-                            <CardContent className="space-y-4">
-                                {/* Quick Level Pills */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                        {[
-                                            { key: 'all', label: 'All', count: summary.total },
-                                            { key: 'error', label: 'Error', count: summary.error },
-                                            { key: 'warning', label: 'Warning', count: summary.warning },
-                                            { key: 'info', label: 'Info', count: summary.info },
-                                            { key: 'debug', label: 'Debug', count: summary.debug },
-                                        ].map((item) => {
-                                            const active = level === item.key;
+                        <div className="space-y-4 p-4" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            {/* Quick Level Pills */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pb-3" style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    {[
+                                        { key: 'all', label: 'All', count: summary.total },
+                                        { key: 'error', label: 'Error', count: summary.error },
+                                        { key: 'warning', label: 'Warning', count: summary.warning },
+                                        { key: 'info', label: 'Info', count: summary.info },
+                                        { key: 'debug', label: 'Debug', count: summary.debug },
+                                    ].map((item) => {
+                                        const active = level === item.key;
 
-                                            return (
-                                                <button
-                                                    key={item.key}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setLevel(item.key);
-                                                        navigateWithParams({ level: item.key === 'all' ? undefined : item.key, page: 1 });
-                                                    }}
-                                                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                                                        active
-                                                            ? 'border-primary bg-primary text-primary-foreground'
-                                                            : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-                                                    }`}
-                                                >
-                                                    <span>{item.label}</span>
-                                                    <span className={`rounded px-1 font-mono text-[10px] ${active ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-muted text-foreground'}`}>
-                                                        {item.count}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    {(level !== 'all' || search !== '') && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 px-2 text-xs text-muted-foreground"
-                                            onClick={() => {
-                                                setLevel('all');
-                                                setSearch('');
-                                                navigateWithParams({ level: undefined, search: undefined, page: 1 });
-                                            }}
-                                        >
-                                            <RotateCcwIcon className="mr-1 h-3 w-3" />
-                                            Reset Filter
-                                        </Button>
-                                    )}
+                                        return (
+                                            <button
+                                                key={item.key}
+                                                type="button"
+                                                className="eu-btn"
+                                                data-variant={active ? 'primary' : undefined}
+                                                style={{ padding: '4px 10px', fontSize: '11px' }}
+                                                onClick={() => {
+                                                    playSfx('select');
+                                                    setLevel(item.key);
+                                                    navigateWithParams({ level: item.key === 'all' ? undefined : item.key, page: 1 });
+                                                }}
+                                            >
+                                                <span>{item.label}</span>
+                                                <span style={{ fontFamily: 'var(--eva-mono), monospace', opacity: 0.8 }}>({item.count})</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
 
-                                {/* Form Controls Grid */}
-                                <form
-                                    onSubmit={(e) => {
-                                        e.preventDefault();
-                                        navigateWithParams({ page: 1 });
-                                    }}
-                                    className="grid gap-3 md:grid-cols-12 md:items-end"
-                                >
-                                    <div className="min-w-0 space-y-1.5 md:col-span-3">
-                                        <Label htmlFor="log-file-select" className="text-xs text-muted-foreground">
-                                            Log File
-                                        </Label>
-                                        <Select
-                                            value={selectedFile}
-                                            onValueChange={(value) => {
-                                                navigateWithParams({ file: value, page: 1 });
-                                            }}
-                                        >
-                                            <SelectTrigger id="log-file-select" className="w-full">
-                                                <SelectValue placeholder="Pilih file log" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {files.map((file) => (
-                                                    <SelectItem key={file.name} value={file.name}>
-                                                        {file.name} ({file.size_human})
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                                {(level !== 'all' || search !== '') && (
+                                    <button
+                                        type="button"
+                                        className="eu-btn"
+                                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                                        onClick={() => {
+                                            setLevel('all');
+                                            setSearch('');
+                                            navigateWithParams({ level: undefined, search: undefined, page: 1 });
+                                        }}
+                                    >
+                                        <RotateCcwIcon className="size-3" />
+                                        Reset Filter
+                                    </button>
+                                )}
+                            </div>
 
-                                    <div className="min-w-0 space-y-1.5 md:col-span-2">
-                                        <Label htmlFor="log-level-select" className="text-xs text-muted-foreground">
-                                            Level
-                                        </Label>
-                                        <Select
-                                            value={level}
-                                            onValueChange={(value) => {
-                                                setLevel(value);
-                                                navigateWithParams({ level: value === 'all' ? undefined : value, page: 1 });
-                                            }}
-                                        >
-                                            <SelectTrigger id="log-level-select" className="w-full">
-                                                <SelectValue placeholder="Semua Level" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Semua Level</SelectItem>
-                                                <SelectItem value="error">Error / Critical</SelectItem>
-                                                <SelectItem value="warning">Warning</SelectItem>
-                                                <SelectItem value="info">Info / Notice</SelectItem>
-                                                <SelectItem value="debug">Debug</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                            {/* Form Controls Grid */}
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    navigateWithParams({ page: 1 });
+                                }}
+                                className="grid gap-3 md:grid-cols-12 md:items-end"
+                            >
+                                <div className="min-w-0 space-y-1.5 md:col-span-3">
+                                    <Label htmlFor="log-file-select" className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                        Log File
+                                    </Label>
+                                    <EvaSelect
+                                        value={selectedFile}
+                                        onValueChange={(value) => {
+                                            navigateWithParams({ file: value, page: 1 });
+                                        }}
+                                    >
+                                        <EvaSelectTrigger id="log-file-select" className="w-full">
+                                            <EvaSelectValue placeholder="Pilih file log" />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            {files.map((file) => (
+                                                <EvaSelectItem key={file.name} value={file.name}>
+                                                    {file.name} ({file.size_human})
+                                                </EvaSelectItem>
+                                            ))}
+                                        </EvaSelectContent>
+                                    </EvaSelect>
+                                </div>
 
-                                    <div className="mb-1.5 min-w-0 space-y-1.5 md:col-span-5">
-                                        <Label htmlFor="log-search-input" className="text-xs text-muted-foreground">
-                                            Search Message, Context, or Stack Trace
-                                        </Label>
-                                        <div className="relative">
-                                            <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                            <Input
-                                                id="log-search-input"
-                                                value={search}
-                                                onChange={(e) => setSearch(e.target.value)}
-                                                placeholder="Cari pesan log, stack trace, atau context..."
-                                                className="pr-8 pl-9"
-                                            />
-                                            {search !== '' && (
-                                                <button
-                                                    type="button"
-                                                    aria-label="Clear search"
-                                                    onClick={() => {
-                                                        setSearch('');
-                                                        navigateWithParams({ search: undefined, page: 1 });
-                                                    }}
-                                                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                                                >
-                                                    <XIcon className="h-3.5 w-3.5" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
+                                <div className="min-w-0 space-y-1.5 md:col-span-2">
+                                    <Label htmlFor="log-level-select" className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                        Level
+                                    </Label>
+                                    <EvaSelect
+                                        value={level}
+                                        onValueChange={(value) => {
+                                            setLevel(value);
+                                            navigateWithParams({ level: value === 'all' ? undefined : value, page: 1 });
+                                        }}
+                                    >
+                                        <EvaSelectTrigger id="log-level-select" className="w-full">
+                                            <EvaSelectValue placeholder="Semua Level" />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            <EvaSelectItem value="all">Semua Level</EvaSelectItem>
+                                            <EvaSelectItem value="error">Error / Critical</EvaSelectItem>
+                                            <EvaSelectItem value="warning">Warning</EvaSelectItem>
+                                            <EvaSelectItem value="info">Info / Notice</EvaSelectItem>
+                                            <EvaSelectItem value="debug">Debug</EvaSelectItem>
+                                        </EvaSelectContent>
+                                    </EvaSelect>
+                                </div>
 
-                                    <div className="mb-1.5 flex items-center gap-2 md:col-span-2">
-                                        <Button type="submit" className="flex-1">
-                                            <SearchIcon className="mr-1.5 h-3.5 w-3.5" />
-                                            Filter
-                                        </Button>
+                                <div className="min-w-0 space-y-1.5 md:col-span-5">
+                                    <Label htmlFor="log-search-input" className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                        Search Message, Context, or Stack Trace
+                                    </Label>
+                                    <div className="relative">
+                                        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                                        <input
+                                            id="log-search-input"
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                            placeholder="Cari pesan log, stack trace, atau context..."
+                                            className="eu-input h-9 w-full pr-8 pl-9 text-xs"
+                                        />
+                                        {search !== '' && (
+                                            <button
+                                                type="button"
+                                                aria-label="Clear search"
+                                                onClick={() => {
+                                                    setSearch('');
+                                                    navigateWithParams({ search: undefined, page: 1 });
+                                                }}
+                                                className="absolute top-1/2 right-2.5 -translate-y-1/2"
+                                                style={{ color: 'var(--eu-muted)' }}
+                                            >
+                                                <XIcon className="size-3.5" />
+                                            </button>
+                                        )}
                                     </div>
-                                </form>
-                            </CardContent>
-                        </Card>
+                                </div>
+
+                                <div className="flex items-center gap-2 md:col-span-2">
+                                    <button type="submit" className="eu-btn w-full justify-center" data-variant="primary">
+                                        <SearchIcon className="size-3.5" />
+                                        Filter
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
 
                         {/* Logs Table */}
-                        <Card className="overflow-hidden">
+                        <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                             <div tabIndex={0} role="region" aria-label="System log entries table" className="max-h-[620px] overflow-auto">
                                 <table className="w-full border-collapse text-left text-sm">
-                                    <thead className="sticky top-0 z-10 border-b bg-muted/95 backdrop-blur">
-                                        <tr className="text-xs font-semibold text-muted-foreground">
+                                    <thead
+                                        className="sticky top-0 z-10 font-mono text-xs tracking-wider uppercase"
+                                        style={{ borderBottom: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)', color: 'var(--eu-muted)' }}
+                                    >
+                                        <tr>
                                             <th className="w-44 px-4 py-3">Timestamp</th>
                                             <th className="w-28 px-4 py-3">Level</th>
-                                            <th className="px-4 py-3">Message & Details</th>
+                                            <th className="px-4 py-3">Message &amp; Details</th>
                                             <th className="w-28 px-4 py-3 text-right">Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y">
+                                    <tbody>
                                         {systemLogs && systemLogs.entries.length > 0 ? (
                                             systemLogs.entries.map((entry) => (
-                                                <tr key={entry.id} className="transition-colors hover:bg-muted/40">
-                                                    <td className="px-4 py-3 align-top font-mono text-xs whitespace-nowrap text-muted-foreground">
+                                                <tr key={entry.id} style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                                                    <td className="px-4 py-3 align-top text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
                                                         <div>{entry.timestamp}</div>
                                                         <div className="mt-0.5 text-[10px] opacity-75">{entry.environment}</div>
                                                     </td>
@@ -431,31 +412,41 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                                         <LogLevelBadge level={entry.level} />
                                                     </td>
                                                     <td className="max-w-xl px-4 py-3 align-top">
-                                                        <p className="line-clamp-2 font-mono text-xs break-all text-foreground">{entry.message}</p>
+                                                        <p className="line-clamp-2 text-xs break-all" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-ink)' }}>
+                                                            {entry.message}
+                                                        </p>
                                                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                                                             {entry.has_stack_trace && (
-                                                                <Badge variant="outline" className="border-rose-500/20 bg-rose-500/5 text-[10px] text-rose-600 dark:text-rose-400">
+                                                                <span className="eu-badge" data-variant="emergency">
                                                                     Stack Trace
-                                                                </Badge>
+                                                                </span>
                                                             )}
                                                             {entry.context && (
-                                                                <Badge variant="outline" className="text-[10px]">
+                                                                <span className="eu-badge" data-variant="blue">
                                                                     JSON Context
-                                                                </Badge>
+                                                                </span>
                                                             )}
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3 text-right align-top">
-                                                        <Button variant="ghost" size="sm" onClick={() => setSelectedEntry(entry)}>
-                                                            <EyeIcon className="mr-1 h-3.5 w-3.5" />
+                                                        <button
+                                                            type="button"
+                                                            className="eu-btn"
+                                                            style={{ padding: '4px 10px', fontSize: '11px' }}
+                                                            onClick={() => {
+                                                                playSfx('click');
+                                                                setSelectedEntry(entry);
+                                                            }}
+                                                        >
+                                                            <EyeIcon className="size-3.5" />
                                                             Detail
-                                                        </Button>
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={4} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                                <td colSpan={4} className="px-4 py-12 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
                                                     Tidak ada log entry yang cocok dengan filter saat ini.
                                                 </td>
                                             </tr>
@@ -465,118 +456,139 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                             </div>
 
                             {systemLogs && systemLogs.meta.last_page > 1 && (
-                                <div className="flex flex-col items-center justify-between gap-2 border-t bg-muted/20 px-4 py-3 sm:flex-row">
-                                    <div className="text-xs text-muted-foreground">
+                                <div
+                                    className="flex flex-col items-center justify-between gap-2 px-4 py-3 sm:flex-row"
+                                    style={{ borderTop: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}
+                                >
+                                    <div className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
                                         Menampilkan {systemLogs.meta.from} - {systemLogs.meta.to} dari {systemLogs.meta.total} entries
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Button variant="outline" size="sm" disabled={systemLogs.meta.current_page <= 1} onClick={() => navigateWithParams({ page: systemLogs.meta.current_page - 1 })}>
+                                        <button
+                                            type="button"
+                                            className="eu-btn"
+                                            style={{ padding: '4px 10px', fontSize: '11px' }}
+                                            disabled={systemLogs.meta.current_page <= 1}
+                                            onClick={() => navigateWithParams({ page: systemLogs.meta.current_page - 1 })}
+                                        >
                                             Previous
-                                        </Button>
-                                        <span className="text-xs font-medium">
+                                        </button>
+                                        <span className="text-xs font-medium" style={{ fontFamily: 'var(--eva-mono), monospace' }}>
                                             Page {systemLogs.meta.current_page} / {systemLogs.meta.last_page}
                                         </span>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
+                                        <button
+                                            type="button"
+                                            className="eu-btn"
+                                            style={{ padding: '4px 10px', fontSize: '11px' }}
                                             disabled={systemLogs.meta.current_page >= systemLogs.meta.last_page}
                                             onClick={() => navigateWithParams({ page: systemLogs.meta.current_page + 1 })}
                                         >
                                             Next
-                                        </Button>
+                                        </button>
                                     </div>
                                 </div>
                             )}
-                        </Card>
-                    </TabsContent>
+                        </div>
+                    </TabsPanel>
 
                     {/* GATEWAY & API LOGS TAB */}
-                    <TabsContent value="gateway" className="mt-4 space-y-4">
-                        <Card>
-                            <CardContent className="pt-6">
-                                <form
-                                    onSubmit={(e) => {
-                                        e.preventDefault();
-                                        navigateWithParams({ tab: 'gateway', page: 1 });
-                                    }}
-                                    className="flex flex-col gap-3 md:flex-row md:items-center"
-                                >
-                                    <div className="w-full md:w-44">
-                                        <Select
-                                            value={status}
-                                            onValueChange={(value) => {
-                                                setStatus(value);
-                                                navigateWithParams({ tab: 'gateway', status: value === 'all' ? undefined : value, page: 1 });
-                                            }}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Semua Status</SelectItem>
-                                                <SelectItem value="success">2xx Success</SelectItem>
-                                                <SelectItem value="error">4xx / 5xx Errors</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                    <TabsPanel value="gateway" className="space-y-4">
+                        <div className="p-4" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    navigateWithParams({ tab: 'gateway', page: 1 });
+                                }}
+                                className="flex flex-col gap-3 md:flex-row md:items-center"
+                            >
+                                <div className="w-full md:w-44">
+                                    <EvaSelect
+                                        value={status}
+                                        onValueChange={(value) => {
+                                            setStatus(value);
+                                            navigateWithParams({ tab: 'gateway', status: value === 'all' ? undefined : value, page: 1 });
+                                        }}
+                                    >
+                                        <EvaSelectTrigger>
+                                            <EvaSelectValue placeholder="Status" />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            <EvaSelectItem value="all">Semua Status</EvaSelectItem>
+                                            <EvaSelectItem value="success">2xx Success</EvaSelectItem>
+                                            <EvaSelectItem value="error">4xx / 5xx Errors</EvaSelectItem>
+                                        </EvaSelectContent>
+                                    </EvaSelect>
+                                </div>
 
-                                    <div className="relative flex-1">
-                                        <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari path, short URL, IP, atau failure reason..." className="pl-9" />
-                                    </div>
+                                <div className="relative flex-1">
+                                    <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                                    <input
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                        placeholder="Cari path, short URL, IP, atau failure reason..."
+                                        className="eu-input h-9 w-full pr-3 pl-9 text-xs"
+                                    />
+                                </div>
 
-                                    <Button type="submit" size="sm">
-                                        Filter
-                                    </Button>
-                                </form>
-                            </CardContent>
-                        </Card>
+                                <button type="submit" className="eu-btn" data-variant="primary">
+                                    Filter
+                                </button>
+                            </form>
+                        </div>
 
-                        <Card className="overflow-hidden">
+                        <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                             <div tabIndex={0} role="region" aria-label="Gateway access logs table" className="max-h-[600px] overflow-auto">
                                 <table className="w-full border-collapse text-left text-sm">
-                                    <thead className="sticky top-0 z-10 border-b bg-muted/95 backdrop-blur">
-                                        <tr className="text-xs font-semibold text-muted-foreground">
+                                    <thead
+                                        className="sticky top-0 z-10 font-mono text-xs tracking-wider uppercase"
+                                        style={{ borderBottom: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)', color: 'var(--eu-muted)' }}
+                                    >
+                                        <tr>
                                             <th className="px-4 py-3">Accessed At</th>
-                                            <th className="px-4 py-3">Method & Path</th>
+                                            <th className="px-4 py-3">Method &amp; Path</th>
                                             <th className="px-4 py-3">Status</th>
                                             <th className="px-4 py-3">Duration</th>
                                             <th className="px-4 py-3">Client IP</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y">
+                                    <tbody>
                                         {gatewayLogs && gatewayLogs.data.length > 0 ? (
                                             gatewayLogs.data.map((log) => (
-                                                <tr key={log.id} className="hover:bg-muted/40">
-                                                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">{log.accessed_at}</td>
+                                                <tr key={log.id} style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                                                    <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                        {log.accessed_at}
+                                                    </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-2">
-                                                            <Badge variant="outline" className="font-mono text-[10px] font-bold">
+                                                            <span className="eu-badge" data-variant="blue">
                                                                 {log.http_method}
-                                                            </Badge>
-                                                            <span className="font-mono text-xs text-foreground">/{log.request_path}</span>
+                                                            </span>
+                                                            <span className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-ink)' }}>
+                                                                /{log.request_path}
+                                                            </span>
                                                         </div>
-                                                        {log.failure_reason && <div className="mt-1 font-mono text-[11px] text-rose-600 dark:text-rose-400">Reason: {log.failure_reason}</div>}
+                                                        {log.failure_reason && (
+                                                            <div className="mt-1 text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-alert)' }}>
+                                                                Reason: {log.failure_reason}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <Badge
-                                                            variant="outline"
-                                                            className={
-                                                                log.response_status && log.response_status >= 400
-                                                                    ? 'border-rose-500/30 bg-rose-500/10 font-mono text-xs text-rose-600 dark:text-rose-400'
-                                                                    : 'border-emerald-500/30 bg-emerald-500/10 font-mono text-xs text-emerald-600 dark:text-emerald-400'
-                                                            }
-                                                        >
+                                                        <span className="eu-badge" data-variant={log.response_status && log.response_status >= 400 ? 'emergency' : 'mint'}>
                                                             {log.response_status ?? '-'}
-                                                        </Badge>
+                                                        </span>
                                                     </td>
-                                                    <td className="px-4 py-3 font-mono text-xs">{log.duration_ms !== null ? `${log.duration_ms} ms` : '-'}</td>
-                                                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{log.ip_address ?? '-'}</td>
+                                                    <td className="px-4 py-3 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace' }}>
+                                                        {log.duration_ms !== null ? `${log.duration_ms} ms` : '-'}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                        {log.ip_address ?? '-'}
+                                                    </td>
                                                 </tr>
                                             ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={5} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                                <td colSpan={5} className="px-4 py-12 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
                                                     Belum ada log gateway / API yang tercatat.
                                                 </td>
                                             </tr>
@@ -584,57 +596,60 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                     </tbody>
                                 </table>
                             </div>
-                            <Pagination data={gatewayLogs} itemName="gateway logs" />
-                        </Card>
-                    </TabsContent>
+                            <div className="p-4" style={{ borderTop: '1px solid var(--eu-border-soft)' }}>
+                                <Pagination data={gatewayLogs} itemName="gateway logs" />
+                            </div>
+                        </div>
+                    </TabsPanel>
 
                     {/* SSO AUTH LOGS TAB */}
-                    <TabsContent value="sso" className="mt-4 space-y-4">
-                        <Card>
-                            <CardContent className="pt-6">
-                                <form
-                                    onSubmit={(e) => {
-                                        e.preventDefault();
-                                        navigateWithParams({ tab: 'sso', page: 1 });
-                                    }}
-                                    className="flex flex-col gap-3 md:flex-row md:items-center"
-                                >
-                                    <div className="w-full md:w-44">
-                                        <Select
-                                            value={status}
-                                            onValueChange={(value) => {
-                                                setStatus(value);
-                                                navigateWithParams({ tab: 'sso', status: value === 'all' ? undefined : value, page: 1 });
-                                            }}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Status" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Semua Status</SelectItem>
-                                                <SelectItem value="SUCCESS">SUCCESS</SelectItem>
-                                                <SelectItem value="FAILURE">FAILURE</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
+                    <TabsPanel value="sso" className="space-y-4">
+                        <div className="p-4" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    navigateWithParams({ tab: 'sso', page: 1 });
+                                }}
+                                className="flex flex-col gap-3 md:flex-row md:items-center"
+                            >
+                                <div className="w-full md:w-44">
+                                    <EvaSelect
+                                        value={status}
+                                        onValueChange={(value) => {
+                                            setStatus(value);
+                                            navigateWithParams({ tab: 'sso', status: value === 'all' ? undefined : value, page: 1 });
+                                        }}
+                                    >
+                                        <EvaSelectTrigger>
+                                            <EvaSelectValue placeholder="Status" />
+                                        </EvaSelectTrigger>
+                                        <EvaSelectContent>
+                                            <EvaSelectItem value="all">Semua Status</EvaSelectItem>
+                                            <EvaSelectItem value="SUCCESS">SUCCESS</EvaSelectItem>
+                                            <EvaSelectItem value="FAILURE">FAILURE</EvaSelectItem>
+                                        </EvaSelectContent>
+                                    </EvaSelect>
+                                </div>
 
-                                    <div className="relative flex-1">
-                                        <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari aplikasi SSO atau IP..." className="pl-9" />
-                                    </div>
+                                <div className="relative flex-1">
+                                    <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                                    <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari aplikasi SSO atau IP..." className="eu-input h-9 w-full pr-3 pl-9 text-xs" />
+                                </div>
 
-                                    <Button type="submit" size="sm">
-                                        Filter
-                                    </Button>
-                                </form>
-                            </CardContent>
-                        </Card>
+                                <button type="submit" className="eu-btn" data-variant="primary">
+                                    Filter
+                                </button>
+                            </form>
+                        </div>
 
-                        <Card className="overflow-hidden">
+                        <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                             <div tabIndex={0} role="region" aria-label="SSO authentication logs table" className="max-h-[600px] overflow-auto">
                                 <table className="w-full border-collapse text-left text-sm">
-                                    <thead className="sticky top-0 z-10 border-b bg-muted/95 backdrop-blur">
-                                        <tr className="text-xs font-semibold text-muted-foreground">
+                                    <thead
+                                        className="sticky top-0 z-10 font-mono text-xs tracking-wider uppercase"
+                                        style={{ borderBottom: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)', color: 'var(--eu-muted)' }}
+                                    >
+                                        <tr>
                                             <th className="px-4 py-3">Timestamp</th>
                                             <th className="px-4 py-3">Application</th>
                                             <th className="px-4 py-3">User</th>
@@ -642,40 +657,39 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                             <th className="px-4 py-3">IP Address</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y">
+                                    <tbody>
                                         {ssoLogs && ssoLogs.data.length > 0 ? (
                                             ssoLogs.data.map((log) => (
-                                                <tr key={log.id} className="hover:bg-muted/40">
-                                                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">{log.created_at}</td>
+                                                <tr key={log.id} style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                                                    <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                        {log.created_at}
+                                                    </td>
                                                     <td className="px-4 py-3 font-medium">{log.oauth_client?.name ?? log.application_name ?? 'Single Sign-On'}</td>
                                                     <td className="px-4 py-3 text-xs">
                                                         {log.user ? (
                                                             <div>
-                                                                <div className="font-medium text-foreground">{log.user.name}</div>
-                                                                <div className="text-muted-foreground">{log.user.email}</div>
+                                                                <div className="font-medium" style={{ color: 'var(--eu-ink)' }}>
+                                                                    {log.user.name}
+                                                                </div>
+                                                                <div style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>{log.user.email}</div>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-muted-foreground">Unknown user</span>
+                                                            <span style={{ color: 'var(--eu-muted)' }}>Unknown user</span>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <Badge
-                                                            variant="outline"
-                                                            className={
-                                                                log.status === 'SUCCESS'
-                                                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-600 dark:text-emerald-400'
-                                                                    : 'border-rose-500/30 bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400'
-                                                            }
-                                                        >
+                                                        <span className="eu-badge" data-variant={log.status === 'SUCCESS' ? 'mint' : 'emergency'}>
                                                             {log.status}
-                                                        </Badge>
+                                                        </span>
                                                     </td>
-                                                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{log.ip_address ?? '-'}</td>
+                                                    <td className="px-4 py-3 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                        {log.ip_address ?? '-'}
+                                                    </td>
                                                 </tr>
                                             ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={5} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                                <td colSpan={5} className="px-4 py-12 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
                                                     Belum ada log autentikasi SSO.
                                                 </td>
                                             </tr>
@@ -683,9 +697,11 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
                                     </tbody>
                                 </table>
                             </div>
-                            <Pagination data={ssoLogs} itemName="SSO logs" />
-                        </Card>
-                    </TabsContent>
+                            <div className="p-4" style={{ borderTop: '1px solid var(--eu-border-soft)' }}>
+                                <Pagination data={ssoLogs} itemName="SSO logs" />
+                            </div>
+                        </div>
+                    </TabsPanel>
                 </Tabs>
             </div>
         </>

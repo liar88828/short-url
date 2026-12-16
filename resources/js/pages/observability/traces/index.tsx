@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { CopyButton } from '@/components/copy-button';
-import { Pagination } from '@/components/pagination';
+import { DatabaseIcon, GlobeIcon, LayersIcon, RefreshCwIcon, SearchIcon, Trash2Icon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
+import { CopyButton } from '@/components/copy-button';
+import { playSfx } from '@/components/evangelion/sfx';
+import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { Pagination } from '@/components/pagination';
+import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { EvaSwitch } from '@/components/evangelion/switch';
+import type { PaginatedData } from '@/types';
 import { TraceWaterfallModal } from './trace-waterfall-modal';
 import type { RequestTraceRow } from './trace-waterfall-modal';
-import type { PaginatedData } from '@/types';
-import { DatabaseIcon, GitForkIcon, GlobeIcon, LayersIcon, RefreshCwIcon, SearchIcon, Trash2Icon } from 'lucide-react';
 
 type TracesSummary = {
     total_traces: number;
@@ -77,6 +76,7 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
             return;
         }
 
+        playSfx('alert');
         router.delete(clear().url, {
             preserveScroll: true,
             onSuccess: () => toast.success('Semua trace berhasil dihapus.'),
@@ -90,163 +90,191 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
 
             <TraceWaterfallModal traceId={selectedTraceId} onClose={() => setSelectedTraceId(null)} />
 
-            <div className="flex flex-1 flex-col gap-6 p-6">
+            <div className="flex flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <GitForkIcon className="h-5 w-5" />
+                <div className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="SPAN WATERFALL" labelJp="分散追跡" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                OBSERVABILITY // TRACES
+                            </span>
                         </div>
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight">Distributed Traces</h1>
-                            <p className="text-sm text-muted-foreground">
-                                Captures request execution paths across middleware, controllers, SQL queries, and upstream HTTP calls to pinpoint bottlenecks.
-                            </p>
-                        </div>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            Distributed Traces
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Captures request execution paths across middleware, controllers, SQL queries, and upstream HTTP calls to pinpoint bottlenecks.
+                        </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                        <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-xs font-medium">
-                            <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
-                            <span>Live (5s)</span>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <label
+                            className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-xs font-medium"
+                            style={{
+                                border: '1px solid var(--eu-border)',
+                                background: 'var(--eu-surface-2)',
+                                fontFamily: 'var(--eva-mono), monospace',
+                            }}
+                        >
+                            <EvaSwitch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                            <span>LIVE (5S)</span>
                         </label>
-                        <Button variant="outline" size="sm" onClick={() => router.reload({ preserveUrl: true })}>
-                            <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5" />
+                        <button
+                            type="button"
+                            className="eu-btn"
+                            onClick={() => {
+                                playSfx('click');
+                                router.reload({ preserveUrl: true });
+                            }}
+                        >
+                            <RefreshCwIcon className="size-3.5" />
                             Refresh
-                        </Button>
-                        <Button variant="destructive" size="sm" onClick={handleClearTraces}>
-                            <Trash2Icon className="mr-1.5 h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" className="eu-btn" data-variant="emergency" onClick={handleClearTraces}>
+                            <Trash2Icon className="size-3.5" />
                             Clear Traces
-                        </Button>
+                        </button>
                     </div>
                 </div>
 
                 {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Total Traces</CardDescription>
-                            <CardTitle className="text-2xl font-bold tabular-nums">{summary.total_traces}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">{summary.total_spans} total spans captured</CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Avg Duration</CardDescription>
-                            <CardTitle className="text-2xl font-bold tabular-nums">{summary.avg_duration_ms} ms</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">End-to-end request time</CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>P95 Latency</CardDescription>
-                            <CardTitle className="text-2xl font-bold text-amber-600 tabular-nums dark:text-amber-400">{summary.p95_duration_ms} ms</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">95th percentile response</CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Slow Requests (≥200ms)</CardDescription>
-                            <CardTitle className="text-2xl font-bold text-amber-600 tabular-nums dark:text-amber-400">{summary.slow_traces}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">Potential bottleneck traces</CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Failed Traces</CardDescription>
-                            <CardTitle className="text-2xl font-bold text-rose-600 tabular-nums dark:text-rose-400">{summary.error_traces}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">4xx / 5xx & exceptions</CardContent>
-                    </Card>
+                    <EvaStatTile
+                        label="TOTAL TRACES"
+                        labelJp="総追跡"
+                        value={summary.total_traces}
+                        unit="TRACES"
+                        caption={`${summary.total_spans} total spans captured`}
+                        tone="default"
+                        border={true}
+                    />
+                    <EvaStatTile label="AVG DURATION" labelJp="平均時間" value={summary.avg_duration_ms} unit="MS" caption="End-to-end request time" tone="default" border={true} />
+                    <EvaStatTile
+                        label="P95 LATENCY"
+                        labelJp="95%遅延"
+                        value={summary.p95_duration_ms}
+                        unit="MS"
+                        caption="95th percentile response"
+                        tone={summary.p95_duration_ms >= 200 ? 'warn' : 'default'}
+                        border={true}
+                    />
+                    <EvaStatTile
+                        label="SLOW REQUESTS"
+                        labelJp="遅延超過"
+                        value={summary.slow_traces}
+                        unit="≥200MS"
+                        caption="Potential bottleneck traces"
+                        tone={summary.slow_traces > 0 ? 'warn' : 'ok'}
+                        border={true}
+                    />
+                    <EvaStatTile
+                        label="FAILED TRACES"
+                        labelJp="異常"
+                        value={summary.error_traces}
+                        unit="ERR"
+                        caption="4xx / 5xx & exceptions"
+                        tone={summary.error_traces > 0 ? 'alert' : 'ok'}
+                        border={true}
+                    />
                 </div>
 
                 {/* Filter Toolbar */}
-                <Card>
-                    <CardContent className="pt-6">
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                applyFilters({ page: 1 });
+                <div className="p-4" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            applyFilters({ page: 1 });
+                        }}
+                        className="flex flex-col gap-3 md:flex-row md:items-center"
+                    >
+                        <div className="relative flex-1">
+                            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                            <input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari Trace ID, path, route name, atau error..."
+                                className="eu-input h-9 w-full pr-3 pl-9 text-xs"
+                            />
+                        </div>
+
+                        <EvaSelect
+                            value={service}
+                            onValueChange={(value) => {
+                                playSfx('select');
+                                setService(value);
+                                applyFilters({ service: value === 'all' ? undefined : value, page: 1 });
                             }}
-                            className="flex flex-col gap-3 md:flex-row md:items-center"
                         >
-                            <div className="relative flex-1">
-                                <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari Trace ID, path, route name, atau error..." className="pl-9" />
-                            </div>
+                            <EvaSelectTrigger className="w-full md:w-40">
+                                <EvaSelectValue placeholder="Service" />
+                            </EvaSelectTrigger>
+                            <EvaSelectContent>
+                                <EvaSelectItem value="all">All Services</EvaSelectItem>
+                                <EvaSelectItem value="gateway">gateway</EvaSelectItem>
+                                <EvaSelectItem value="api-v1">api-v1</EvaSelectItem>
+                                <EvaSelectItem value="sso-oauth">sso-oauth</EvaSelectItem>
+                                <EvaSelectItem value="web-app">web-app</EvaSelectItem>
+                            </EvaSelectContent>
+                        </EvaSelect>
 
-                            <Select
-                                value={service}
-                                onValueChange={(value) => {
-                                    setService(value);
-                                    applyFilters({ service: value === 'all' ? undefined : value, page: 1 });
-                                }}
-                            >
-                                <SelectTrigger className="w-full md:w-40">
-                                    <SelectValue placeholder="Service" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Services</SelectItem>
-                                    <SelectItem value="gateway">gateway</SelectItem>
-                                    <SelectItem value="api-v1">api-v1</SelectItem>
-                                    <SelectItem value="sso-oauth">sso-oauth</SelectItem>
-                                    <SelectItem value="web-app">web-app</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <EvaSelect
+                            value={method}
+                            onValueChange={(value) => {
+                                playSfx('select');
+                                setMethod(value);
+                                applyFilters({ method: value === 'all' ? undefined : value, page: 1 });
+                            }}
+                        >
+                            <EvaSelectTrigger className="w-full md:w-32">
+                                <EvaSelectValue placeholder="Method" />
+                            </EvaSelectTrigger>
+                            <EvaSelectContent>
+                                <EvaSelectItem value="all">All Methods</EvaSelectItem>
+                                <EvaSelectItem value="GET">GET</EvaSelectItem>
+                                <EvaSelectItem value="POST">POST</EvaSelectItem>
+                                <EvaSelectItem value="PUT">PUT</EvaSelectItem>
+                                <EvaSelectItem value="PATCH">PATCH</EvaSelectItem>
+                                <EvaSelectItem value="DELETE">DELETE</EvaSelectItem>
+                            </EvaSelectContent>
+                        </EvaSelect>
 
-                            <Select
-                                value={method}
-                                onValueChange={(value) => {
-                                    setMethod(value);
-                                    applyFilters({ method: value === 'all' ? undefined : value, page: 1 });
-                                }}
-                            >
-                                <SelectTrigger className="w-full md:w-32">
-                                    <SelectValue placeholder="Method" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Methods</SelectItem>
-                                    <SelectItem value="GET">GET</SelectItem>
-                                    <SelectItem value="POST">POST</SelectItem>
-                                    <SelectItem value="PUT">PUT</SelectItem>
-                                    <SelectItem value="PATCH">PATCH</SelectItem>
-                                    <SelectItem value="DELETE">DELETE</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <EvaSelect
+                            value={status}
+                            onValueChange={(value) => {
+                                playSfx('select');
+                                setStatus(value);
+                                applyFilters({ status: value === 'all' ? undefined : value, page: 1 });
+                            }}
+                        >
+                            <EvaSelectTrigger className="w-full md:w-40">
+                                <EvaSelectValue placeholder="Filter Status" />
+                            </EvaSelectTrigger>
+                            <EvaSelectContent>
+                                <EvaSelectItem value="all">All Traces</EvaSelectItem>
+                                <EvaSelectItem value="errors">Errors Only</EvaSelectItem>
+                                <EvaSelectItem value="slow">Slow (≥200ms)</EvaSelectItem>
+                                <EvaSelectItem value="2xx">2xx Success</EvaSelectItem>
+                                <EvaSelectItem value="4xx">4xx Client Errors</EvaSelectItem>
+                                <EvaSelectItem value="5xx">5xx Server Errors</EvaSelectItem>
+                            </EvaSelectContent>
+                        </EvaSelect>
 
-                            <Select
-                                value={status}
-                                onValueChange={(value) => {
-                                    setStatus(value);
-                                    applyFilters({ status: value === 'all' ? undefined : value, page: 1 });
-                                }}
-                            >
-                                <SelectTrigger className="w-full md:w-40">
-                                    <SelectValue placeholder="Filter Status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Traces</SelectItem>
-                                    <SelectItem value="errors">Errors Only</SelectItem>
-                                    <SelectItem value="slow">Slow (≥200ms)</SelectItem>
-                                    <SelectItem value="2xx">2xx Success</SelectItem>
-                                    <SelectItem value="4xx">4xx Client Errors</SelectItem>
-                                    <SelectItem value="5xx">5xx Server Errors</SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            <Button type="submit" size="sm">
-                                Filter
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                        <button type="submit" className="eu-btn" data-variant="primary">
+                            Filter
+                        </button>
+                    </form>
+                </div>
 
                 {/* Traces Table */}
-                <Card className="overflow-hidden">
+                <div className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                     <div tabIndex={0} role="region" aria-label="Distributed traces table" className="max-h-[620px] overflow-auto">
                         <table className="w-full border-collapse text-left text-sm">
-                            <thead className="sticky top-0 z-10 border-b bg-muted/95 backdrop-blur">
-                                <tr className="text-xs font-semibold text-muted-foreground">
+                            <thead
+                                className="sticky top-0 z-10 font-mono text-xs tracking-wider uppercase"
+                                style={{ borderBottom: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)', color: 'var(--eu-muted)' }}
+                            >
+                                <tr>
                                     <th className="px-4 py-3">Trace ID</th>
                                     <th className="px-4 py-3">Request / Transaction</th>
                                     <th className="px-4 py-3">Service</th>
@@ -257,72 +285,85 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
                                     <th className="px-4 py-3 text-right">Waterfall</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody>
                                 {traces.data.length > 0 ? (
                                     traces.data.map((trace) => (
-                                        <tr key={trace.id} className="transition-colors hover:bg-muted/40">
-                                            <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
+                                        <tr key={trace.id} style={{ borderBottom: '1px solid var(--eu-border-soft)' }}>
+                                            <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace' }}>
                                                 <div className="flex items-center gap-1">
-                                                    <span className="text-muted-foreground">{trace.trace_id.slice(0, 12)}…</span>
+                                                    <span style={{ color: 'var(--eu-muted)' }}>{trace.trace_id.slice(0, 12)}…</span>
                                                     <CopyButton text={trace.trace_id} label="" className="h-6 px-1.5 text-[10px]" />
                                                 </div>
                                             </td>
                                             <td className="max-w-md px-4 py-3">
                                                 <div className="flex items-center gap-2">
-                                                    <Badge variant="outline" className="font-mono text-[10px] font-bold">
-                                                        {trace.method}
-                                                    </Badge>
-                                                    <span className="truncate font-mono text-xs font-medium text-foreground">{trace.path}</span>
+                                                    <span className="eu-badge">{trace.method}</span>
+                                                    <span className="truncate text-xs font-medium" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-ink)' }}>
+                                                        {trace.path}
+                                                    </span>
                                                 </div>
-                                                {trace.route_name && <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{trace.route_name}</div>}
+                                                {trace.route_name && (
+                                                    <div className="mt-0.5 text-[11px]" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                        {trace.route_name}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <Badge variant="secondary" className="font-mono text-[11px]">
+                                                <span className="eu-badge" data-variant="blue">
                                                     {trace.service_name}
-                                                </Badge>
+                                                </span>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <Badge
-                                                    variant="outline"
-                                                    className={
-                                                        trace.is_error
-                                                            ? 'border-rose-500/30 bg-rose-500/10 font-mono text-xs text-rose-600 dark:text-rose-400'
-                                                            : 'border-emerald-500/30 bg-emerald-500/10 font-mono text-xs text-emerald-600 dark:text-emerald-400'
-                                                    }
-                                                >
+                                                <span className="eu-badge" data-variant={trace.is_error ? 'emergency' : 'mint'}>
                                                     {trace.status_code}
-                                                </Badge>
+                                                </span>
                                             </td>
-                                            <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">
+                                            <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
                                                 <div className="flex items-center gap-2">
                                                     <span>{trace.spans_count ?? 0}</span>
-                                                    <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400">
-                                                        <DatabaseIcon className="h-3 w-3" />
+                                                    <span className="inline-flex items-center gap-0.5" style={{ color: 'var(--eu-mint)' }}>
+                                                        <DatabaseIcon className="size-3" />
                                                         {trace.sql_count}
                                                     </span>
                                                     {trace.http_client_count > 0 && (
-                                                        <span className="inline-flex items-center gap-0.5 text-cyan-600 dark:text-cyan-400">
-                                                            <GlobeIcon className="h-3 w-3" />
+                                                        <span className="inline-flex items-center gap-0.5" style={{ color: 'var(--eu-blue)' }}>
+                                                            <GlobeIcon className="size-3" />
                                                             {trace.http_client_count}
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 text-right font-mono text-xs font-semibold whitespace-nowrap tabular-nums">
-                                                <span className={trace.duration_ms >= 200 ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}>{trace.duration_ms} ms</span>
+                                            <td
+                                                className="px-4 py-3 text-right text-xs font-semibold whitespace-nowrap tabular-nums"
+                                                style={{
+                                                    fontFamily: 'var(--eva-mono), monospace',
+                                                    color: trace.duration_ms >= 200 ? 'var(--eu-accent)' : 'var(--eu-ink)',
+                                                }}
+                                            >
+                                                {trace.duration_ms} ms
                                             </td>
-                                            <td className="px-4 py-3 font-mono text-xs whitespace-nowrap text-muted-foreground">{trace.started_at}</td>
+                                            <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                {trace.started_at}
+                                            </td>
                                             <td className="px-4 py-3 text-right">
-                                                <Button variant="ghost" size="sm" onClick={() => setSelectedTraceId(trace.id)}>
-                                                    <LayersIcon className="mr-1 h-3.5 w-3.5 text-primary" />
+                                                <button
+                                                    type="button"
+                                                    className="eu-btn"
+                                                    style={{ padding: '4px 10px', fontSize: '11px' }}
+                                                    onClick={() => {
+                                                        playSfx('click');
+                                                        setSelectedTraceId(trace.id);
+                                                    }}
+                                                >
+                                                    <LayersIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
                                                     Inspect
-                                                </Button>
+                                                </button>
                                             </td>
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={8} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                        <td colSpan={8} className="px-4 py-12 text-center text-sm" style={{ color: 'var(--eu-muted)' }}>
                                             Belum ada distributed trace yang tercatat. Setiap request ke aplikasi atau API gateway otomatis terekam di sini.
                                         </td>
                                     </tr>
@@ -331,8 +372,10 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
                         </table>
                     </div>
 
-                    <Pagination data={traces} itemName="traces" />
-                </Card>
+                    <div className="p-4" style={{ borderTop: '1px solid var(--eu-border-soft)' }}>
+                        <Pagination data={traces} itemName="traces" />
+                    </div>
+                </div>
             </div>
         </>
     );

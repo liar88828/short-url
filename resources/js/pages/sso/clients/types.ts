@@ -1,3 +1,9 @@
+export type SecondaryUrlItem = {
+    url: string;
+    redirect_url: string;
+    active: boolean;
+};
+
 export type SsoClientItem = {
     id: string;
     name: string;
@@ -5,6 +11,7 @@ export type SsoClientItem = {
     client_secret: string | null;
     redirect_uris: string[];
     origin_url: string | null;
+    secondary_urls?: SecondaryUrlItem[];
     logout_url: string | null;
     redirect_path: string | null;
     logo_url: string | null;

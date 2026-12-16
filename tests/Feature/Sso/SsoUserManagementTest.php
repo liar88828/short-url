@@ -129,4 +129,23 @@ class SsoUserManagementTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
+
+    public function test_admin_can_impersonate_another_user_and_stop_impersonating(): void
+    {
+        $admin = User::factory()->create();
+        $target = User::factory()->create(['is_locked' => false]);
+
+        $this->actingAs($admin)
+            ->post(route('sso.users.impersonate', $target))
+            ->assertRedirect(route('sso.portal.index'))
+            ->assertSessionHas('impersonator_id', $admin->id);
+
+        $this->assertAuthenticatedAs($target);
+
+        $this->post(route('sso.impersonate.stop'))
+            ->assertRedirect(route('sso.users.index'))
+            ->assertSessionMissing('impersonator_id');
+
+        $this->assertAuthenticatedAs($admin);
+    }
 }

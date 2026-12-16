@@ -3,9 +3,9 @@ import { useForm } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { store, update } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
@@ -112,14 +112,14 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
 
     return (
         <>
-            <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="uppercase">{editingUser ? 'Edit User' : 'Add User'}</DialogTitle>
-                        <DialogDescription>
+            <EvaDialog open={open} onOpenChange={onOpenChange}>
+                <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                    <EvaDialogHeader>
+                        <EvaDialogTitle>{editingUser ? 'Edit User' : 'Add User'}</EvaDialogTitle>
+                        <EvaDialogDescription>
                             {editingUser ? 'Update user profile details, credentials, and assigned SSO roles and groups.' : 'Fill in the user profile information to register a new SSO account.'}
-                        </DialogDescription>
-                    </DialogHeader>
+                        </EvaDialogDescription>
+                    </EvaDialogHeader>
 
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2">
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
@@ -127,7 +127,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                                 Email <span className="text-destructive">*</span>
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-email"
                                     type="email"
                                     value={form.data.email}
@@ -144,7 +144,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                                 Work Email
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-work-email"
                                     type="email"
                                     value={form.data.work_email}
@@ -160,7 +160,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-username">Username</Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-username"
                                     value={form.data.username}
                                     onChange={(e) => form.setData('username', e.target.value)}
@@ -175,7 +175,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-mobile-phone">Mobile phone</Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-mobile-phone"
                                     type="tel"
                                     value={form.data.mobile_phone}
@@ -190,7 +190,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-password">Password</Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-password"
                                     type="password"
                                     value={form.data.password}
@@ -205,7 +205,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-birthdate">Birthdate</Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-birthdate"
                                     type="date"
                                     value={form.data.birthdate}
@@ -221,7 +221,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                                 First name <span className="text-destructive">*</span>
                             </Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-first-name"
                                     value={form.data.first_name}
                                     onChange={(e) => form.setData('first_name', e.target.value)}
@@ -235,7 +235,12 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-last-name">Last name</Label>
                             <div className="flex flex-col gap-1">
-                                <Input id="sso-user-last-name" value={form.data.last_name} onChange={(e) => form.setData('last_name', e.target.value)} aria-invalid={Boolean(form.errors.last_name)} />
+                                <EvaInput
+                                    id="sso-user-last-name"
+                                    value={form.data.last_name}
+                                    onChange={(e) => form.setData('last_name', e.target.value)}
+                                    aria-invalid={Boolean(form.errors.last_name)}
+                                />
                                 <InputError message={form.errors.last_name} />
                             </div>
                         </div>
@@ -243,7 +248,7 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <div className="grid items-start gap-2 sm:grid-cols-[160px_1fr] sm:items-center">
                             <Label htmlFor="sso-user-image-url">Image URL</Label>
                             <div className="flex flex-col gap-1">
-                                <Input
+                                <EvaInput
                                     id="sso-user-image-url"
                                     type="url"
                                     value={form.data.image_url}
@@ -258,39 +263,37 @@ export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }
                         <Separator />
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="flex items-center justify-between gap-3 rounded-md border p-3">
+                            <div className="flex items-center justify-between gap-3 border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] p-3">
                                 <div className="flex flex-col gap-0.5">
                                     <Label className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Roles</Label>
                                     <p className="text-xs text-muted-foreground">{form.data.role_ids.length} selected</p>
                                 </div>
-                                <Button type="button" variant="outline" size="sm" onClick={() => setRolesModalOpen(true)}>
+                                <EvaButton size="sm" onClick={() => setRolesModalOpen(true)}>
                                     Select Roles
-                                </Button>
+                                </EvaButton>
                             </div>
 
-                            <div className="flex items-center justify-between gap-3 rounded-md border p-3">
+                            <div className="flex items-center justify-between gap-3 border border-[var(--eu-border-soft)] bg-[var(--eu-surface-2)] p-3">
                                 <div className="flex flex-col gap-0.5">
                                     <Label className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Groups</Label>
                                     <p className="text-xs text-muted-foreground">{form.data.group_ids.length} selected</p>
                                 </div>
-                                <Button type="button" variant="outline" size="sm" onClick={() => setGroupsModalOpen(true)}>
+                                <EvaButton size="sm" onClick={() => setGroupsModalOpen(true)}>
                                     Select Groups
-                                </Button>
+                                </EvaButton>
                             </div>
                         </div>
 
-                        <DialogFooter className="pt-2">
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
+                        <EvaDialogFooter className="pt-2">
+                            <EvaButton onClick={() => onOpenChange(false)}>Cancel</EvaButton>
+                            <EvaButton type="submit" variant="primary" sfx="confirm" disabled={form.processing}>
                                 {form.processing && <Spinner data-icon="inline-start" />}
                                 Submit
-                            </Button>
-                        </DialogFooter>
+                            </EvaButton>
+                        </EvaDialogFooter>
                     </form>
-                </DialogContent>
-            </Dialog>
+                </EvaDialogContent>
+            </EvaDialog>
 
             <UserRolesModal
                 open={rolesModalOpen}

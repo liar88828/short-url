@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { CopyButton } from '@/components/copy-button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
 import { CheckCircle2Icon, FileCodeIcon, RefreshCwIcon, Settings2Icon, SparklesIcon } from 'lucide-react';
@@ -124,19 +124,19 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
     };
 
     return (
-        <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-h-[90vh] max-w-4xl min-w-3xl overflow-y-auto">
-                <DialogHeader>
+        <EvaDialog open={open} onOpenChange={handleClose}>
+            <EvaDialogContent className="max-h-[90vh] max-w-4xl min-w-3xl overflow-y-auto">
+                <EvaDialogHeader>
                     <div className="flex items-center gap-2">
                         <div className="rounded-md bg-primary/10 p-1.5 text-primary">
                             <SparklesIcon className="h-5 w-5" />
                         </div>
                         <div>
-                            <DialogTitle className="text-lg">{editingSchema ? 'Edit Schema Payload' : 'Buat Schema Payload'}</DialogTitle>
-                            <DialogDescription className="text-xs">Konfigurasi JSON Schema untuk gateway endpoint.</DialogDescription>
+                            <EvaDialogTitle className="text-lg">{editingSchema ? 'Edit Schema Payload' : 'Buat Schema Payload'}</EvaDialogTitle>
+                            <EvaDialogDescription className="text-xs">Konfigurasi JSON Schema untuk gateway endpoint.</EvaDialogDescription>
                         </div>
                     </div>
-                </DialogHeader>
+                </EvaDialogHeader>
 
                 {/* Target Route Config Form */}
                 <div className="grid grid-cols-1 gap-3 rounded-lg border bg-muted/30 p-3.5 text-xs sm:grid-cols-12">
@@ -208,9 +208,9 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                                 Format JSON Schema (Draft-07):
                             </Label>
                             <div className="flex items-center gap-2">
-                                <Button
+                                <EvaButton
                                     type="button"
-                                    variant="ghost"
+                                    variant="monolith"
                                     size="sm"
                                     className="h-6 text-xs"
                                     onClick={() => {
@@ -222,7 +222,7 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                                     }}
                                 >
                                     Format JSON
-                                </Button>
+                                </EvaButton>
                                 <CopyButton text={schemaJson} label="Salin Schema" />
                             </div>
                         </div>
@@ -247,7 +247,7 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                             <Label htmlFor="modal-schema-title" className="text-xs">
                                 Label / Nama Endpoint
                             </Label>
-                            <Input id="modal-schema-title" type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: Master Program Studi" className="text-xs" />
+                            <EvaInput id="modal-schema-title" type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Contoh: Master Program Studi" className="text-xs" />
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -267,7 +267,7 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                         {/* Toggles */}
                         <div className="flex flex-col gap-4 rounded-lg border bg-muted/20 p-4">
                             <div className="flex items-start gap-3">
-                                <Checkbox id="modal-toggle-validate" checked={isValidated} onCheckedChange={(checked) => setIsValidated(Boolean(checked))} className="mt-0.5" />
+                                <EvaCheckbox id="modal-toggle-validate" checked={isValidated} onCheckedChange={(checked) => setIsValidated(Boolean(checked))} className="mt-0.5" />
                                 <div className="flex flex-col">
                                     <Label htmlFor="modal-toggle-validate" className="cursor-pointer text-xs font-semibold">
                                         Validasi &amp; Setujui Skema Ini
@@ -279,11 +279,11 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                     </div>
                 )}
 
-                <DialogFooter className="flex items-center justify-end gap-2 border-t pt-3">
-                    <Button type="button" variant="outline" size="sm" onClick={() => handleClose(false)} disabled={saving}>
+                <EvaDialogFooter className="flex items-center justify-end gap-2 border-t pt-3">
+                    <EvaButton type="button" variant="monolith" size="sm" onClick={() => handleClose(false)} disabled={saving}>
                         Batal
-                    </Button>
-                    <Button type="button" size="sm" onClick={handleSave} disabled={saving} className="bg-primary text-primary-foreground">
+                    </EvaButton>
+                    <EvaButton type="button" variant="primary" size="sm" onClick={handleSave} disabled={saving}>
                         {saving ? (
                             <>
                                 <RefreshCwIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -295,10 +295,10 @@ export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, edi
                                 Simpan Schema Payload
                             </>
                         )}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                    </EvaButton>
+                </EvaDialogFooter>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }
 

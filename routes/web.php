@@ -75,6 +75,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('users/{user}/toggle-lock', [SsoUserManagementController::class, 'toggleLock'])->name('users.toggle-lock');
         Route::post('users/{user}/toggle-password-change', [SsoUserDetailController::class, 'toggleRequirePasswordChange'])->name('users.toggle-password-change');
         Route::post('users/{user}/revoke-tokens', [SsoUserManagementController::class, 'revokeTokens'])->name('users.revoke-tokens');
+        Route::post('users/{user}/impersonate', [SsoUserManagementController::class, 'impersonate'])->name('users.impersonate');
+        Route::post('impersonate/stop', [SsoUserManagementController::class, 'stopImpersonating'])->name('impersonate.stop');
         Route::delete('users/{user}/sessions', [SsoUserDetailController::class, 'destroyAllSessions'])->name('users.sessions.destroy-all');
         Route::delete('users/{user}/sessions/{sessionId}', [SsoUserDetailController::class, 'destroySession'])->name('users.sessions.destroy');
         Route::post('users/{user}/registrations', [SsoUserDetailController::class, 'storeRegistration'])->name('users.registrations.store');
@@ -95,6 +97,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('clients/{ssoClient}/roles', [SsoClientRoleController::class, 'store'])->name('clients.roles.store');
         Route::patch('clients/{ssoClient}/roles/{role}', [SsoClientRoleController::class, 'update'])->name('clients.roles.update');
         Route::delete('clients/{ssoClient}/roles/{role}', [SsoClientRoleController::class, 'destroy'])->name('clients.roles.destroy');
+        Route::post('clients/{ssoClient}/roles/{role}/users', [SsoClientRoleController::class, 'attachUser'])->name('clients.roles.users.store');
+        Route::delete('clients/{ssoClient}/roles/{role}/users/{user}', [SsoClientRoleController::class, 'detachUser'])->name('clients.roles.users.destroy');
 
         Route::get('groups', [SsoGroupController::class, 'index'])->name('groups.index');
         Route::post('groups/manage', [SsoGroupController::class, 'store'])->name('groups.manage.store');

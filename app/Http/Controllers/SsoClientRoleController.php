@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Sso\UpsertClientRoleRequest;
 use App\Models\OAuthClient;
 use App\Models\Role;
+use App\Models\SsoUserRegistration;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +30,7 @@ class SsoClientRoleController extends Controller
 
         $paginator = $ssoClient->roles()
             ->withCount('users')
+            ->with(['users' => fn ($query) => $query->select(['users.id', 'users.name', 'users.email', 'users.username'])->orderBy('users.name')])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $like = "%{$search}%";
                 $query->where(function (Builder $sub) use ($like): void {
@@ -49,6 +52,12 @@ class SsoClientRoleController extends Controller
                 'slug' => $role->slug,
                 'description' => $role->description,
                 'users_count' => (int) ($role->getAttribute('users_count') ?? 0),
+                'users' => $role->users->map(fn (User $user): array => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'username' => $user->username,
+                ])->values()->all(),
             ])->values()->all(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
@@ -58,6 +67,18 @@ class SsoClientRoleController extends Controller
             'to' => $paginator->lastItem() ?? 0,
         ];
 
+        $availableUsers = User::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'username'])
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'username' => $user->username,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('sso/clients/roles', [
             'client' => [
                 'id' => (string) $ssoClient->getKey(),
@@ -65,6 +86,7 @@ class SsoClientRoleController extends Controller
                 'description' => $ssoClient->description,
             ],
             'roles' => $roles,
+            'availableUsers' => $availableUsers,
             'filters' => [
                 'search' => $search,
                 'per_page' => $perPage,
@@ -123,5 +145,42 @@ class SsoClientRoleController extends Controller
 
         return redirect()->route('sso.clients.roles.index', $ssoClient)
             ->with('success', 'Application role deleted.');
+    }
+
+    /**
+     * Assign a user to an application role and ensure app registration exists.
+     */
+    public function attachUser(Request $request, OAuthClient $ssoClient, Role $role): RedirectResponse
+    {
+        abort_unless($role->oauth_client_id === (string) $ssoClient->getKey(), 404);
+
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+
+        $userId = (int) $validated['user_id'];
+
+        $role->users()->syncWithoutDetaching([$userId]);
+
+        SsoUserRegistration::query()->firstOrCreate([
+            'user_id' => $userId,
+            'oauth_client_id' => (string) $ssoClient->getKey(),
+        ]);
+
+        return redirect()->route('sso.clients.roles.index', $ssoClient)
+            ->with('success', 'User added to role successfully.');
+    }
+
+    /**
+     * Remove a user from an application role.
+     */
+    public function detachUser(OAuthClient $ssoClient, Role $role, User $user): RedirectResponse
+    {
+        abort_unless($role->oauth_client_id === (string) $ssoClient->getKey(), 404);
+
+        $role->users()->detach($user->id);
+
+        return redirect()->route('sso.clients.roles.index', $ssoClient)
+            ->with('success', 'User removed from role.');
     }
 }

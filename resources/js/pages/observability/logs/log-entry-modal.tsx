@@ -1,5 +1,5 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
+import { EvaBadge } from '@/components/evangelion/badge';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { CopyButton } from '@/components/copy-button';
 import { AlertCircleIcon, AlertTriangleIcon, BugIcon, ClockIcon, FileTextIcon, InfoIcon } from 'lucide-react';
 
@@ -20,36 +20,36 @@ export function LogLevelBadge({ level }: { level: string }) {
 
     if (['emergency', 'alert', 'critical', 'error'].includes(normalized)) {
         return (
-            <Badge variant="outline" className="gap-1 border-rose-500/30 bg-rose-500/10 font-mono text-[10px] font-semibold text-rose-600 uppercase dark:text-rose-400">
+            <EvaBadge variant="emergency" className="gap-1 font-mono text-[10px] font-semibold uppercase">
                 <AlertCircleIcon className="h-3 w-3" />
                 {normalized}
-            </Badge>
+            </EvaBadge>
         );
     }
 
     if (normalized === 'warning') {
         return (
-            <Badge variant="outline" className="gap-1 border-amber-500/30 bg-amber-500/10 font-mono text-[10px] font-semibold text-amber-600 uppercase dark:text-amber-400">
+            <EvaBadge variant="default" className="gap-1 font-mono text-[10px] font-semibold uppercase">
                 <AlertTriangleIcon className="h-3 w-3" />
                 {normalized}
-            </Badge>
+            </EvaBadge>
         );
     }
 
     if (normalized === 'debug') {
         return (
-            <Badge variant="outline" className="gap-1 border-purple-500/30 bg-purple-500/10 font-mono text-[10px] font-semibold text-purple-600 uppercase dark:text-purple-400">
+            <EvaBadge variant="monolith" className="gap-1 font-mono text-[10px] font-semibold uppercase">
                 <BugIcon className="h-3 w-3" />
                 {normalized}
-            </Badge>
+            </EvaBadge>
         );
     }
 
     return (
-        <Badge variant="outline" className="gap-1 border-sky-500/30 bg-sky-500/10 font-mono text-[10px] font-semibold text-sky-600 uppercase dark:text-sky-400">
+        <EvaBadge variant="blue" className="gap-1 font-mono text-[10px] font-semibold uppercase">
             <InfoIcon className="h-3 w-3" />
             {normalized}
-        </Badge>
+        </EvaBadge>
     );
 }
 
@@ -60,24 +60,24 @@ type Props = {
 
 export function LogEntryModal({ entry, onClose }: Props) {
     return (
-        <Dialog open={entry !== null} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[92vh] w-[96vw] max-w-[96vw] overflow-y-auto sm:max-w-[96vw]">
+        <EvaDialog open={entry !== null} onOpenChange={(open) => !open && onClose()}>
+            <EvaDialogContent className="max-h-[92vh] w-[96vw] max-w-[96vw] overflow-y-auto sm:max-w-[96vw]">
                 {entry && (
                     <>
-                        <DialogHeader className="min-w-0">
+                        <EvaDialogHeader className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <LogLevelBadge level={entry.level} />
-                                <Badge variant="secondary" className="font-mono text-[10px]">
+                                <EvaBadge variant="monolith" className="font-mono text-[10px]">
                                     {entry.environment}
-                                </Badge>
+                                </EvaBadge>
                                 <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
                                     <ClockIcon className="h-3.5 w-3.5" />
                                     {entry.timestamp}
                                 </span>
                             </div>
-                            <DialogTitle className="mt-1 text-base leading-snug font-semibold break-words">Log Event Detail</DialogTitle>
-                            <DialogDescription className="sr-only">Detailed message, context, and stack trace for system log entry</DialogDescription>
-                        </DialogHeader>
+                            <EvaDialogTitle className="mt-1 text-base leading-snug font-semibold break-words">Log Event Detail</EvaDialogTitle>
+                            <EvaDialogDescription className="sr-only">Detailed message, context, and stack trace for system log entry</EvaDialogDescription>
+                        </EvaDialogHeader>
 
                         <div className="mt-2 min-w-0 space-y-4">
                             {/* Message */}
@@ -120,7 +120,7 @@ export function LogEntryModal({ entry, onClose }: Props) {
                         </div>
                     </>
                 )}
-            </DialogContent>
-        </Dialog>
+            </EvaDialogContent>
+        </EvaDialog>
     );
 }

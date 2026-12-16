@@ -4,8 +4,8 @@ import { Link } from '@inertiajs/react';
 import { Check, Copy, FileCode, RefreshCw, UserCog } from 'lucide-react';
 import { toast } from 'sonner';
 import { index as clientRolesIndex } from '@/actions/App/Http/Controllers/SsoClientRoleController';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { copyToClipboard } from '@/hooks/use-copy';
 import { buildEnvSnippet, formatCreatedAt } from './types';
 import type { SsoClientItem } from './types';
@@ -51,12 +51,12 @@ export function ApplicationDetailModal({ client, baseUrl, onClose, onRegenerateS
 
     return (
         <>
-            <Dialog open={client !== null} onOpenChange={(nextOpen) => !nextOpen && handleCloseDetail()}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Details</DialogTitle>
-                        <DialogDescription className="sr-only">OAuth2 SSO application details and credentials</DialogDescription>
-                    </DialogHeader>
+            <EvaDialog open={client !== null} onOpenChange={(nextOpen) => !nextOpen && handleCloseDetail()}>
+                <EvaDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                    <EvaDialogHeader>
+                        <EvaDialogTitle>Details</EvaDialogTitle>
+                        <EvaDialogDescription className="sr-only">OAuth2 SSO application details and credentials</EvaDialogDescription>
+                    </EvaDialogHeader>
 
                     {client && (
                         <div className="flex flex-col gap-4">
@@ -72,9 +72,9 @@ export function ApplicationDetailModal({ client, baseUrl, onClose, onRegenerateS
                                 <DetailRow label="Client Id">
                                     <div className="flex items-center gap-2">
                                         <code className="font-mono text-xs break-all">{client.id}</code>
-                                        <Button type="button" size="icon" variant="ghost" className="size-7 shrink-0" onClick={() => copyText(client.id, 'detail-id', 'Client ID')}>
+                                        <EvaButton type="button" size="icon" variant="monolith" className="size-7 shrink-0" onClick={() => copyText(client.id, 'detail-id', 'Client ID')}>
                                             {copiedKey === 'detail-id' ? <Check /> : <Copy />}
-                                        </Button>
+                                        </EvaButton>
                                     </div>
                                 </DetailRow>
 
@@ -82,15 +82,15 @@ export function ApplicationDetailModal({ client, baseUrl, onClose, onRegenerateS
                                     <div className="flex items-center gap-2">
                                         <code className="font-mono text-xs break-all">{client.client_secret ?? '-'}</code>
                                         {client.client_secret && (
-                                            <Button
+                                            <EvaButton
                                                 type="button"
                                                 size="icon"
-                                                variant="ghost"
+                                                variant="monolith"
                                                 className="size-7 shrink-0"
                                                 onClick={() => copyText(client.client_secret ?? '', 'detail-secret', 'Client Secret')}
                                             >
                                                 {copiedKey === 'detail-secret' ? <Check /> : <Copy />}
-                                            </Button>
+                                            </EvaButton>
                                         )}
                                     </div>
                                 </DetailRow>
@@ -130,58 +130,58 @@ export function ApplicationDetailModal({ client, baseUrl, onClose, onRegenerateS
                                 </DetailRow>
                             </div>
 
-                            <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
+                            <EvaDialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
                                 <div className="flex items-center gap-2">
-                                    <Button type="button" size="sm" variant="outline" onClick={() => setEnvPreviewOpen(true)}>
+                                    <EvaButton type="button" size="sm" variant="monolith" onClick={() => setEnvPreviewOpen(true)}>
                                         <FileCode data-icon="inline-start" />
                                         Preview .env
-                                    </Button>
+                                    </EvaButton>
 
-                                    <Button type="button" size="sm" variant="outline" onClick={() => onRegenerateSecret(client)}>
+                                    <EvaButton type="button" size="sm" variant="monolith" onClick={() => onRegenerateSecret(client)}>
                                         <RefreshCw data-icon="inline-start" />
                                         Rotate Secret
-                                    </Button>
+                                    </EvaButton>
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <Button type="button" size="sm" variant="secondary" asChild>
+                                    <EvaButton type="button" size="sm" variant="default" asChild>
                                         <Link href={clientRolesIndex(client.id).url}>
                                             <UserCog data-icon="inline-start" />
                                             Manage Roles ({client.roles_count})
                                         </Link>
-                                    </Button>
-                                    <Button type="button" size="sm" onClick={handleCloseDetail}>
+                                    </EvaButton>
+                                    <EvaButton type="button" size="sm" variant="primary" onClick={handleCloseDetail}>
                                         Close
-                                    </Button>
+                                    </EvaButton>
                                 </div>
-                            </DialogFooter>
+                            </EvaDialogFooter>
                         </div>
                     )}
-                </DialogContent>
-            </Dialog>
+                </EvaDialogContent>
+            </EvaDialog>
 
-            <Dialog open={envPreviewOpen && client !== null} onOpenChange={setEnvPreviewOpen}>
-                <DialogContent className="sm:max-w-xl">
-                    <DialogHeader>
-                        <DialogTitle>.env Configuration Preview</DialogTitle>
-                        <DialogDescription>
+            <EvaDialog open={envPreviewOpen && client !== null} onOpenChange={setEnvPreviewOpen}>
+                <EvaDialogContent className="sm:max-w-xl">
+                    <EvaDialogHeader>
+                        <EvaDialogTitle>.env Configuration Preview</EvaDialogTitle>
+                        <EvaDialogDescription>
                             Add these variables to your client application&apos;s <code className="font-mono">.env</code> file for <span className="font-medium text-foreground">{client?.name}</span>.
-                        </DialogDescription>
-                    </DialogHeader>
+                        </EvaDialogDescription>
+                    </EvaDialogHeader>
 
                     <pre className="overflow-x-auto rounded-md border bg-muted p-4 font-mono text-xs leading-relaxed text-foreground">{envSnippet}</pre>
 
-                    <DialogFooter className="flex items-center justify-between gap-2 sm:justify-between">
-                        <Button type="button" variant="outline" onClick={() => setEnvPreviewOpen(false)}>
+                    <EvaDialogFooter className="flex items-center justify-between gap-2 sm:justify-between">
+                        <EvaButton type="button" variant="monolith" onClick={() => setEnvPreviewOpen(false)}>
                             Close
-                        </Button>
-                        <Button type="button" onClick={() => copyText(envSnippet, 'detail-env', '.env snippet')}>
+                        </EvaButton>
+                        <EvaButton type="button" variant="primary" onClick={() => copyText(envSnippet, 'detail-env', '.env snippet')}>
                             {copiedKey === 'detail-env' ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
                             Copy .env
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                        </EvaButton>
+                    </EvaDialogFooter>
+                </EvaDialogContent>
+            </EvaDialog>
         </>
     );
 }

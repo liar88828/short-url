@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { EvaButton } from '@/components/evangelion/button';
 import { Label } from '@/components/ui/label';
 import { CodeIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -37,29 +37,14 @@ export function SandboxRequestBody({ requestBody, setRequestBody, className = ''
                     Payload JSON (Request Body)
                 </Label>
                 <div className="flex items-center gap-1.5">
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={disabled || !requestBody.trim()}
-                        className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
-                        onClick={handleClear}
-                        title="Reset ke objek kosong"
-                    >
+                    <EvaButton type="button" variant="monolith" size="sm" disabled={disabled || !requestBody.trim()} className="h-6 px-2 text-xs" onClick={handleClear} title="Reset ke objek kosong">
                         <Trash2Icon className="mr-1 h-3 w-3" />
                         Kosongkan
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={disabled || !requestBody.trim()}
-                        className="h-6 border-border bg-background px-2 text-xs shadow-xs hover:bg-accent"
-                        onClick={handleFormatJson}
-                    >
+                    </EvaButton>
+                    <EvaButton type="button" variant="monolith" size="sm" disabled={disabled || !requestBody.trim()} className="h-6 px-2 text-xs" onClick={handleFormatJson}>
                         <SparklesIcon className="mr-1 h-3 w-3 text-primary" />
                         Format JSON
-                    </Button>
+                    </EvaButton>
                 </div>
             </div>
             <textarea

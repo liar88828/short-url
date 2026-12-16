@@ -189,7 +189,21 @@ class SsoAdminControllersErrorTest extends TestCase
         $updRoleReq->setRouteResolver(fn () => $routeUpd)->setUserResolver(fn () => $user)->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
         $roleController->update($updRoleReq, $clientA, $roleA);
 
-        // Role belonging to clientA cannot be destroyed via clientB (404)
+        // Role belonging to clientA cannot be destroyed or modified via clientB (404)
+        try {
+            $roleController->attachUser(Request::create('/', 'POST', ['user_id' => $user->id]), $clientB, $roleA);
+            $this->fail('Expected 404 when attaching user to mismatched client role.');
+        } catch (NotFoundHttpException) {
+            $this->assertFalse($roleA->users()->whereKey($user->id)->exists());
+        }
+
+        try {
+            $roleController->detachUser($clientB, $roleA, $user);
+            $this->fail('Expected 404 when detaching user from mismatched client role.');
+        } catch (NotFoundHttpException) {
+            $this->assertTrue(true);
+        }
+
         try {
             $roleController->destroy($clientB, $roleA);
             $this->fail('Expected 404 when deleting mismatched client role.');

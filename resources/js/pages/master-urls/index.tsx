@@ -1,4 +1,3 @@
-import { useMemo, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
     ClockIcon,
@@ -18,17 +17,15 @@ import {
     TableIcon,
     TrashIcon,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { create as itemCreate, edit as itemEdit, logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
 import { create as masterCreate, edit as masterEdit, index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { CopyButton } from '@/components/copy-button';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCheckbox } from '@/components/evangelion/checkbox';
+import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { isItemExpired, useItemShort } from '@/hooks/use-item-short';
 import { useMasterUrl } from '@/hooks/use-master-url';
 import { AllowedEndpointsModal } from '@/pages/master-urls/allowed-endpoints-modal';
@@ -167,167 +164,176 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
             {managingEndpointsItem && <AllowedEndpointsModal item={managingEndpointsItem} open={managingEndpointsItem !== null} onClose={() => setManagingEndpointsItem(null)} />}
             <ExportEnvModal open={exportModalOpen} mode={exportMode} onModeChange={setExportMode} onClose={() => setExportModalOpen(false)} entries={selectedEnvEntries} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
+            <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
                 {/* Header */}
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Master &amp; Short URLs</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">Arsitektur 1 Master URL (Target Backend) &rarr; Banyak Item Short URL (Client Gateways)</p>
+                <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center" style={{ border: '1.5px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
+                    <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <EvaStatusPlate tone="ok" label="GATEWAY REGISTRY" labelJp="登録" live={false} />
+                            <span className="eu-badge" data-variant="blue">
+                                PROXY ROUTING
+                            </span>
+                        </div>
+                        <h1 className="text-2xl font-extrabold tracking-tight uppercase" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
+                            Master &amp; Short URLs
+                        </h1>
+                        <p className="text-xs sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
+                            Arsitektur 1 Master URL (Target Backend) &rarr; Banyak Item Short URL (Client Gateways)
+                        </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href={itemCreate().url}>
-                                <PlusIcon className="mr-1.5 h-4 w-4" />
-                                Tambah Short Item
-                            </Link>
-                        </Button>
-                        <Button asChild>
-                            <Link href={masterCreate().url}>
-                                <PlusIcon className="mr-1.5 h-4 w-4" />
-                                Tambah Master URL
-                            </Link>
-                        </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link href={itemCreate().url} className="eu-btn">
+                            <PlusIcon className="size-4" />
+                            Tambah Short Item
+                        </Link>
+                        <Link href={masterCreate().url} className="eu-btn" data-variant="primary">
+                            <PlusIcon className="size-4" />
+                            Tambah Master URL
+                        </Link>
                     </div>
                 </div>
 
                 {/* Filter & View Mode Toolbar */}
                 {masterUrls.data.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-3.5 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                         <div className="flex flex-1 flex-wrap items-center gap-2">
                             <div className="relative w-full sm:max-w-xs">
-                                <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input
+                                <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: 'var(--eu-muted)' }} />
+                                <input
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari master, URL, short name, kode..."
                                     aria-label="Cari master atau short URL"
-                                    className="pl-9"
+                                    className="eu-input h-9 w-full pr-3 pl-9 text-xs"
                                 />
                             </div>
 
-                            <Select value={masterFilter} onValueChange={setMasterFilter}>
-                                <SelectTrigger className="w-full sm:w-48" aria-label="Filter Master URL">
-                                    <SelectValue placeholder="Semua Master URL" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectItem value="all">Semua Master URL</SelectItem>
+                            <EvaSelect value={masterFilter} onValueChange={setMasterFilter}>
+                                <EvaSelectTrigger className="w-full sm:w-48" aria-label="Filter Master URL">
+                                    <EvaSelectValue placeholder="Semua Master URL" />
+                                </EvaSelectTrigger>
+                                <EvaSelectContent>
+                                    <EvaSelectGroup>
+                                        <EvaSelectItem value="all">Semua Master URL</EvaSelectItem>
                                         {masterUrls.data.map((m) => (
-                                            <SelectItem key={m.id} value={String(m.id)}>
+                                            <EvaSelectItem key={m.id} value={String(m.id)}>
                                                 {m.original_name}
-                                            </SelectItem>
+                                            </EvaSelectItem>
                                         ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
+                                    </EvaSelectGroup>
+                                </EvaSelectContent>
+                            </EvaSelect>
 
-                            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
-                                <SelectTrigger className="w-full sm:w-36" aria-label="Filter status">
-                                    <SelectValue placeholder="Semua Status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectItem value="all">Semua Status</SelectItem>
-                                        <SelectItem value="active">Active</SelectItem>
-                                        <SelectItem value="expired">Expired</SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
+                            <EvaSelect value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+                                <EvaSelectTrigger className="w-full sm:w-36" aria-label="Filter status">
+                                    <EvaSelectValue placeholder="Semua Status" />
+                                </EvaSelectTrigger>
+                                <EvaSelectContent>
+                                    <EvaSelectGroup>
+                                        <EvaSelectItem value="all">Semua Status</EvaSelectItem>
+                                        <EvaSelectItem value="active">Active</EvaSelectItem>
+                                        <EvaSelectItem value="expired">Expired</EvaSelectItem>
+                                    </EvaSelectGroup>
+                                </EvaSelectContent>
+                            </EvaSelect>
 
-                            <Select value={methodFilter} onValueChange={setMethodFilter}>
-                                <SelectTrigger className="w-full sm:w-36" aria-label="Filter method">
-                                    <SelectValue placeholder="Semua Method" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectItem value="all">Semua Method</SelectItem>
-                                        <SelectItem value="GET">GET</SelectItem>
-                                        <SelectItem value="POST">POST</SelectItem>
-                                        <SelectItem value="PUT">PUT</SelectItem>
-                                        <SelectItem value="PATCH">PATCH</SelectItem>
-                                        <SelectItem value="DELETE">DELETE</SelectItem>
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
+                            <EvaSelect value={methodFilter} onValueChange={setMethodFilter}>
+                                <EvaSelectTrigger className="w-full sm:w-36" aria-label="Filter method">
+                                    <EvaSelectValue placeholder="Semua Method" />
+                                </EvaSelectTrigger>
+                                <EvaSelectContent>
+                                    <EvaSelectGroup>
+                                        <EvaSelectItem value="all">Semua Method</EvaSelectItem>
+                                        <EvaSelectItem value="GET">GET</EvaSelectItem>
+                                        <EvaSelectItem value="POST">POST</EvaSelectItem>
+                                        <EvaSelectItem value="PUT">PUT</EvaSelectItem>
+                                        <EvaSelectItem value="PATCH">PATCH</EvaSelectItem>
+                                        <EvaSelectItem value="DELETE">DELETE</EvaSelectItem>
+                                    </EvaSelectGroup>
+                                </EvaSelectContent>
+                            </EvaSelect>
 
                             {hasActiveFilters && (
-                                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-                                    <RotateCcwIcon className="mr-1.5 h-3.5 w-3.5" />
+                                <button type="button" className="eu-btn" onClick={resetFilters}>
+                                    <RotateCcwIcon className="size-3.5" />
                                     Reset
-                                </Button>
+                                </button>
                             )}
                         </div>
 
-                        <ToggleGroup
-                            type="single"
-                            variant="outline"
-                            size="sm"
-                            value={viewMode}
-                            onValueChange={(value) => {
-                                if (value === 'table' || value === 'card') {
-                                    setViewMode(value);
-                                }
-                            }}
-                            aria-label="Mode tampilan"
-                        >
-                            <ToggleGroupItem value="table" aria-label="Table mode">
-                                <TableIcon className="mr-1.5 h-4 w-4" />
+                        <div className="eu-seg" role="group" aria-label="Mode tampilan">
+                            <button type="button" className="eu-seg-item flex items-center gap-1.5" data-selected={viewMode === 'table' ? '' : undefined} onClick={() => setViewMode('table')}>
+                                <TableIcon className="size-3.5" />
                                 Table
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="card" aria-label="Card mode">
-                                <LayoutGridIcon className="mr-1.5 h-4 w-4" />
+                            </button>
+                            <button type="button" className="eu-seg-item flex items-center gap-1.5" data-selected={viewMode === 'card' ? '' : undefined} onClick={() => setViewMode('card')}>
+                                <LayoutGridIcon className="size-3.5" />
                                 Card
-                            </ToggleGroupItem>
-                        </ToggleGroup>
+                            </button>
+                        </div>
                     </div>
                 )}
 
                 {/* Global Selection Export Bar */}
                 {selectedEnvEntries.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
-                        <span className="font-medium">{selectedEnvEntries.length} short URL dipilih</span>
+                    <div
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                        style={{
+                            border: '1.5px solid var(--eu-accent)',
+                            background: 'var(--eu-surface-2)',
+                        }}
+                    >
+                        <span className="font-semibold tracking-wider uppercase" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}>
+                            {selectedEnvEntries.length} short URL dipilih
+                        </span>
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button type="button" size="sm" variant="outline" onClick={() => openExportModal('real')}>
-                                <DownloadIcon className="mr-1.5 h-3.5 w-3.5" />
+                            <button type="button" className="eu-btn" data-variant="nominal" onClick={() => openExportModal('real')}>
+                                <DownloadIcon className="size-3.5" />
                                 Export Real .env
-                            </Button>
-                            <Button type="button" size="sm" onClick={() => openExportModal('short')}>
-                                <DownloadIcon className="mr-1.5 h-3.5 w-3.5" />
+                            </button>
+                            <button type="button" className="eu-btn" data-variant="primary" onClick={() => openExportModal('short')}>
+                                <DownloadIcon className="size-3.5" />
                                 Export Short / Fake .env
-                            </Button>
-                            <Button type="button" size="sm" variant="ghost" onClick={() => setSelectedItemIds([])}>
+                            </button>
+                            <button type="button" className="eu-btn" onClick={() => setSelectedItemIds([])}>
                                 Batal pilih semua
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 )}
 
                 {/* Master URLs List */}
                 {masterUrls.data.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-12 text-center">
-                        <LayersIcon className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-40" />
-                        <h3 className="text-lg font-semibold">Belum ada Master URL</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">Buat Master URL terlebih dahulu sebagai target sistem tujuan (original URL &amp; token).</p>
+                    <div className="p-12 text-center" style={{ border: '1px dashed var(--eu-border)', background: 'var(--eu-surface)' }}>
+                        <LayersIcon className="mx-auto mb-4 size-12 opacity-50" style={{ color: 'var(--eu-accent)' }} />
+                        <h3 className="text-lg font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif' }}>
+                            Belum ada Master URL
+                        </h3>
+                        <p className="mt-1 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                            Buat Master URL terlebih dahulu sebagai target sistem tujuan (original URL &amp; token).
+                        </p>
                         <div className="mt-5">
-                            <Button asChild>
-                                <Link href={masterCreate().url}>
-                                    <PlusIcon className="mr-2 h-4 w-4" />
-                                    Buat Master URL Pertama
-                                </Link>
-                            </Button>
+                            <Link href={masterCreate().url} className="eu-btn" data-variant="primary">
+                                <PlusIcon className="size-4" />
+                                Buat Master URL Pertama
+                            </Link>
                         </div>
                     </div>
                 ) : filteredMasters.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-12 text-center">
-                        <SearchIcon className="mx-auto mb-3 h-10 w-10 text-muted-foreground opacity-40" />
-                        <h3 className="text-base font-semibold">Tidak ada hasil yang cocok</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">Coba ubah kata kunci pencarian atau reset filter yang aktif.</p>
+                    <div className="p-12 text-center" style={{ border: '1px dashed var(--eu-border)', background: 'var(--eu-surface)' }}>
+                        <SearchIcon className="mx-auto mb-3 size-10 opacity-50" style={{ color: 'var(--eu-accent)' }} />
+                        <h3 className="text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif' }}>
+                            Tidak ada hasil yang cocok
+                        </h3>
+                        <p className="mt-1 text-sm" style={{ color: 'var(--eu-muted)' }}>
+                            Coba ubah kata kunci pencarian atau reset filter yang aktif.
+                        </p>
                         <div className="mt-4">
-                            <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
-                                <RotateCcwIcon className="mr-1.5 h-3.5 w-3.5" />
+                            <button type="button" className="eu-btn" onClick={resetFilters}>
+                                <RotateCcwIcon className="size-3.5" />
                                 Reset Filter
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 ) : (
@@ -336,23 +342,34 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                             const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
                             return (
-                                <div key={master.id} className="overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
+                                <div key={master.id} className="overflow-hidden" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                                     {/* Master URL Header Bar */}
-                                    <div className="flex flex-col justify-between gap-4 border-b bg-muted/40 p-4 sm:p-5 lg:flex-row lg:items-center">
+                                    <div
+                                        className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:flex-row lg:items-center"
+                                        style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}
+                                    >
                                         <div className="flex items-start gap-3 sm:items-center">
-                                            <div className="rounded-lg bg-primary/10 p-2.5 text-primary">
-                                                <ServerIcon className="h-5 w-5" />
+                                            <div
+                                                className="p-2.5"
+                                                style={{
+                                                    border: '1px solid var(--eu-border)',
+                                                    background: 'var(--eu-bg)',
+                                                    color: 'var(--eu-accent)',
+                                                }}
+                                            >
+                                                <ServerIcon className="size-5" />
                                             </div>
                                             <div>
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <h2 className="text-lg font-semibold">{master.original_name}</h2>
-                                                    <Badge variant="secondary" className="text-xs">
-                                                        {items.length} Short URL
-                                                        {items.length !== 1 ? 's' : ''}
-                                                    </Badge>
+                                                    <h2 className="text-lg font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
+                                                        {master.original_name}
+                                                    </h2>
+                                                    <span className="eu-badge" data-variant="blue">
+                                                        {items.length} Short URL{items.length !== 1 ? 's' : ''}
+                                                    </span>
                                                 </div>
-                                                <div className="mt-1 flex max-w-xl items-center gap-2 truncate font-mono text-xs text-muted-foreground">
-                                                    <GlobeIcon className="h-3.5 w-3.5 flex-shrink-0" />
+                                                <div className="mt-1 flex max-w-xl items-center gap-2 truncate text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                    <GlobeIcon className="size-3.5 shrink-0" />
                                                     <span className="truncate" title={master.original_url}>
                                                         {master.original_url}
                                                     </span>
@@ -362,138 +379,162 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
 
                                         {/* Master Actions */}
                                         <div className="flex items-center gap-2 self-end lg:self-center">
-                                            <Button size="sm" variant="outline" asChild>
-                                                <Link href={`${itemCreate().url}?master_url_id=${master.id}`}>
-                                                    <PlusIcon className="mr-1.5 h-3.5 w-3.5" />
-                                                    Tambah Item
-                                                </Link>
-                                            </Button>
-                                            <Button size="sm" variant="ghost" asChild>
-                                                <Link href={masterEdit(master.id).url}>
-                                                    <PencilIcon className="h-3.5 w-3.5" />
-                                                </Link>
-                                            </Button>
-                                            <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => handleDeleteMaster(master.id)}>
-                                                <TrashIcon className="h-3.5 w-3.5" />
-                                            </Button>
+                                            <Link href={`${itemCreate().url}?master_url_id=${master.id}`} className="eu-btn">
+                                                <PlusIcon className="size-3.5" />
+                                                Tambah Item
+                                            </Link>
+                                            <Link href={masterEdit(master.id).url} className="eu-btn" aria-label={`Edit ${master.original_name}`}>
+                                                <PencilIcon className="size-3.5" />
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                className="eu-btn"
+                                                data-variant="emergency"
+                                                aria-label={`Delete ${master.original_name}`}
+                                                onClick={() => handleDeleteMaster(master.id)}
+                                            >
+                                                <TrashIcon className="size-3.5" />
+                                            </button>
                                         </div>
                                     </div>
 
                                     {/* Selection Summary Bar */}
                                     {selectedItemIds.some((id) => items.some((item) => item.id === id)) && (
-                                        <div className="flex items-center justify-between border-b bg-muted/40 px-5 py-2 text-xs">
-                                            <span className="font-medium">{items.filter((item) => selectedItemIds.includes(item.id)).length} item dipilih</span>
-                                            <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => toggleSelectAllForMaster(items, false)}>
+                                        <div
+                                            className="flex items-center justify-between px-5 py-2 text-xs"
+                                            style={{ borderBottom: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)' }}
+                                        >
+                                            <span className="font-medium" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-accent)' }}>
+                                                {items.filter((item) => selectedItemIds.includes(item.id)).length} item dipilih
+                                            </span>
+                                            <button type="button" className="eu-btn" onClick={() => toggleSelectAllForMaster(items, false)}>
                                                 Batal pilih
-                                            </Button>
+                                            </button>
                                         </div>
                                     )}
 
                                     {/* Items View: Table Mode or Card Mode */}
                                     {viewMode === 'table' ? (
                                         <div className="p-0">
-                                            <Table>
-                                                <TableHeader className="bg-muted/20">
-                                                    <TableRow>
-                                                        <TableHead className="w-10 pl-5">
-                                                            <Checkbox
+                                            <EvaTable>
+                                                <EvaTableHeader style={{ background: 'var(--eu-surface-2)' }}>
+                                                    <EvaTableRow style={{ borderColor: 'var(--eu-border-soft)' }}>
+                                                        <EvaTableHead className="w-10 pl-5">
+                                                            <EvaCheckbox
                                                                 checked={items.length > 0 && items.every((item) => selectedItemIds.includes(item.id))}
                                                                 onCheckedChange={(checked) => toggleSelectAllForMaster(items, Boolean(checked))}
                                                                 aria-label={`Pilih semua item untuk ${master.original_name}`}
                                                             />
-                                                        </TableHead>
-                                                        <TableHead className="text-xs uppercase">Nama Item</TableHead>
-                                                        <TableHead className="text-xs uppercase">Short Code &amp; Gateway URL</TableHead>
-                                                        <TableHead className="text-xs uppercase">Status</TableHead>
-                                                        <TableHead className="text-xs uppercase">Kadaluarsa</TableHead>
-                                                        <TableHead className="pr-5 text-right text-xs uppercase">Aksi</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
+                                                        </EvaTableHead>
+                                                        <EvaTableHead className="font-mono text-xs tracking-wider uppercase">Nama Item</EvaTableHead>
+                                                        <EvaTableHead className="font-mono text-xs tracking-wider uppercase">Short Code &amp; Gateway URL</EvaTableHead>
+                                                        <EvaTableHead className="font-mono text-xs tracking-wider uppercase">Status</EvaTableHead>
+                                                        <EvaTableHead className="font-mono text-xs tracking-wider uppercase">Kadaluarsa</EvaTableHead>
+                                                        <EvaTableHead className="pr-5 text-right font-mono text-xs tracking-wider uppercase">Aksi</EvaTableHead>
+                                                    </EvaTableRow>
+                                                </EvaTableHeader>
+                                                <EvaTableBody>
                                                     {items.length === 0 ? (
-                                                        <TableRow>
-                                                            <TableCell colSpan={6} className="py-8 text-center text-xs text-muted-foreground">
+                                                        <EvaTableRow>
+                                                            <EvaTableCell colSpan={6} className="py-8 text-center text-xs" style={{ color: 'var(--eu-muted)' }}>
                                                                 Belum ada short URL item untuk master ini.{' '}
-                                                                <Link href={`${itemCreate().url}?master_url_id=${master.id}`} className="text-primary underline hover:opacity-80">
+                                                                <Link
+                                                                    href={`${itemCreate().url}?master_url_id=${master.id}`}
+                                                                    className="underline hover:opacity-80"
+                                                                    style={{ color: 'var(--eu-accent)' }}
+                                                                >
                                                                     Buat sekarang
                                                                 </Link>
-                                                            </TableCell>
-                                                        </TableRow>
+                                                            </EvaTableCell>
+                                                        </EvaTableRow>
                                                     ) : (
                                                         items.map((item) => {
                                                             const expired = isItemExpired(item.expired_at);
                                                             const gatewayUrl = `${origin}/${item.short_url}`;
 
                                                             return (
-                                                                <TableRow key={item.id}>
-                                                                    <TableCell className="pl-5">
-                                                                        <Checkbox
+                                                                <EvaTableRow key={item.id} style={{ borderColor: 'var(--eu-border-soft)' }}>
+                                                                    <EvaTableCell className="pl-5">
+                                                                        <EvaCheckbox
                                                                             checked={selectedItemIds.includes(item.id)}
                                                                             onCheckedChange={() => toggleSelectItem(item.id)}
                                                                             aria-label={`Pilih ${item.short_name}`}
                                                                         />
-                                                                    </TableCell>
-                                                                    <TableCell className="font-medium">
+                                                                    </EvaTableCell>
+                                                                    <EvaTableCell className="font-medium">
                                                                         <div className="flex flex-col gap-1.5">
                                                                             <span>{item.short_name}</span>
                                                                             <div className="flex flex-wrap items-center gap-1.5">
                                                                                 {item.allow_method && item.allow_method.length > 0 ? (
                                                                                     item.allow_method.map((m) => (
-                                                                                        <Badge key={m} variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                                                                                        <span key={m} className="eu-badge">
                                                                                             {m}
-                                                                                        </Badge>
+                                                                                        </span>
                                                                                     ))
                                                                                 ) : (
-                                                                                    <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
-                                                                                        ALL
-                                                                                    </Badge>
+                                                                                    <span className="eu-badge">ALL</span>
                                                                                 )}
 
                                                                                 {item.allow_endpoints && item.allow_endpoints.length > 0 ? (
                                                                                     <button
                                                                                         type="button"
-                                                                                        className="flex cursor-pointer items-center gap-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                                                                                        className="eu-badge cursor-pointer"
+                                                                                        data-variant="mint"
                                                                                         onClick={() => setManagingEndpointsItem(item)}
                                                                                         title="Klik untuk kelola allowed endpoints"
                                                                                     >
-                                                                                        <ShieldCheckIcon className="h-3 w-3" />
+                                                                                        <ShieldCheckIcon className="mr-1 size-3" />
                                                                                         {item.allow_endpoints.length} Endpoints
                                                                                     </button>
                                                                                 ) : (
                                                                                     <button
                                                                                         type="button"
-                                                                                        className="flex cursor-pointer items-center gap-1 rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-400"
+                                                                                        className="eu-badge cursor-pointer"
+                                                                                        data-variant="blue"
                                                                                         onClick={() => setManagingEndpointsItem(item)}
                                                                                         title="Klik untuk batasi allowed endpoints"
                                                                                     >
-                                                                                        <GlobeIcon className="h-3 w-3" />
+                                                                                        <GlobeIcon className="mr-1 size-3" />
                                                                                         All Endpoints
                                                                                     </button>
                                                                                 )}
                                                                             </div>
                                                                         </div>
-                                                                    </TableCell>
-                                                                    <TableCell>
+                                                                    </EvaTableCell>
+                                                                    <EvaTableCell>
                                                                         <div className="flex items-center gap-2">
-                                                                            <code className="rounded bg-muted px-2 py-0.5 text-xs font-semibold text-primary">/{item.short_url}</code>
+                                                                            <code
+                                                                                className="px-2 py-0.5 text-xs font-semibold"
+                                                                                style={{
+                                                                                    fontFamily: 'var(--eva-mono), monospace',
+                                                                                    background: 'var(--eu-surface-2)',
+                                                                                    border: '1px solid var(--eu-border-soft)',
+                                                                                    color: 'var(--eu-accent)',
+                                                                                }}
+                                                                            >
+                                                                                /{item.short_url}
+                                                                            </code>
                                                                             <CopyButton text={gatewayUrl} label="Salin URL" />
                                                                         </div>
-                                                                    </TableCell>
-                                                                    <TableCell>
+                                                                    </EvaTableCell>
+                                                                    <EvaTableCell>
                                                                         {expired ? (
-                                                                            <Badge variant="destructive" className="text-[11px]">
+                                                                            <span className="eu-badge" data-variant="emergency">
                                                                                 Expired
-                                                                            </Badge>
+                                                                            </span>
                                                                         ) : (
-                                                                            <Badge variant="default" className="bg-emerald-600 text-[11px] hover:bg-emerald-700">
+                                                                            <span className="eu-badge" data-variant="mint">
                                                                                 Active
-                                                                            </Badge>
+                                                                            </span>
                                                                         )}
-                                                                    </TableCell>
-                                                                    <TableCell>
+                                                                    </EvaTableCell>
+                                                                    <EvaTableCell>
                                                                         {item.expired_at ? (
-                                                                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                                                <ClockIcon className="h-3 w-3" />
+                                                                            <span
+                                                                                className="flex items-center gap-1 text-xs"
+                                                                                style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}
+                                                                            >
+                                                                                <ClockIcon className="size-3" />
                                                                                 {new Date(item.expired_at).toLocaleDateString('id-ID', {
                                                                                     day: '2-digit',
                                                                                     month: 'short',
@@ -501,60 +542,55 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                                                                                 })}
                                                                             </span>
                                                                         ) : (
-                                                                            <span className="text-xs text-muted-foreground">—</span>
+                                                                            <span className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                                                                —
+                                                                            </span>
                                                                         )}
-                                                                    </TableCell>
-                                                                    <TableCell className="pr-5 text-right">
-                                                                        <div className="flex items-center justify-end gap-1.5">
-                                                                            <Button variant="ghost" size="sm" title="Lihat detail & cURL" onClick={() => setSelectedItem({ item, master })}>
-                                                                                <EyeIcon className="h-4 w-4" />
-                                                                            </Button>
-                                                                            <Button
-                                                                                variant="ghost"
+                                                                    </EvaTableCell>
+                                                                    <EvaTableCell className="pr-5 text-right">
+                                                                        <div className="flex items-center justify-end gap-1">
+                                                                            <EvaButton variant="monolith" size="sm" title="Lihat detail & cURL" onClick={() => setSelectedItem({ item, master })}>
+                                                                                <EyeIcon className="size-4" />
+                                                                            </EvaButton>
+                                                                            <EvaButton
+                                                                                variant="nominal"
                                                                                 size="sm"
-                                                                                className="text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
                                                                                 title="Kelola Allowed Endpoints (Whitelist Sub-Paths)"
                                                                                 onClick={() => setManagingEndpointsItem(item)}
                                                                             >
-                                                                                <ShieldCheckIcon className="h-4 w-4" />
-                                                                            </Button>
-                                                                            <Button variant="ghost" size="sm" asChild title="Kelola Schema API">
+                                                                                <ShieldCheckIcon className="size-4" />
+                                                                            </EvaButton>
+                                                                            <EvaButton variant="monolith" size="sm" asChild title="Kelola Schema API">
                                                                                 <Link href={itemSchemas(item.id).url}>
-                                                                                    <FileCodeIcon className="h-4 w-4 text-indigo-500 hover:text-indigo-600" />
+                                                                                    <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
                                                                                 </Link>
-                                                                            </Button>
-                                                                            <Button variant="ghost" size="sm" asChild title="Riwayat log & payload">
+                                                                            </EvaButton>
+                                                                            <EvaButton variant="monolith" size="sm" asChild title="Riwayat log & payload">
                                                                                 <Link href={itemLogs(item.id).url}>
-                                                                                    <HistoryIcon className="h-4 w-4 text-primary" />
+                                                                                    <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
                                                                                 </Link>
-                                                                            </Button>
-                                                                            <Button variant="ghost" size="sm" asChild title="Edit item">
+                                                                            </EvaButton>
+                                                                            <EvaButton variant="monolith" size="sm" asChild title="Edit item">
                                                                                 <Link href={itemEdit(item.id).url}>
-                                                                                    <PencilIcon className="h-4 w-4" />
+                                                                                    <PencilIcon className="size-4" />
                                                                                 </Link>
-                                                                            </Button>
-                                                                            <Button
-                                                                                variant="ghost"
-                                                                                size="sm"
-                                                                                className="text-destructive hover:text-destructive"
-                                                                                title="Hapus item"
-                                                                                onClick={() => handleDeleteItem(item.id)}
-                                                                            >
-                                                                                <TrashIcon className="h-4 w-4" />
-                                                                            </Button>
+                                                                            </EvaButton>
+                                                                            <EvaButton variant="emergency" size="sm" title="Hapus item" onClick={() => handleDeleteItem(item.id)}>
+                                                                                <TrashIcon className="size-4" />
+                                                                            </EvaButton>
                                                                         </div>
-                                                                    </TableCell>
-                                                                </TableRow>
+                                                                    </EvaTableCell>
+                                                                </EvaTableRow>
                                                             );
                                                         })
                                                     )}
-                                                </TableBody>
-                                            </Table>
+                                                </EvaTableBody>
+                                            </EvaTable>
                                         </div>
                                     ) : items.length === 0 ? (
-                                        <div className="py-8 text-center text-xs text-muted-foreground">
+                                        <div className="py-8 text-center text-xs" style={{ color: 'var(--eu-muted)' }}>
                                             Belum ada short URL item untuk master ini.{' '}
-                                            <Link href={`${itemCreate().url}?master_url_id=${master.id}`} className="text-primary underline hover:opacity-80">
+                                            <Link href={`${itemCreate().url}?master_url_id=${master.id}`} className="underline hover:opacity-80" style={{ color: 'var(--eu-accent)' }}>
                                                 Buat sekarang
                                             </Link>
                                         </div>
@@ -565,75 +601,92 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                                                 const gatewayUrl = `${origin}/${item.short_url}`;
 
                                                 return (
-                                                    <Card key={item.id} className="flex flex-col justify-between">
-                                                        <CardHeader className="pb-2">
+                                                    <article
+                                                        key={item.id}
+                                                        className="flex flex-col justify-between"
+                                                        style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface-2)' }}
+                                                    >
+                                                        <div className="flex flex-col gap-3 p-4">
                                                             <div className="flex items-start justify-between gap-2">
                                                                 <div className="flex items-start gap-2.5">
-                                                                    <Checkbox
+                                                                    <EvaCheckbox
                                                                         checked={selectedItemIds.includes(item.id)}
                                                                         onCheckedChange={() => toggleSelectItem(item.id)}
                                                                         aria-label={`Pilih ${item.short_name}`}
                                                                         className="mt-1"
                                                                     />
                                                                     <div className="flex flex-col gap-1">
-                                                                        <span className="leading-tight font-semibold">{item.short_name}</span>
+                                                                        <span
+                                                                            className="leading-tight font-bold tracking-wide uppercase"
+                                                                            style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}
+                                                                        >
+                                                                            {item.short_name}
+                                                                        </span>
                                                                         <div className="flex items-center gap-1.5">
-                                                                            <code className="rounded bg-muted px-2 py-0.5 text-xs font-semibold text-primary">/{item.short_url}</code>
+                                                                            <code
+                                                                                className="px-2 py-0.5 text-xs font-semibold"
+                                                                                style={{
+                                                                                    fontFamily: 'var(--eva-mono), monospace',
+                                                                                    background: 'var(--eu-bg)',
+                                                                                    border: '1px solid var(--eu-border-soft)',
+                                                                                    color: 'var(--eu-accent)',
+                                                                                }}
+                                                                            >
+                                                                                /{item.short_url}
+                                                                            </code>
                                                                             <CopyButton text={gatewayUrl} label="Salin URL" />
                                                                         </div>
                                                                     </div>
                                                                 </div>
                                                                 {expired ? (
-                                                                    <Badge variant="destructive" className="shrink-0 text-[11px]">
+                                                                    <span className="eu-badge shrink-0" data-variant="emergency">
                                                                         Expired
-                                                                    </Badge>
+                                                                    </span>
                                                                 ) : (
-                                                                    <Badge variant="default" className="shrink-0 bg-emerald-600 text-[11px] hover:bg-emerald-700">
+                                                                    <span className="eu-badge shrink-0" data-variant="mint">
                                                                         Active
-                                                                    </Badge>
+                                                                    </span>
                                                                 )}
                                                             </div>
-                                                        </CardHeader>
 
-                                                        <CardContent className="flex flex-col gap-2.5 pb-3">
                                                             <div className="flex flex-wrap items-center gap-1.5">
                                                                 {item.allow_method && item.allow_method.length > 0 ? (
                                                                     item.allow_method.map((m) => (
-                                                                        <Badge key={m} variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
+                                                                        <span key={m} className="eu-badge">
                                                                             {m}
-                                                                        </Badge>
+                                                                        </span>
                                                                     ))
                                                                 ) : (
-                                                                    <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
-                                                                        ALL
-                                                                    </Badge>
+                                                                    <span className="eu-badge">ALL</span>
                                                                 )}
 
                                                                 {item.allow_endpoints && item.allow_endpoints.length > 0 ? (
                                                                     <button
                                                                         type="button"
-                                                                        className="flex cursor-pointer items-center gap-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                                                                        className="eu-badge cursor-pointer"
+                                                                        data-variant="mint"
                                                                         onClick={() => setManagingEndpointsItem(item)}
                                                                         title="Klik untuk kelola allowed endpoints"
                                                                     >
-                                                                        <ShieldCheckIcon className="h-3 w-3" />
+                                                                        <ShieldCheckIcon className="mr-1 size-3" />
                                                                         {item.allow_endpoints.length} Endpoints
                                                                     </button>
                                                                 ) : (
                                                                     <button
                                                                         type="button"
-                                                                        className="flex cursor-pointer items-center gap-1 rounded border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-400"
+                                                                        className="eu-badge cursor-pointer"
+                                                                        data-variant="blue"
                                                                         onClick={() => setManagingEndpointsItem(item)}
                                                                         title="Klik untuk batasi allowed endpoints"
                                                                     >
-                                                                        <GlobeIcon className="h-3 w-3" />
+                                                                        <GlobeIcon className="mr-1 size-3" />
                                                                         All Endpoints
                                                                     </button>
                                                                 )}
                                                             </div>
 
-                                                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                                                <ClockIcon className="h-3.5 w-3.5" />
+                                                            <div className="flex items-center gap-1.5 text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
+                                                                <ClockIcon className="size-3.5" />
                                                                 <span>
                                                                     {item.expired_at
                                                                         ? `Exp: ${new Date(item.expired_at).toLocaleDateString('id-ID', {
@@ -644,47 +697,43 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                                                                         : 'Tanpa kadaluarsa'}
                                                                 </span>
                                                             </div>
-                                                        </CardContent>
+                                                        </div>
 
-                                                        <CardFooter className="flex items-center justify-end gap-1 border-t pt-2.5 pb-2.5">
-                                                            <Button variant="ghost" size="sm" title="Lihat detail & cURL" onClick={() => setSelectedItem({ item, master })}>
-                                                                <EyeIcon className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
+                                                        <div
+                                                            className="flex items-center justify-end gap-1 px-3 py-2"
+                                                            style={{ borderTop: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface)' }}
+                                                        >
+                                                            <EvaButton variant="monolith" size="sm" title="Lihat detail & cURL" onClick={() => setSelectedItem({ item, master })}>
+                                                                <EyeIcon className="size-4" />
+                                                            </EvaButton>
+                                                            <EvaButton
+                                                                variant="nominal"
                                                                 size="sm"
-                                                                className="text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
                                                                 title="Kelola Allowed Endpoints (Whitelist Sub-Paths)"
                                                                 onClick={() => setManagingEndpointsItem(item)}
                                                             >
-                                                                <ShieldCheckIcon className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button variant="ghost" size="sm" asChild title="Kelola Schema API">
+                                                                <ShieldCheckIcon className="size-4" />
+                                                            </EvaButton>
+                                                            <EvaButton variant="monolith" size="sm" asChild title="Kelola Schema API">
                                                                 <Link href={itemSchemas(item.id).url}>
-                                                                    <FileCodeIcon className="h-4 w-4 text-indigo-500 hover:text-indigo-600" />
+                                                                    <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
                                                                 </Link>
-                                                            </Button>
-                                                            <Button variant="ghost" size="sm" asChild title="Riwayat log & payload">
+                                                            </EvaButton>
+                                                            <EvaButton variant="monolith" size="sm" asChild title="Riwayat log & payload">
                                                                 <Link href={itemLogs(item.id).url}>
-                                                                    <HistoryIcon className="h-4 w-4 text-primary" />
+                                                                    <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
                                                                 </Link>
-                                                            </Button>
-                                                            <Button variant="ghost" size="sm" asChild title="Edit item">
+                                                            </EvaButton>
+                                                            <EvaButton variant="monolith" size="sm" asChild title="Edit item">
                                                                 <Link href={itemEdit(item.id).url}>
-                                                                    <PencilIcon className="h-4 w-4" />
+                                                                    <PencilIcon className="size-4" />
                                                                 </Link>
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                className="text-destructive hover:text-destructive"
-                                                                title="Hapus item"
-                                                                onClick={() => handleDeleteItem(item.id)}
-                                                            >
-                                                                <TrashIcon className="h-4 w-4" />
-                                                            </Button>
-                                                        </CardFooter>
-                                                    </Card>
+                                                            </EvaButton>
+                                                            <EvaButton variant="emergency" size="sm" title="Hapus item" onClick={() => handleDeleteItem(item.id)}>
+                                                                <TrashIcon className="size-4" />
+                                                            </EvaButton>
+                                                        </div>
+                                                    </article>
                                                 );
                                             })}
                                         </div>
@@ -695,20 +744,28 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
 
                         {/* Pagination */}
                         {masterUrls.last_page > 1 && (
-                            <div className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm text-muted-foreground">
+                            <div
+                                className="flex items-center justify-between px-4 py-3 text-sm"
+                                style={{
+                                    border: '1px solid var(--eu-border)',
+                                    background: 'var(--eu-surface)',
+                                    color: 'var(--eu-muted)',
+                                    fontFamily: 'var(--eva-mono), monospace',
+                                }}
+                            >
                                 <span>
                                     Menampilkan {masterUrls.from}–{masterUrls.to} dari {masterUrls.total} Master URL
                                 </span>
                                 <div className="flex gap-2">
                                     {masterUrls.prev_page_url && (
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={masterUrls.prev_page_url}>&larr; Sebelumnya</Link>
-                                        </Button>
+                                        <Link href={masterUrls.prev_page_url} className="eu-btn">
+                                            &larr; Sebelumnya
+                                        </Link>
                                     )}
                                     {masterUrls.next_page_url && (
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={masterUrls.next_page_url}>Berikutnya &rarr;</Link>
-                                        </Button>
+                                        <Link href={masterUrls.next_page_url} className="eu-btn">
+                                            Berikutnya &rarr;
+                                        </Link>
                                     )}
                                 </div>
                             </div>

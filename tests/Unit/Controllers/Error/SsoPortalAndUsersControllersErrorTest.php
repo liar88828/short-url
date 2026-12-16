@@ -155,9 +155,19 @@ class SsoPortalAndUsersControllersErrorTest extends TestCase
 
         // Self-lock and self-delete must be blocked cleanly
         $selfReq = Request::create('/', 'POST');
+        $selfReq->setLaravelSession(app('session.store'));
         $selfReq->setUserResolver(fn () => $admin);
         $controller->toggleLock($selfReq, $admin);
         $this->assertFalse($admin->fresh()->is_locked);
+
+        $controller->impersonate($selfReq, $admin);
+        $this->assertSame('You are already signed in as this user.', session('error'));
+
+        $lockedTarget = User::factory()->create(['is_locked' => true]);
+        $controller->impersonate($selfReq, $lockedTarget);
+        $this->assertSame('Cannot sign in as a locked user.', session('error'));
+
+        $controller->stopImpersonating($selfReq);
 
         $controller->destroy($selfReq, $admin);
         $this->assertNotNull(User::query()->find($admin->id));

@@ -1,29 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Pencil, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Plus, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { index as clientsIndex } from '@/actions/App/Http/Controllers/SsoClientController';
 import { destroy, index, store, update } from '@/actions/App/Http/Controllers/SsoClientRoleController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { EvaButton } from '@/components/evangelion/button';
+import { EvaCard, EvaCardContent, EvaCardFooter, EvaCardHeader } from '@/components/evangelion/card';
+import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
+import { EvaInput } from '@/components/evangelion/input';
+import { EvaPagination } from '@/components/evangelion/pagination';
+import { EvaSelect, EvaSelectContent, EvaSelectGroup, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
+import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
+import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/evangelion/tooltip';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { RoleUsersModal } from './role-users-modal';
+import type { RoleUserItem, RoleWithUsers } from './role-users-modal';
 
-type ClientRoleRow = {
-    id: number;
-    uuid: string;
-    name: string;
-    slug: string;
-    description: string | null;
-    users_count: number;
-};
+type ClientRoleRow = RoleWithUsers;
 
 type PaginatedRoles = {
     data: ClientRoleRow[];
@@ -42,29 +38,21 @@ type Props = {
         description: string | null;
     };
     roles: PaginatedRoles;
+    availableUsers?: RoleUserItem[];
     filters: {
         search: string;
         per_page: number;
     };
 };
 
-function buildPageNumbers(current: number, last: number): number[] {
-    const start = Math.max(1, current - 2);
-    const end = Math.min(last, current + 2);
-    const pages: number[] = [];
-
-    for (let page = start; page <= end; page += 1) {
-        pages.push(page);
-    }
-
-    return pages;
-}
-
-export default function SsoClientRoles({ client, roles, filters }: Props) {
+export default function SsoClientRoles({ client, roles, availableUsers = [], filters }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingRole, setEditingRole] = useState<ClientRoleRow | null>(null);
+    const [usersRoleId, setUsersRoleId] = useState<number | null>(null);
     const isInitialMount = useRef(true);
+
+    const activeUsersRole = usersRoleId !== null ? (roles.data.find((role) => role.id === usersRoleId) ?? null) : null;
 
     const form = useForm({
         name: '',
@@ -151,8 +139,6 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
         });
     };
 
-    const pageNumbers = buildPageNumbers(roles.current_page, roles.last_page);
-
     return (
         <>
             <Head title={`Manage Roles — ${client.name}`} />
@@ -160,11 +146,11 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                        <Button type="button" size="icon" variant="outline" asChild>
+                        <EvaButton type="button" size="icon" variant="monolith" asChild>
                             <Link href={clientsIndex().url} aria-label="Back to Applications">
                                 <ArrowLeft />
                             </Link>
-                        </Button>
+                        </EvaButton>
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-6 text-primary" />
                             <div>
@@ -181,13 +167,13 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
                     </p>
                 </div>
 
-                <Card>
-                    <CardHeader className="flex flex-col gap-4 pb-4">
+                <EvaCard>
+                    <EvaCardHeader className="flex flex-col gap-4 pb-4">
                         <div className="flex justify-end">
-                            <Button onClick={openCreateDialog}>
+                            <EvaButton variant="primary" onClick={openCreateDialog}>
                                 <Plus data-icon="inline-start" />
                                 Add role
-                            </Button>
+                            </EvaButton>
                         </div>
 
                         <Separator />
@@ -195,126 +181,119 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <span>Show</span>
-                                <Select value={String(filters.per_page)} onValueChange={handlePerPageChange}>
-                                    <SelectTrigger className="w-20">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="10">10</SelectItem>
-                                            <SelectItem value="25">25</SelectItem>
-                                            <SelectItem value="50">50</SelectItem>
-                                            <SelectItem value="100">100</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
+                                <EvaSelect value={String(filters.per_page)} onValueChange={handlePerPageChange}>
+                                    <EvaSelectTrigger className="w-20">
+                                        <EvaSelectValue />
+                                    </EvaSelectTrigger>
+                                    <EvaSelectContent>
+                                        <EvaSelectGroup>
+                                            <EvaSelectItem value="10">10</EvaSelectItem>
+                                            <EvaSelectItem value="25">25</EvaSelectItem>
+                                            <EvaSelectItem value="50">50</EvaSelectItem>
+                                            <EvaSelectItem value="100">100</EvaSelectItem>
+                                        </EvaSelectGroup>
+                                    </EvaSelectContent>
+                                </EvaSelect>
                                 <span>entries</span>
                             </div>
 
                             <div className="relative w-full max-w-xs">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="pl-9" />
+                                <EvaInput type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="pl-9" />
                             </div>
                         </div>
-                    </CardHeader>
+                    </EvaCardHeader>
 
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader className="bg-muted/50">
-                                <TableRow>
-                                    <TableHead className="pl-6">Name</TableHead>
-                                    <TableHead>Id</TableHead>
-                                    <TableHead>Description</TableHead>
-                                    <TableHead className="pr-6 text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
+                    <EvaCardContent className="p-0">
+                        <EvaTable>
+                            <EvaTableHeader className="bg-muted/50">
+                                <EvaTableRow>
+                                    <EvaTableHead className="pl-6">Name</EvaTableHead>
+                                    <EvaTableHead>Id</EvaTableHead>
+                                    <EvaTableHead>Description</EvaTableHead>
+                                    <EvaTableHead>Users</EvaTableHead>
+                                    <EvaTableHead className="pr-6 text-right">Action</EvaTableHead>
+                                </EvaTableRow>
+                            </EvaTableHeader>
+                            <EvaTableBody>
                                 {roles.data.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={4} className="py-10 text-center text-sm text-muted-foreground">
+                                    <EvaTableRow>
+                                        <EvaTableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
                                             No roles found for this application.
-                                        </TableCell>
-                                    </TableRow>
+                                        </EvaTableCell>
+                                    </EvaTableRow>
                                 ) : (
                                     roles.data.map((role) => (
-                                        <TableRow key={role.id}>
-                                            <TableCell className="pl-6 font-medium">{role.name}</TableCell>
-                                            <TableCell>
+                                        <EvaTableRow key={role.id}>
+                                            <EvaTableCell className="pl-6 font-medium">{role.name}</EvaTableCell>
+                                            <EvaTableCell>
                                                 <code className="font-mono text-xs">{role.uuid}</code>
-                                            </TableCell>
-                                            <TableCell className="text-muted-foreground">{role.description ?? '-'}</TableCell>
-                                            <TableCell className="pr-6 text-right">
+                                            </EvaTableCell>
+                                            <EvaTableCell className="text-muted-foreground">{role.description ?? '-'}</EvaTableCell>
+                                            <EvaTableCell>
+                                                <EvaButton type="button" variant="monolith" size="sm" className="h-7 gap-1.5 px-2.5 text-xs" onClick={() => setUsersRoleId(role.id)}>
+                                                    <Users className="size-3.5 text-primary" />
+                                                    <span>
+                                                        {role.users_count} {role.users_count === 1 ? 'user' : 'users'}
+                                                    </span>
+                                                </EvaButton>
+                                            </EvaTableCell>
+                                            <EvaTableCell className="pr-6 text-right">
                                                 <div className="flex items-center justify-end gap-1">
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button type="button" size="icon" variant="ghost" onClick={() => openEditDialog(role)} aria-label={`Edit ${role.name}`}>
+                                                    <EvaTooltip>
+                                                        <EvaTooltipTrigger asChild>
+                                                            <EvaButton type="button" size="icon" variant="monolith" onClick={() => openEditDialog(role)} aria-label={`Edit ${role.name}`}>
                                                                 <Pencil />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Edit role</TooltipContent>
-                                                    </Tooltip>
+                                                            </EvaButton>
+                                                        </EvaTooltipTrigger>
+                                                        <EvaTooltipContent>Edit role</EvaTooltipContent>
+                                                    </EvaTooltip>
 
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button
-                                                                type="button"
-                                                                size="icon"
-                                                                variant="ghost"
-                                                                className="text-destructive hover:text-destructive"
-                                                                onClick={() => handleDelete(role)}
-                                                                aria-label={`Delete ${role.name}`}
-                                                            >
+                                                    <EvaTooltip>
+                                                        <EvaTooltipTrigger asChild>
+                                                            <EvaButton type="button" size="icon" variant="emergency" onClick={() => handleDelete(role)} aria-label={`Delete ${role.name}`}>
                                                                 <Trash2 />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>Delete role</TooltipContent>
-                                                    </Tooltip>
+                                                            </EvaButton>
+                                                        </EvaTooltipTrigger>
+                                                        <EvaTooltipContent>Delete role</EvaTooltipContent>
+                                                    </EvaTooltip>
                                                 </div>
-                                            </TableCell>
-                                        </TableRow>
+                                            </EvaTableCell>
+                                        </EvaTableRow>
                                     ))
                                 )}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
+                            </EvaTableBody>
+                        </EvaTable>
+                    </EvaCardContent>
 
-                    <CardFooter className="flex flex-wrap items-center justify-between gap-4 border-t pt-4">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {roles.from} to {roles.to} of {roles.total} {roles.total === 1 ? 'entry' : 'entries'}
-                        </p>
-
-                        <div className="flex items-center gap-1">
-                            <Button type="button" size="sm" variant="outline" disabled={roles.current_page <= 1} onClick={() => goToPage(roles.current_page - 1)}>
-                                &laquo; Previous
-                            </Button>
-
-                            {pageNumbers.map((pageNumber) => (
-                                <Button key={pageNumber} type="button" size="sm" variant={pageNumber === roles.current_page ? 'default' : 'outline'} onClick={() => goToPage(pageNumber)}>
-                                    {pageNumber}
-                                </Button>
-                            ))}
-
-                            <Button type="button" size="sm" variant="outline" disabled={roles.current_page >= roles.last_page} onClick={() => goToPage(roles.current_page + 1)}>
-                                Next &raquo;
-                            </Button>
-                        </div>
-                    </CardFooter>
-                </Card>
+                    <EvaCardFooter className="border-t pt-4">
+                        <EvaPagination
+                            from={roles.from}
+                            to={roles.to}
+                            total={roles.total}
+                            currentPage={roles.current_page}
+                            lastPage={roles.last_page}
+                            onPageChange={goToPage}
+                            itemLabel="entry"
+                            pluralLabel="entries"
+                        />
+                    </EvaCardFooter>
+                </EvaCard>
             </div>
 
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle className="uppercase">{editingRole ? 'Edit Role' : 'Add Role'}</DialogTitle>
-                        <DialogDescription>{editingRole ? `Update role in ${client.name}.` : `Add a new role to ${client.name}.`}</DialogDescription>
-                    </DialogHeader>
+            <EvaDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <EvaDialogContent>
+                    <EvaDialogHeader>
+                        <EvaDialogTitle className="uppercase">{editingRole ? 'Edit Role' : 'Add Role'}</EvaDialogTitle>
+                        <EvaDialogDescription>{editingRole ? `Update role in ${client.name}.` : `Add a new role to ${client.name}.`}</EvaDialogDescription>
+                    </EvaDialogHeader>
 
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-2">
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="client-role-name">
                                 Name <span className="text-destructive">*</span>
                             </Label>
-                            <Input
+                            <EvaInput
                                 id="client-role-name"
                                 value={form.data.name}
                                 onChange={(e) => form.setData('name', e.target.value)}
@@ -327,7 +306,7 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="client-role-slug">Slug (optional)</Label>
-                            <Input
+                            <EvaInput
                                 id="client-role-slug"
                                 value={form.data.slug}
                                 onChange={(e) => form.setData('slug', e.target.value)}
@@ -340,7 +319,7 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="client-role-description">Description</Label>
-                            <Input
+                            <EvaInput
                                 id="client-role-description"
                                 value={form.data.description}
                                 onChange={(e) => form.setData('description', e.target.value)}
@@ -350,18 +329,20 @@ export default function SsoClientRoles({ client, roles, filters }: Props) {
                             <InputError message={form.errors.description} />
                         </div>
 
-                        <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                        <EvaDialogFooter>
+                            <EvaButton type="button" variant="monolith" onClick={() => setDialogOpen(false)}>
                                 Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
+                            </EvaButton>
+                            <EvaButton type="submit" variant="primary" disabled={form.processing}>
                                 {form.processing && <Spinner data-icon="inline-start" />}
                                 Submit
-                            </Button>
-                        </DialogFooter>
+                            </EvaButton>
+                        </EvaDialogFooter>
                     </form>
-                </DialogContent>
-            </Dialog>
+                </EvaDialogContent>
+            </EvaDialog>
+
+            <RoleUsersModal open={activeUsersRole !== null} clientId={client.id} clientName={client.name} role={activeUsersRole} availableUsers={availableUsers} onClose={() => setUsersRoleId(null)} />
         </>
     );
 }

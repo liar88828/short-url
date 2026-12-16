@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { EvaButton } from '@/components/evangelion/button';
 import { Label } from '@/components/ui/label';
 import { CopyButton } from '@/components/copy-button';
 import { FileCodeIcon, SparklesIcon } from 'lucide-react';
@@ -19,10 +19,10 @@ export function JsonSchemaTab({ className = '' }: JsonSchemaTabProps) {
                     JSON Schema (Draft-07)
                 </Label>
                 <div className="flex items-center gap-2">
-                    <Button type="button" variant="ghost" size="sm" className="h-6 text-xs" onClick={formatGeneratedSchemaJson}>
+                    <EvaButton type="button" variant="monolith" size="sm" className="h-6 text-xs" onClick={formatGeneratedSchemaJson}>
                         <SparklesIcon className="mr-1 h-3 w-3 text-primary" />
                         Format JSON
-                    </Button>
+                    </EvaButton>
                     <CopyButton text={generatedSchemaJson} label="Salin Schema" />
                 </div>
             </div>
