@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\SsoUserController;
+use App\Http\Controllers\Auth\WebLoginChallengeController;
 use App\Http\Controllers\Auth\WebQrLoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSettingController;
@@ -29,6 +30,8 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['guest', 'throttle:60,1'])->group(function () {
     Route::post('qr-login/session', [WebQrLoginController::class, 'create'])->name('qr-login.session');
     Route::get('qr-login/status/{token}', [WebQrLoginController::class, 'status'])->name('qr-login.status');
+    Route::post('login-challenge', [WebLoginChallengeController::class, 'create'])->name('login-challenge.create');
+    Route::get('login-challenge/status/{token}', [WebLoginChallengeController::class, 'status'])->name('login-challenge.status');
 });
 Route::get('.well-known/openid-configuration', OidcDiscoveryController::class)->name('oidc.discovery');
 Route::get('.well-known/jwks.json', OidcJwksController::class)->name('oidc.jwks');

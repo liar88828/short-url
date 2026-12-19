@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FirebaseAuthController;
+use App\Http\Controllers\Api\LoginChallengeController;
 use App\Http\Controllers\Api\QrLoginController;
 use App\Http\Controllers\Api\SsoUserController;
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
@@ -21,6 +22,9 @@ Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [SsoUserController::class, 'show'])->name('api.user');
     Route::get('/userinfo', [SsoUserController::class, 'show'])->name('api.userinfo');
+    Route::post('/device/fcm-token', [LoginChallengeController::class, 'storeFcmToken'])->name('api.device.fcm-token');
+    Route::get('/login-challenge/pending', [LoginChallengeController::class, 'pending'])->name('api.login-challenge.pending');
+    Route::post('/login-challenge/respond', [LoginChallengeController::class, 'respond'])->name('api.login-challenge.respond');
     Route::post('/qr-login/scan', [QrLoginController::class, 'scan'])->name('api.qr-login.scan');
     Route::post('/qr-login/approve', [QrLoginController::class, 'approve'])->name('api.qr-login.approve');
 });
