@@ -1,10 +1,16 @@
-import { Clock, QrCode, RefreshCw, Smartphone } from 'lucide-react';
+import { Clock, Copy, QrCode, RefreshCw, Smartphone } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 
 const MAX_QR_ATTEMPTS = 5;
 const COOLDOWN_STORAGE_KEY = 'eva_qr_login_cooldown_until';
+
+type QrLoginPanelProps = {
+    apiUrl?: string;
+    serverIp?: string;
+};
 
 type QrSessionState = {
     token: string;
@@ -13,6 +19,8 @@ type QrSessionState = {
     ttl_seconds: number;
     remaining?: number;
     max_attempts?: number;
+    api_url?: string;
+    server_ip?: string;
 };
 
 type QrRateLimitError = {
@@ -115,7 +123,7 @@ async function requestQrSession(): Promise<QrFetchResult> {
     }
 }
 
-export function QrLoginPanel() {
+export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
     const [initialCooldown] = useState<number>(() => readStoredCooldownSeconds());
     const [session, setSession] = useState<QrSessionState | null>(null);
     const [status, setStatus] = useState<QrPollStatus>('pending');
@@ -311,6 +319,43 @@ export function QrLoginPanel() {
                 <Smartphone className="size-3.5 shrink-0" style={{ color: 'var(--eu-accent)' }} />
                 Scan with your Flutter app, then confirm biometric &amp; password.
             </p>
+
+            <div
+                className="flex w-full flex-col gap-1.5 px-3 py-2 text-left text-[11px]"
+                style={{
+                    border: '1px solid var(--eu-border-soft)',
+                    background: 'var(--eu-bg)',
+                    fontFamily: 'var(--eva-mono), monospace',
+                }}
+            >
+                <div className="flex items-center justify-between gap-2">
+                    <span style={{ color: 'var(--eu-muted)' }}>CURRENT API</span>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate font-semibold" style={{ color: 'var(--eu-accent)' }}>
+                            {session?.api_url ?? apiUrl ?? `${window.location.origin}/api`}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const resolvedApi = session?.api_url ?? apiUrl ?? `${window.location.origin}/api`;
+                                void navigator.clipboard?.writeText(resolvedApi);
+                                toast.success('API URL copied');
+                            }}
+                            aria-label="Copy API URL"
+                            className="shrink-0 p-0.5 hover:opacity-80"
+                            style={{ color: 'var(--eu-muted)' }}
+                        >
+                            <Copy className="size-3" />
+                        </button>
+                    </div>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                    <span style={{ color: 'var(--eu-muted)' }}>CURRENT IP</span>
+                    <span className="font-semibold" style={{ color: 'var(--eu-ink)' }}>
+                        {session?.server_ip ?? serverIp ?? window.location.hostname}
+                    </span>
+                </div>
+            </div>
 
             <div className="flex w-full items-center justify-between gap-3">
                 <span className="font-mono text-[11px] tracking-wider uppercase" style={{ color: remaining === 0 || isCooldown ? 'var(--eu-alert)' : 'var(--eu-muted)' }}>

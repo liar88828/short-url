@@ -13,9 +13,11 @@ import { home } from '@/routes';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    apiUrl?: string;
+    serverIp?: string;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, apiUrl, serverIp }: Props) {
     const [evaTheme, setEvaTheme] = useState<EvaTheme>('original');
     const [authMode, setAuthMode] = useState<'credentials' | 'qr'>('credentials');
 
@@ -120,7 +122,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 </button>
                             </div>
 
-                            {authMode === 'qr' ? <QrLoginPanel /> : <CredentialsLoginPanel canResetPassword={canResetPassword} />}
+                            {authMode === 'qr' ? <QrLoginPanel apiUrl={apiUrl} serverIp={serverIp} /> : <CredentialsLoginPanel canResetPassword={canResetPassword} />}
                         </div>
                     </main>
                 </div>

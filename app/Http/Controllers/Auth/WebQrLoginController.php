@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\QrLoginSession;
+use App\Support\NetworkInfo;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -53,6 +54,8 @@ class WebQrLoginController extends Controller
             'expires_at' => now()->addSeconds($ttlSeconds),
         ]);
 
+        $network = NetworkInfo::resolve($request);
+
         return response()->json([
             'token' => $session->token,
             'qr_svg' => $this->renderQrSvg($session->token),
@@ -60,6 +63,8 @@ class WebQrLoginController extends Controller
             'ttl_seconds' => $ttlSeconds,
             'remaining' => RateLimiter::remaining($rateLimitKey, self::MAX_GENERATE_ATTEMPTS),
             'max_attempts' => self::MAX_GENERATE_ATTEMPTS,
+            'api_url' => $network['api_url'],
+            'server_ip' => $network['server_ip'],
         ]);
     }
 
