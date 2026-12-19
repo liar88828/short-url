@@ -1,17 +1,32 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FirebaseAuthController;
+use App\Http\Controllers\Api\QrLoginController;
 use App\Http\Controllers\Api\SsoUserController;
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
 use App\Http\Middleware\BlockApiV1OnErrors;
 use App\Http\Middleware\CacheApiV1Response;
 use App\Http\Middleware\LogApiV1Request;
 use App\Http\Middleware\RecordApiV1ResponseSchema;
+use App\Http\Middleware\VerifyFirebaseAuth;
 use App\Http\Middleware\VerifySsoApiKey;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:api')->group(function () {
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('api.login');
+
+Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [SsoUserController::class, 'show'])->name('api.user');
     Route::get('/userinfo', [SsoUserController::class, 'show'])->name('api.userinfo');
+    Route::post('/qr-login/scan', [QrLoginController::class, 'scan'])->name('api.qr-login.scan');
+    Route::post('/qr-login/approve', [QrLoginController::class, 'approve'])->name('api.qr-login.approve');
+});
+
+Route::middleware([VerifyFirebaseAuth::class, 'throttle:60,1'])->group(function () {
+    Route::post('/firebase/link', [FirebaseAuthController::class, 'link'])->name('api.firebase.link');
 });
 
 Route::prefix('v1')

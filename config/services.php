@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID'),
+        'project_number' => env('FIREBASE_PROJECT_NUMBER'),
+        'app_check_enabled' => env('FIREBASE_APP_CHECK_ENABLED', true),
+        'recent_auth_max_age_seconds' => (int) env('FIREBASE_RECENT_AUTH_MAX_AGE', 300),
+        'qr_ttl_seconds' => (int) env('QR_LOGIN_TTL_SECONDS', 180),
+    ],
+
 ];

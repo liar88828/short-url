@@ -22,6 +22,8 @@ use Laravel\Passport\HasApiTokens;
 /**
  * @property int $id
  * @property string|null $uuid
+ * @property string|null $firebase_uid
+ * @property Carbon|null $firebase_linked_at
  * @property string $name
  * @property string|null $first_name
  * @property string|null $last_name
@@ -44,6 +46,8 @@ use Laravel\Passport\HasApiTokens;
  */
 #[Fillable([
     'uuid',
+    'firebase_uid',
+    'firebase_linked_at',
     'name',
     'first_name',
     'last_name',
@@ -82,6 +86,7 @@ class User extends Authenticatable implements OAuthenticatable, PasskeyUser
         return [
             'birthdate' => 'date',
             'email_verified_at' => 'datetime',
+            'firebase_linked_at' => 'datetime',
             'password' => 'hashed',
             'is_locked' => 'bool',
             'require_password_change' => 'bool',
@@ -140,5 +145,15 @@ class User extends Authenticatable implements OAuthenticatable, PasskeyUser
     {
         return $this->belongsToMany(OAuthClient::class, 'sso_favorite_apps', 'user_id', 'oauth_client_id')
             ->withTimestamps();
+    }
+
+    /**
+     * Get the QR login sessions approved by this user.
+     *
+     * @return HasMany<QrLoginSession, $this>
+     */
+    public function qrLoginSessions(): HasMany
+    {
+        return $this->hasMany(QrLoginSession::class);
     }
 }

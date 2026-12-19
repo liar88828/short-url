@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\SsoUserController;
+use App\Http\Controllers\Auth\WebQrLoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\ItemShortController;
@@ -25,6 +26,10 @@ use App\Http\Controllers\SsoUserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+Route::middleware(['guest', 'throttle:60,1'])->group(function () {
+    Route::post('qr-login/session', [WebQrLoginController::class, 'create'])->name('qr-login.session');
+    Route::get('qr-login/status/{token}', [WebQrLoginController::class, 'status'])->name('qr-login.status');
+});
 Route::get('.well-known/openid-configuration', OidcDiscoveryController::class)->name('oidc.discovery');
 Route::get('.well-known/jwks.json', OidcJwksController::class)->name('oidc.jwks');
 Route::get('logout', SsoLogoutController::class)->name('sso.logout');

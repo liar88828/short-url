@@ -32,3 +32,4 @@ storage/framework/lsp-*
  
 .vitest/
 storage/framework/views/*
+.secret/*.json
