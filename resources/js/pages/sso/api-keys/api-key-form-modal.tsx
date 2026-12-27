@@ -12,6 +12,8 @@ import { EvaInput, EvaTextarea } from '@/components/evangelion/input';
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { API_KEY_HTTP_METHODS as HTTP_METHODS } from '@/lib/constant';
+import { parseNonEmptyLines } from '@/lib/formater';
 import type { ApiKeyRow, ProviderOption } from './types';
 
 type Props = {
@@ -21,8 +23,6 @@ type Props = {
     providers: ProviderOption[];
     internalResources: string[];
 };
-
-const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', '*'] as const;
 
 export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, internalResources }: Props) {
     const [permMethod, setPermMethod] = useState('GET');
@@ -85,10 +85,7 @@ export function ApiKeyFormModal({ open, onOpenChange, editingKey, providers, int
 
         const normalizedPath = trimmedPath.startsWith('/') ? trimmedPath : `/${trimmedPath}`;
         const entry = `${permMethod}:${normalizedPath}`;
-        const existing = form.data.permissions
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .filter(Boolean);
+        const existing = parseNonEmptyLines(form.data.permissions);
 
         if (!existing.includes(entry)) {
             form.setData('permissions', [...existing, entry].join('\n'));

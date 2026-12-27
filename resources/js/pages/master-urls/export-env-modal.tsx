@@ -4,6 +4,7 @@ import { CopyButton } from '@/components/copy-button';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
+import { buildMasterUrlEnvContent as buildEnvContent, downloadTextFile as downloadEnvFile } from '@/lib/env-export';
 import type { ItemShort, MasterUrl } from '@/types';
 
 export type EnvExportMode = 'real' | 'short';
@@ -20,51 +21,6 @@ type Props = {
     onClose: () => void;
     entries: SelectedEnvEntry[];
 };
-
-function toEnvPrefix(name: string): string {
-    const cleaned = name
-        .trim()
-        .toUpperCase()
-        .replace(/[^A-Z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '');
-
-    if (!cleaned) {
-        return 'API';
-    }
-
-    return /^\d/.test(cleaned) ? `APP_${cleaned}` : cleaned;
-}
-
-function buildEnvContent(entries: SelectedEnvEntry[], mode: EnvExportMode, origin: string): string {
-    const usedPrefixes = new Map<string, number>();
-
-    return entries
-        .map(({ item, master }) => {
-            const basePrefix = toEnvPrefix(item.short_url || item.short_name);
-            const count = usedPrefixes.get(basePrefix) ?? 0;
-            usedPrefixes.set(basePrefix, count + 1);
-            const prefix = count === 0 ? basePrefix : `${basePrefix}_${count + 1}`;
-
-            if (mode === 'real') {
-                return [`# ${item.short_name} (${master.original_name}) - Real`, `${prefix}_URL="${master.original_url}"`, `${prefix}_TOKEN="${master.original_token ?? ''}"`].join('\n');
-            }
-
-            return [`# ${item.short_name} - Short / Gateway`, `${prefix}_URL="${origin}/${item.short_url}"`, `${prefix}_TOKEN="${item.short_token}"`].join('\n');
-        })
-        .join('\n\n');
-}
-
-function downloadEnvFile(content: string, filename: string): void {
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-}
 
 export function ExportEnvModal({ open, mode, onModeChange, onClose, entries }: Props) {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';

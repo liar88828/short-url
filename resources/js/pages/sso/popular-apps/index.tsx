@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Calendar, ChevronDown, Download, ExternalLink, Layers, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { exportMethod, index } from '@/actions/App/Http/Controllers/SsoPopularAppsController';
+import SsoPopularAppsController, { exportMethod, index } from '@/actions/App/Http/Controllers/SsoPopularAppsController';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -9,6 +9,8 @@ import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaInput, EvaInputSearch } from '@/components/evangelion/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
+import { POPULAR_APPS_DAY_OPTIONS as DAY_OPTIONS } from '@/lib/constant';
+import { formatNumber, formatRelativeTime, getInitials } from '@/lib/formater';
 
 type PopularAppMetric = {
     id: string;
@@ -44,64 +46,6 @@ type Props = {
         search: string;
     };
 };
-
-function formatNumber(value: number): string {
-    return new Intl.NumberFormat('id-ID').format(value);
-}
-
-function formatRelativeTime(iso: string | null): string {
-    if (!iso) {
-        return 'Belum ada akses';
-    }
-
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
-        return '-';
-    }
-
-    const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000);
-    const absSeconds = Math.abs(diffSeconds);
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-
-    if (absSeconds < 60) {
-        return rtf.format(diffSeconds, 'second');
-    }
-
-    const diffMinutes = Math.round(diffSeconds / 60);
-
-    if (Math.abs(diffMinutes) < 60) {
-        return rtf.format(diffMinutes, 'minute');
-    }
-
-    const diffHours = Math.round(diffMinutes / 60);
-
-    if (Math.abs(diffHours) < 24) {
-        return rtf.format(diffHours, 'hour');
-    }
-
-    const diffDays = Math.round(diffHours / 24);
-
-    return rtf.format(diffDays, 'day');
-}
-
-function appInitials(name: string): string {
-    return (
-        name
-            .replace(/^@/, '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase() ?? '')
-            .join('') || 'AP'
-    );
-}
-
-const DAY_OPTIONS = [
-    { value: 7, label: '7 Hari' },
-    { value: 14, label: '14 Hari' },
-    { value: 30, label: '30 Hari' },
-];
 
 export default function SsoPopularAppsIndex({ summary, topApps, apps, availableApps, filters }: Props) {
     const [search, setSearch] = useState(filters.search);
@@ -353,7 +297,7 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
                                     <div className="flex items-center gap-3">
                                         <Avatar className="size-10 rounded-none border" style={{ borderColor: 'var(--eu-border)' }}>
                                             {app.logo_url && <AvatarImage src={app.logo_url} alt={app.name} />}
-                                            <AvatarFallback className="rounded-none text-xs font-semibold">{appInitials(app.name)}</AvatarFallback>
+                                            <AvatarFallback className="rounded-none text-xs font-semibold">{getInitials(app.name, 'AP')}</AvatarFallback>
                                         </Avatar>
                                         <div className="min-w-0 flex-1">
                                             <div className="truncate text-base font-bold tracking-wide uppercase" style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-ink)' }}>
@@ -463,7 +407,7 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
                                             <div className="flex items-center gap-3">
                                                 <Avatar className="size-8 rounded-none border" style={{ borderColor: 'var(--eu-border)' }}>
                                                     {app.logo_url && <AvatarImage src={app.logo_url} alt={app.name} />}
-                                                    <AvatarFallback className="rounded-none text-[10px] font-semibold">{appInitials(app.name)}</AvatarFallback>
+                                                    <AvatarFallback className="rounded-none text-[10px] font-semibold">{getInitials(app.name, 'AP')}</AvatarFallback>
                                                 </Avatar>
                                                 <div className="flex flex-col">
                                                     <span className="font-medium">{app.name}</span>
@@ -497,3 +441,10 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
         </>
     );
 }
+
+SsoPopularAppsIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'Popular Apps', href: SsoPopularAppsController.index().url },
+    ],
+};

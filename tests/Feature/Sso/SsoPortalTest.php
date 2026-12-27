@@ -103,4 +103,24 @@ class SsoPortalTest extends TestCase
 
         $this->assertSame(3, $user->favoriteApps()->count());
     }
+
+    public function test_user_can_create_basic_website_from_portal(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('sso.portal.index'))
+            ->post(route('sso.clients.store'), [
+                'basic_mode' => true,
+                'from_portal' => true,
+                'name' => 'Portal Bookmark App',
+                'description' => 'Internal link card',
+            ])
+            ->assertRedirect(route('sso.portal.index'));
+
+        $this->assertDatabaseHas('oauth_clients', [
+            'name' => 'Portal Bookmark App',
+            'description' => 'Internal link card',
+        ]);
+    }
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import { store } from '@/actions/App/Http/Controllers/ItemShortController';
+import ItemShortController, { store } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaButton } from '@/components/evangelion/button';
@@ -164,6 +164,6 @@ ItemShortCreate.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master & Short URLs', href: masterIndex().url },
-        { title: 'Tambah Short Item', href: '#' },
+        { title: 'Tambah Short Item', href: ItemShortController.create().url },
     ],
 };

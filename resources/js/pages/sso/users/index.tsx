@@ -3,7 +3,7 @@ import { ListChecks, Lock, LockOpen, LogIn, Plus, Search, Trash2 } from 'lucide-
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { show as showUser } from '@/actions/App/Http/Controllers/SsoUserDetailController';
-import { destroy, impersonate, index, toggleLock } from '@/actions/App/Http/Controllers/SsoUserManagementController';
+import SsoUserManagementController, { destroy, impersonate, index, toggleLock } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaInputSearch } from '@/components/evangelion/input';
@@ -13,6 +13,7 @@ import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/evangelion/tooltip';
+import { formatDateTime as formatCreatedAt } from '@/lib/formater';
 import type { PaginatedUsers, RoleOption, RoleOrGroupOption, SsoUserRow } from './types';
 import { UserFormModal } from './user-form-modal';
 
@@ -25,26 +26,6 @@ type Props = {
     roles: RoleOption[];
     groups: RoleOrGroupOption[];
 };
-
-function formatCreatedAt(iso: string | null): string {
-    if (!iso) {
-        return '-';
-    }
-
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
-        return '-';
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    }).format(date);
-}
 
 export default function SsoUsersIndex({ users, filters, roles, groups }: Props) {
     const { auth } = usePage().props;
@@ -349,3 +330,10 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
         </>
     );
 }
+
+SsoUsersIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'SSO Users', href: SsoUserManagementController.index().url },
+    ],
+};

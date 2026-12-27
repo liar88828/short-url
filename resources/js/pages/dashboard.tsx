@@ -1,9 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import { FileCodeIcon, GlobeIcon, HistoryIcon, LayersIcon, SendIcon, ServerIcon, TrendingUpIcon } from 'lucide-react';
+import DashboardController from '@/actions/App/Http/Controllers/DashboardController';
 import { CopyButton } from '@/components/copy-button';
+import { MethodBadge, StatusBadge } from '@/components/http-badges';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
-import { dashboard, sandbox } from '@/routes';
+import { sandbox } from '@/routes';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterUrlsIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
@@ -64,41 +66,6 @@ type Props = {
     topItemShorts: TopItemShort[];
 };
 
-function MethodBadge({ method }: { method: string }) {
-    const m = method.toUpperCase();
-    const variant = m === 'GET' ? 'blue' : m === 'POST' ? 'mint' : m === 'DELETE' ? 'emergency' : undefined;
-
-    return (
-        <span className="eu-badge" data-variant={variant}>
-            {m}
-        </span>
-    );
-}
-
-function StatusBadge({ status }: { status: number | null }) {
-    if (!status) {
-        return <span className="eu-badge">UNKNOWN</span>;
-    }
-
-    if (status >= 200 && status < 300) {
-        return (
-            <span className="eu-badge" data-variant="mint">
-                {status} OK
-            </span>
-        );
-    }
-
-    if (status >= 400 && status < 500) {
-        return <span className="eu-badge">{status} CLIENT ERR</span>;
-    }
-
-    return (
-        <span className="eu-badge" data-variant="emergency">
-            {status} ERROR
-        </span>
-    );
-}
-
 export default function Dashboard({ stats, trafficDays, recentLogs, topItemShorts }: Props) {
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const maxDayTraffic = Math.max(1, ...trafficDays.map((d) => d.total));
@@ -128,7 +95,7 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
                             </div>
 
                             <h1 className="text-2xl font-extrabold tracking-tight uppercase sm:text-3xl" style={{ fontFamily: 'var(--eva-mincho), serif', color: 'var(--eu-ink)' }}>
-                                API Gateway &amp; Schema Hub
+                                API Gateway &amp; Schema Hub XXX
                             </h1>
 
                             <p className="text-xs leading-relaxed sm:text-sm" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-geist), sans-serif' }}>
@@ -150,8 +117,10 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
                 </section>
 
                 {/* Stat Metric Cards Grid */}
-                <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
                     <EvaStatTile
+                        border
+                        className="min-w-0"
                         label="TOTAL TRAFFIC"
                         labelJp="通信量"
                         value={stats.total_requests.toLocaleString('id-ID')}
@@ -160,6 +129,8 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
                         tone="ok"
                     />
                     <EvaStatTile
+                        border
+                        className="min-w-0"
                         label="SHORT URLS"
                         labelJp="短縮URL"
                         value={stats.active_item_shorts}
@@ -167,8 +138,19 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
                         caption={`Master Backend: ${stats.total_master_urls}`}
                         tone="default"
                     />
-                    <EvaStatTile label="SCHEMA CONTRACTS" labelJp="構造" value={stats.total_schemas} unit="DRAFT-07" caption={`${stats.validated_schemas} Tervalidasi`} tone="ok" />
                     <EvaStatTile
+                        border
+                        className="min-w-0"
+                        label="SCHEMA CONTRACTS"
+                        labelJp="構造"
+                        value={stats.total_schemas}
+                        unit="DRAFT-07"
+                        caption={`${stats.validated_schemas} Tervalidasi`}
+                        tone="ok"
+                    />
+                    <EvaStatTile
+                        border
+                        className="min-w-0"
                         label="AVG LATENCY"
                         labelJp="遅延"
                         value={stats.avg_duration_ms}
@@ -442,7 +424,7 @@ Dashboard.layout = {
     breadcrumbs: [
         {
             title: 'Dashboard',
-            href: dashboard(),
+            href: DashboardController.index().url,
         },
     ],
 };

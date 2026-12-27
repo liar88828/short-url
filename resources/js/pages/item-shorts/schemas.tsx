@@ -4,7 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import useSWR from 'swr';
 import { dashboard, sandbox } from '@/routes';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
-import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
+import ItemShortController, { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
 import { destroy as destroySchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
@@ -281,10 +281,10 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
     );
 }
 
-ItemShortSchemas.layout = {
+ItemShortSchemas.layout = ({ itemShort }: Props) => ({
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master URLs', href: masterIndex().url },
-        { title: 'Schema API', href: '#' },
+        { title: 'Schema API', href: ItemShortController.schemas(itemShort.id).url },
     ],
-};
+});

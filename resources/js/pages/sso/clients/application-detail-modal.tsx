@@ -7,7 +7,8 @@ import { index as clientRolesIndex } from '@/actions/App/Http/Controllers/SsoCli
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { copyToClipboard } from '@/hooks/use-copy';
-import { buildEnvSnippet, formatCreatedAt } from './types';
+import { buildSsoClientEnvSnippet as buildEnvSnippet } from '@/lib/env-export';
+import { formatDateTime as formatCreatedAt } from '@/lib/formater';
 import type { SsoClientItem } from './types';
 
 type ApplicationDetailModalProps = {

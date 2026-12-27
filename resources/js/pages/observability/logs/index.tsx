@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { EyeIcon, FileTextIcon, GlobeIcon, RefreshCwIcon, RotateCcwIcon, SearchIcon, ShieldCheckIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
+import ObservabilityLogsController, { clear, index } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
@@ -699,3 +699,10 @@ export default function ObservabilityLogs({ tab, files, selectedFile, systemLogs
         </>
     );
 }
+
+ObservabilityLogs.layout = {
+    breadcrumbs: [
+        { title: 'Observability', href: '#' },
+        { title: 'Logs', href: ObservabilityLogsController.index().url },
+    ],
+};

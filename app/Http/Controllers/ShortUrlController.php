@@ -18,6 +18,7 @@ class ShortUrlController extends Controller
     {
         $shortUrls = ShortUrl::latest()->paginate(15);
 
+        // @ignore-FindLayout
         return Inertia::render('short-urls/index', [
             'shortUrls' => $shortUrls,
         ]);
@@ -28,6 +29,7 @@ class ShortUrlController extends Controller
      */
     public function create(): Response
     {
+        // @ignore-FindLayout
         return Inertia::render('short-urls/create');
     }
 
@@ -47,6 +49,7 @@ class ShortUrlController extends Controller
      */
     public function edit(ShortUrl $shortUrl): Response
     {
+        // @ignore-FindLayout
         return Inertia::render('short-urls/edit', [
             'shortUrl' => $shortUrl->makeVisible(['url_token', 'api_token']),
         ]);

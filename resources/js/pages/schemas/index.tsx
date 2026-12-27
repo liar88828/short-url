@@ -2,8 +2,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import { CheckCircle2Icon, ClockIcon, ExternalLinkIcon, FileCodeIcon, FlaskConicalIcon, GlobeIcon, HistoryIcon, PencilIcon, PlusIcon, TrashIcon, UserCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import DashboardController from '@/actions/App/Http/Controllers/DashboardController';
 import { logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
-import { destroy as destroySchemaPayload, index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
+import SchemaPayloadController, { destroy as destroySchemaPayload, index as schemasIndex } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { CopyButton } from '@/components/copy-button';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
@@ -13,6 +14,7 @@ import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaTable, EvaTableBody, EvaTableCell, EvaTableHead, EvaTableHeader, EvaTableRow } from '@/components/evangelion/table';
 import { useDebounceInertia } from '@/hooks/use-debounce-inertia';
+import { getEvaMethodVariant } from '@/lib/formater';
 import { SchemaPayloadModal } from '@/pages/schemas/schema-payload-modal';
 import { sandbox } from '@/routes';
 import type { ItemShort, PaginatedData, SchemaPayload } from '@/types';
@@ -32,24 +34,6 @@ type Props = {
         total_hits: number;
     };
 };
-
-function getEvaMethodVariant(method: string): 'blue' | 'mint' | 'emergency' | undefined {
-    const m = method.toUpperCase();
-
-    if (m === 'GET') {
-        return 'blue';
-    }
-
-    if (m === 'POST') {
-        return 'mint';
-    }
-
-    if (m === 'DELETE') {
-        return 'emergency';
-    }
-
-    return undefined;
-}
 
 export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Props) {
     const [modalOpen, setModalOpen] = useState(false);
@@ -415,3 +399,10 @@ export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Pr
         </>
     );
 }
+
+SchemasIndex.layout = {
+    breadcrumbs: [
+        { title: 'Dashboard', href: DashboardController.index().url },
+        { title: 'Endpoint Schemas', href: SchemaPayloadController.index().url },
+    ],
+};

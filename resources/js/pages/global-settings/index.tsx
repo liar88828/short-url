@@ -1,13 +1,16 @@
 import { Head, useForm } from '@inertiajs/react';
-import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, SaveIcon, ScrollTextIcon, ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
+import { ActivityIcon, ClockIcon, DatabaseIcon, DatabaseZapIcon, GitForkIcon, SaveIcon, ScrollTextIcon, ShieldAlertIcon, ShieldCheckIcon, SparklesIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
+import DashboardController from '@/actions/App/Http/Controllers/DashboardController';
+import GlobalSettingController, { update as updateGlobalSetting } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { EvaInput } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { EvaSwitch } from '@/components/evangelion/switch';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Label } from '@/components/ui/label';
+import { formatTtlSummary, resolveUnit, TTL_PRESETS as PRESETS, UNIT_LABELS, UNIT_MULTIPLIERS } from '@/lib/formater';
+import type { TimeUnit } from '@/lib/formater';
 
 export interface GlobalSetting {
     id: number;
@@ -26,72 +29,9 @@ export interface GlobalSetting {
     observability_slow_query_ms: number;
     is_observability_metrics_snapshot_enabled: boolean;
     observability_metrics_snapshot_interval_seconds: number;
+    is_login_portal_enabled: boolean;
     created_at?: string | null;
     updated_at?: string | null;
-}
-
-type TimeUnit = 'seconds' | 'minutes' | 'hours' | 'days';
-
-const UNIT_MULTIPLIERS: Record<TimeUnit, number> = {
-    seconds: 1,
-    minutes: 60,
-    hours: 3600,
-    days: 86400,
-};
-
-const UNIT_LABELS: Record<TimeUnit, string> = {
-    seconds: 'Detik',
-    minutes: 'Menit',
-    hours: 'Jam',
-    days: 'Hari',
-};
-
-const PRESETS: { label: string; seconds: number; unit: TimeUnit }[] = [
-    { label: '30 Detik', seconds: 30, unit: 'seconds' },
-    { label: '1 Menit', seconds: 60, unit: 'minutes' },
-    { label: '5 Menit', seconds: 300, unit: 'minutes' },
-    { label: '10 Menit', seconds: 600, unit: 'minutes' },
-    { label: '1 Jam', seconds: 3600, unit: 'hours' },
-    { label: '1 Hari', seconds: 86400, unit: 'days' },
-    { label: '7 Hari', seconds: 604800, unit: 'days' },
-];
-
-function resolveUnit(seconds: number): TimeUnit {
-    if (seconds >= 86400 && seconds % 86400 === 0) {
-        return 'days';
-    }
-
-    if (seconds >= 3600 && seconds % 3600 === 0) {
-        return 'hours';
-    }
-
-    if (seconds >= 60 && seconds % 60 === 0) {
-        return 'minutes';
-    }
-
-    return 'seconds';
-}
-
-function formatTtlSummary(seconds: number): string {
-    if (seconds % 86400 === 0) {
-        const days = seconds / 86400;
-
-        return `${days} hari (${seconds} detik)`;
-    }
-
-    if (seconds % 3600 === 0) {
-        const hours = seconds / 3600;
-
-        return `${hours} jam (${seconds} detik)`;
-    }
-
-    if (seconds % 60 === 0) {
-        const minutes = seconds / 60;
-
-        return `${minutes} menit (${seconds} detik)`;
-    }
-
-    return `${seconds} detik`;
 }
 
 type Props = {
@@ -125,6 +65,7 @@ export default function GlobalSettingsIndex({ settings }: Props) {
         observability_slow_query_ms: settings.observability_slow_query_ms ?? 100,
         is_observability_metrics_snapshot_enabled: settings.is_observability_metrics_snapshot_enabled ?? true,
         observability_metrics_snapshot_interval_seconds: settings.observability_metrics_snapshot_interval_seconds ?? 60,
+        is_login_portal_enabled: settings.is_login_portal_enabled ?? true,
     });
 
     const handleAmountChange = (raw: string) => {
@@ -822,6 +763,31 @@ export default function GlobalSettingsIndex({ settings }: Props) {
                                     )}
                                 </div>
                             </div>
+
+                            <div className="my-1" style={{ borderTop: '1px solid var(--eu-border-soft)' }} />
+
+                            {/* Login Portal Transition */}
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start gap-3">
+                                    <div className="mt-0.5 p-2" style={{ border: '1px solid var(--eu-border-soft)', background: 'var(--eu-surface-2)', color: 'var(--eu-accent)' }}>
+                                        <SparklesIcon className="size-4" />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <div className="flex items-center gap-2">
+                                            <Label htmlFor="login-portal-switch" className="cursor-pointer text-sm font-semibold">
+                                                Login Portal Transition
+                                            </Label>
+                                            <span className="eu-badge" data-variant={data.is_login_portal_enabled ? 'mint' : undefined}>
+                                                {data.is_login_portal_enabled ? 'ON' : 'OFF'}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs" style={{ color: 'var(--eu-muted)' }}>
+                                            Tampilkan animasi transisi Dimensional Portal saat login berhasil sebelum masuk ke dashboard.
+                                        </p>
+                                    </div>
+                                </div>
+                                <EvaSwitch id="login-portal-switch" checked={data.is_login_portal_enabled} onCheckedChange={(checked) => setData('is_login_portal_enabled', checked)} />
+                            </div>
                         </div>
 
                         {/* Footer Save Bar */}
@@ -840,3 +806,10 @@ export default function GlobalSettingsIndex({ settings }: Props) {
         </>
     );
 }
+
+GlobalSettingsIndex.layout = {
+    breadcrumbs: [
+        { title: 'Dashboard', href: DashboardController.index().url },
+        { title: 'Global Settings', href: GlobalSettingController.index().url },
+    ],
+};

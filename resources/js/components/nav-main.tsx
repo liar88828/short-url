@@ -13,7 +13,7 @@ export function NavMain({ items, label = 'Platform' }: { items: NavItem[]; label
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton asChild isActive={isCurrentUrl(item.href)} tooltip={{ children: item.title }}>
-                            <Link href={item.href} prefetch>
+                            <Link href={item.href} prefetch viewTransition>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>

@@ -16,12 +16,16 @@ class StoreSsoClientRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isBasicMode = $this->boolean('basic_mode');
+
         return [
+            'basic_mode' => ['sometimes', 'boolean'],
+            'from_portal' => ['sometimes', 'boolean'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:500'],
-            'redirect_uris' => ['required_without:redirect_url', 'array', 'min:1'],
+            'redirect_uris' => [$isBasicMode ? 'nullable' : 'required_without:redirect_url', 'array', ...($isBasicMode ? [] : ['min:1'])],
             'redirect_uris.*' => ['required', 'url', 'max:2048'],
-            'redirect_url' => ['required_without:redirect_uris', 'nullable', 'url', 'max:2048'],
+            'redirect_url' => [$isBasicMode ? 'nullable' : 'required_without:redirect_uris', 'nullable', 'url', 'max:2048'],
             'origin_url' => ['nullable', 'url', 'max:2048'],
             'secondary_urls' => ['nullable', 'array'],
             'secondary_urls.*.url' => ['required', 'url', 'max:2048'],

@@ -2,7 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, Lock, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import {
+import SsoUserDetailController, {
     destroyAllSessions,
     destroyGroupMembership,
     destroyRegistration,
@@ -13,7 +13,7 @@ import {
     toggleRequirePasswordChange,
     updateRegistration,
 } from '@/actions/App/Http/Controllers/SsoUserDetailController';
-import { index as usersIndex, toggleLock, update as updateUser } from '@/actions/App/Http/Controllers/SsoUserManagementController';
+import SsoUserManagementController, { index as usersIndex, toggleLock, update as updateUser } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCard, EvaCardContent, EvaCardHeader, EvaCardTitle } from '@/components/evangelion/card';
@@ -32,6 +32,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { formatDateTime, getInitials } from '@/lib/formater';
 
 type RoleOption = {
     id: number;
@@ -129,37 +130,6 @@ type Props = {
     availableGroups: GroupOption[];
     allRoles: RoleOption[];
 };
-
-function formatDateTime(iso: string | null): string {
-    if (!iso) {
-        return '-';
-    }
-
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
-        return '-';
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    }).format(date);
-}
-
-function userInitials(name: string): string {
-    return (
-        name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((p) => p[0]?.toUpperCase() ?? '')
-            .join('') || 'U'
-    );
-}
 
 export default function SsoUserShow({ user, sessions, loginLogs, logFilters, registrations, groupMemberships, applications, availableGroups, allRoles }: Props) {
     const [editOpen, setEditOpen] = useState(false);
@@ -410,7 +380,7 @@ export default function SsoUserShow({ user, sessions, loginLogs, logFilters, reg
                                             className="rounded-none text-lg font-bold"
                                             style={{ background: 'var(--eu-surface-2)', color: 'var(--eu-accent)', fontFamily: 'var(--eva-mono), monospace' }}
                                         >
-                                            {userInitials(user.name)}
+                                            {getInitials(user.name, 'U')}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="flex flex-col gap-1.5">
@@ -992,3 +962,10 @@ export default function SsoUserShow({ user, sessions, loginLogs, logFilters, reg
         </>
     );
 }
+
+SsoUserShow.layout = ({ user }: Props) => ({
+    breadcrumbs: [
+        { title: 'SSO Users', href: SsoUserManagementController.index().url },
+        { title: user.name, href: SsoUserDetailController.show(user.id).url },
+    ],
+});

@@ -6,6 +6,7 @@ import { schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShort
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
+import { getMethodColor } from '@/lib/formater';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { JsonSchemaTab } from '@/pages/item-shorts/json-schema-tab';
@@ -38,23 +39,6 @@ export interface GenerateSchemaModalProps {
     cleanSubPath?: string;
     responseBody?: string;
     responseStatus?: number;
-}
-
-export function getMethodColor(m: string): string {
-    switch (m.toUpperCase()) {
-        case 'GET':
-            return 'bg-blue-500/10 text-blue-600 border-blue-200 dark:border-blue-900';
-        case 'POST':
-            return 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:border-emerald-900';
-        case 'PUT':
-            return 'bg-amber-500/10 text-amber-600 border-amber-200 dark:border-amber-900';
-        case 'PATCH':
-            return 'bg-purple-500/10 text-purple-600 border-purple-200 dark:border-purple-900';
-        case 'DELETE':
-            return 'bg-rose-500/10 text-rose-600 border-rose-200 dark:border-rose-900';
-        default:
-            return 'bg-muted text-muted-foreground';
-    }
 }
 
 export default function GenerateSchemaModal({

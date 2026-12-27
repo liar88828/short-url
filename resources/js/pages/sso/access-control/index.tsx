@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, ShieldCheck, Trash2, UserCog, Users } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { destroyGroup, destroyRole } from '@/actions/App/Http/Controllers/SsoAccessControlController';
+import SsoAccessControlController, { destroyGroup, destroyRole } from '@/actions/App/Http/Controllers/SsoAccessControlController';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/evangelion/tabs';
@@ -349,3 +349,10 @@ export default function SsoAccessControlIndex({ roles, groups, users }: Props) {
         </>
     );
 }
+
+SsoAccessControlIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'Roles & Groups', href: SsoAccessControlController.index().url },
+    ],
+};

@@ -1,5 +1,24 @@
 import { Link } from '@inertiajs/react';
-import { Activity, AppWindow, BookOpen, Boxes, FileCode, Flame, FlaskConical, GitFork, Key, KeyRound, LayoutGrid, Link2, ScrollText, Settings, ShieldCheck, Users } from 'lucide-react';
+import {
+    Activity,
+    AlertTriangle,
+    AppWindow,
+    BookOpen,
+    Boxes,
+    FileCode,
+    Flame,
+    FlaskConical,
+    GitFork,
+    Key,
+    KeyRound,
+    LayoutGrid,
+    Link2,
+    ScrollText,
+    Settings,
+    ShieldCheck,
+    Sparkles,
+    Users,
+} from 'lucide-react';
 import type { CSSProperties } from 'react';
 import AppLogo from '@/components/app-logo';
 import '@/components/evangelion/styles';
@@ -9,8 +28,10 @@ import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { dashboard, sandbox, tutorial } from '@/routes';
+import { portalDebug } from '@/routes/observability';
 import { index as globalSettingsIndex } from '@/actions/App/Http/Controllers/GlobalSettingController';
 import { index as masterUrlsIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
+import { index as observabilityErrorsIndex } from '@/actions/App/Http/Controllers/ObservabilityErrorLogsController';
 import { index as observabilityLogsIndex } from '@/actions/App/Http/Controllers/ObservabilityLogsController';
 import { index as observabilityMetricsIndex } from '@/actions/App/Http/Controllers/ObservabilityMetricsController';
 import { index as observabilityTracesIndex } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
@@ -50,11 +71,9 @@ const mainNavItems: NavItem[] = [
         href: tutorial().url,
         icon: BookOpen,
     },
-    {
-        title: 'Global Settings',
-        href: globalSettingsIndex().url,
-        icon: Settings,
-    },
+];
+
+const ssoNavItems: NavItem[] = [
     {
         title: 'App Portal',
         href: ssoPortalIndex().url,
@@ -108,6 +127,24 @@ const observabilityNavItems: NavItem[] = [
         href: observabilityTracesIndex().url,
         icon: GitFork,
     },
+    {
+        title: 'Error Logs',
+        href: observabilityErrorsIndex().url,
+        icon: AlertTriangle,
+    },
+];
+
+const settingAppNavItems: NavItem[] = [
+    {
+        title: 'Portal Debug',
+        href: portalDebug(),
+        icon: Sparkles,
+    },
+    {
+        title: 'Global Settings',
+        href: globalSettingsIndex().url,
+        icon: Settings,
+    },
 ];
 
 // const _footerNavItems: NavItem[] = [
@@ -128,6 +165,7 @@ const EVA_SIDEBAR_STYLE = {
     background: 'var(--eu-surface)',
     borderColor: 'var(--eu-border)',
     color: 'var(--eu-ink)',
+    viewTransitionName: 'app-sidebar',
 } as CSSProperties;
 
 export function AppSidebar() {
@@ -143,7 +181,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="rounded-none hover:bg-[var(--eu-accent-soft)]">
-                            <Link href={dashboard()} prefetch>
+                            <Link href={dashboard()} prefetch viewTransition>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -159,9 +197,13 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent className="gap-1 py-2" style={{ background: 'var(--eu-surface)' }}>
-                <NavMain items={mainNavItems} label="Platform // 制御" />
+                <NavMain items={mainNavItems} label="URL Secure // 制御" />
+                <div className="mx-3 my-1 group-data-[collapsible=icon]:mx-1.5" style={{ borderTop: '1px solid var(--eu-border-soft)' }} />
+                <NavMain items={ssoNavItems} label="SSO // 認証基盤" />
                 <div className="mx-3 my-1 group-data-[collapsible=icon]:mx-1.5" style={{ borderTop: '1px solid var(--eu-border-soft)' }} />
                 <NavMain items={observabilityNavItems} label="Observability // 監視" />
+                <div className="mx-3 my-1 group-data-[collapsible=icon]:mx-1.5" style={{ borderTop: '1px solid var(--eu-border-soft)' }} />
+                <NavMain items={settingAppNavItems} label="Setting App // 設定" />
             </SidebarContent>
 
             <SidebarFooter

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
-import { index, create, edit, destroy } from '@/actions/App/Http/Controllers/MasterUrlController';
+import { create, edit, destroy } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaBadge } from '@/components/evangelion/badge';
 import { EvaButton } from '@/components/evangelion/button';
@@ -153,6 +153,6 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
 ShortUrlIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Short URLs', href: index().url },
+        { title: 'Short URLs', href: '#' },
     ],
 };

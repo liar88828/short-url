@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
+import { formatCountdown } from '@/lib/formater';
+import { readStoredCooldownSeconds, readXsrfToken, writeStoredCooldownSeconds } from '@/lib/utils';
 
 const MAX_QR_ATTEMPTS = 5;
 const COOLDOWN_STORAGE_KEY = 'eva_qr_login_cooldown_until';
@@ -10,6 +12,7 @@ const COOLDOWN_STORAGE_KEY = 'eva_qr_login_cooldown_until';
 type QrLoginPanelProps = {
     apiUrl?: string;
     serverIp?: string;
+    onApproved?: (redirect: string) => void;
 };
 
 type QrSessionState = {
@@ -30,61 +33,6 @@ type QrRateLimitError = {
 };
 
 type QrPollStatus = 'pending' | 'scanned' | 'approved' | 'expired' | 'consumed' | 'invalid';
-
-function readXsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
-
-function readStoredCooldownSeconds(): number {
-    try {
-        const raw = window.localStorage.getItem(COOLDOWN_STORAGE_KEY);
-
-        if (!raw) {
-            return 0;
-        }
-
-        const untilMs = Number.parseInt(raw, 10);
-
-        if (!Number.isFinite(untilMs)) {
-            return 0;
-        }
-
-        const diff = Math.ceil((untilMs - Date.now()) / 1000);
-
-        if (diff <= 0) {
-            window.localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-
-            return 0;
-        }
-
-        return diff;
-    } catch {
-        return 0;
-    }
-}
-
-function writeStoredCooldownSeconds(seconds: number): void {
-    try {
-        if (seconds <= 0) {
-            window.localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-
-            return;
-        }
-
-        window.localStorage.setItem(COOLDOWN_STORAGE_KEY, String(Date.now() + seconds * 1000));
-    } catch {
-        // Ignore storage errors
-    }
-}
-
-function formatCountdown(totalSeconds: number): string {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
 
 type QrFetchResult = { kind: 'ok'; data: QrSessionState } | { kind: 'rate_limited'; retryAfter: number; message: string } | { kind: 'error' };
 
@@ -123,8 +71,8 @@ async function requestQrSession(): Promise<QrFetchResult> {
     }
 }
 
-export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
-    const [initialCooldown] = useState<number>(() => readStoredCooldownSeconds());
+export function QrLoginPanel({ apiUrl, serverIp, onApproved }: QrLoginPanelProps) {
+    const [initialCooldown] = useState<number>(() => readStoredCooldownSeconds(COOLDOWN_STORAGE_KEY));
     const [session, setSession] = useState<QrSessionState | null>(null);
     const [status, setStatus] = useState<QrPollStatus>('pending');
     const [loading, setLoading] = useState<boolean>(initialCooldown === 0);
@@ -134,7 +82,7 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
 
     const applyFetchResult = useCallback((result: QrFetchResult) => {
         if (result.kind === 'rate_limited') {
-            writeStoredCooldownSeconds(result.retryAfter);
+            writeStoredCooldownSeconds(COOLDOWN_STORAGE_KEY, result.retryAfter);
             setCooldownSeconds(result.retryAfter);
             setRemaining(0);
             setError(result.message);
@@ -152,13 +100,13 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
 
         setSession(result.data);
         setRemaining(typeof result.data.remaining === 'number' ? result.data.remaining : MAX_QR_ATTEMPTS);
-        writeStoredCooldownSeconds(0);
+        writeStoredCooldownSeconds(COOLDOWN_STORAGE_KEY, 0);
         setCooldownSeconds(0);
         setLoading(false);
     }, []);
 
     const createSession = useCallback(async () => {
-        const activeCooldown = readStoredCooldownSeconds();
+        const activeCooldown = readStoredCooldownSeconds(COOLDOWN_STORAGE_KEY);
 
         if (activeCooldown > 0) {
             setCooldownSeconds(activeCooldown);
@@ -202,7 +150,7 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
         const timer = window.setInterval(() => {
             setCooldownSeconds((prev) => {
                 if (prev <= 1) {
-                    writeStoredCooldownSeconds(0);
+                    writeStoredCooldownSeconds(COOLDOWN_STORAGE_KEY, 0);
                     setRemaining(MAX_QR_ATTEMPTS);
                     setError(null);
 
@@ -238,7 +186,13 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
                 setStatus(data.status);
 
                 if (data.status === 'approved') {
-                    window.location.assign(data.redirect ?? '/dashboard');
+                    const target = data.redirect ?? '/dashboard';
+
+                    if (onApproved) {
+                        onApproved(target);
+                    } else {
+                        window.location.assign(target);
+                    }
                 }
             } catch {
                 // Ignore transient polling errors
@@ -246,7 +200,7 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
         }, 2000);
 
         return () => window.clearInterval(interval);
-    }, [session, status]);
+    }, [onApproved, session, status]);
 
     const isCooldown = cooldownSeconds > 0;
     const statusTone = isCooldown && !session ? 'alert' : status === 'scanned' || status === 'approved' ? 'ok' : status === 'expired' || status === 'invalid' ? 'alert' : 'warn';
@@ -262,13 +216,7 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
                   : 'AWAITING MOBILE SCAN';
 
     return (
-        <div
-            className="flex flex-col items-center gap-4 p-5 text-center"
-            style={{
-                border: '1px solid var(--eu-border)',
-                background: 'var(--eu-surface-2)',
-            }}
-        >
+        <div className="flex flex-col items-center gap-4 text-center">
             <div className="flex w-full items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--eu-accent)', fontFamily: 'var(--eva-telop), sans-serif' }}>
                     <QrCode className="size-4" />
@@ -315,9 +263,9 @@ export function QrLoginPanel({ apiUrl, serverIp }: QrLoginPanelProps) {
                 )
             )}
 
-            <p className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-mono), monospace' }}>
-                <Smartphone className="size-3.5 shrink-0" style={{ color: 'var(--eu-accent)' }} />
-                Scan with your Flutter app, then confirm biometric &amp; password.
+            <p className="flex max-w-[280px] items-start justify-center gap-2 text-left text-xs leading-relaxed" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-mono), monospace' }}>
+                <Smartphone className="mt-0.5 size-3.5 shrink-0" style={{ color: 'var(--eu-accent)' }} />
+                <span>Scan with your Flutter app, then confirm biometric &amp; password.</span>
             </p>
 
             <div

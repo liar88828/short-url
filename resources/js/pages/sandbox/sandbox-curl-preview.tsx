@@ -1,4 +1,5 @@
 import { CopyButton } from '@/components/copy-button';
+import { formatSingleLineCurl } from '@/lib/formater';
 import { TerminalIcon } from 'lucide-react';
 
 export interface SandboxCurlPreviewProps {
@@ -8,10 +9,7 @@ export interface SandboxCurlPreviewProps {
 }
 
 export function SandboxCurlPreview({ curlCommand, label = 'Perintah cURL yang ekuivalen:', className = '' }: SandboxCurlPreviewProps) {
-    const singleLineCurl = curlCommand
-        .replace(/\\\r?\n\s*/g, ' ')
-        .replace(/\r?\n\s*/g, ' ')
-        .trim();
+    const singleLineCurl = formatSingleLineCurl(curlCommand);
 
     return (
         <div className={`flex flex-col gap-2 ${className}`}>

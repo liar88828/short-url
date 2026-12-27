@@ -23,6 +23,7 @@ class UpdateGlobalSettingData extends Data
         public int $observability_slow_query_ms = 100,
         public bool $is_observability_metrics_snapshot_enabled = true,
         public int $observability_metrics_snapshot_interval_seconds = 60,
+        public bool $is_login_portal_enabled = true,
     ) {}
 
     /**
@@ -46,6 +47,7 @@ class UpdateGlobalSettingData extends Data
             'observability_slow_query_ms' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'is_observability_metrics_snapshot_enabled' => ['sometimes', 'boolean'],
             'observability_metrics_snapshot_interval_seconds' => ['sometimes', 'integer', 'min:10', 'max:3600'],
+            'is_login_portal_enabled' => ['sometimes', 'boolean'],
         ];
     }
 }

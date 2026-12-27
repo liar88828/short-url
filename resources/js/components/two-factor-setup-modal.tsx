@@ -225,7 +225,7 @@ export default function TwoFactorSetupModal({ isOpen, onClose, requiresConfirmat
 
     useEffect(() => {
         if (isOpen && !qrCodeSvg) {
-            fetchSetupDataRef.current();
+            void fetchSetupDataRef.current();
         }
     }, [isOpen, qrCodeSvg]);
 

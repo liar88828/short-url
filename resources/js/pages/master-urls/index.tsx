@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { create as itemCreate, edit as itemEdit, logs as itemLogs, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
-import { create as masterCreate, edit as masterEdit, index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
+import MasterUrlController, { create as masterCreate, edit as masterEdit } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { CopyButton } from '@/components/copy-button';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { EvaButton } from '@/components/evangelion/button';
@@ -777,6 +777,6 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
 MasterUrlIndex.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Master & Short URLs', href: masterIndex().url },
+        { title: 'Master & Short URLs', href: MasterUrlController.index().url },
     ],
 };

@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Ban, Check, Copy, Pencil, Plus, Search, ShieldCheck, Trash2, UserCog } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { destroy, index, regenerateSecret, toggleRevoke } from '@/actions/App/Http/Controllers/SsoClientController';
+import SsoClientController, { destroy, index, regenerateSecret, toggleRevoke } from '@/actions/App/Http/Controllers/SsoClientController';
 import { index as clientRolesIndex } from '@/actions/App/Http/Controllers/SsoClientRoleController';
 import { index as ssoUsersIndex } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { EvaButton } from '@/components/evangelion/button';
@@ -16,7 +16,7 @@ import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/e
 import { copyToClipboard } from '@/hooks/use-copy';
 import { ApplicationDetailModal } from './application-detail-modal';
 import { ApplicationFormModal } from './application-form-modal';
-import { buildEnvSnippet } from './types';
+import { buildSsoClientEnvSnippet as buildEnvSnippet } from '@/lib/env-export';
 import type { CreatedClientFlash, SsoClientItem } from './types';
 
 type PaginatedClients = {
@@ -367,3 +367,10 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
         </>
     );
 }
+
+SsoClientsIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'SSO Applications', href: SsoClientController.index().url },
+    ],
+};

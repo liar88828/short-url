@@ -1,93 +1,32 @@
 import { Link } from '@inertiajs/react';
-import { Eye, EyeOff, Smartphone } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaInput } from '@/components/evangelion/input';
-import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import InputError from '@/components/input-error';
+import type { LoginChallengeState } from '@/pages/auth/login-challenge-panel';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { request } from '@/routes/password';
+import { readXsrfToken } from '@/lib/utils';
 
 type CredentialsLoginPanelProps = {
     canResetPassword: boolean;
+    challengeError: string | null;
+    onClearChallengeError: () => void;
+    onChallengeStarted: (challenge: LoginChallengeState) => void;
 };
 
-type ChallengeState = {
-    token: string;
-    number: number;
-    expiresAt: string;
-};
-
-function readXsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
-
-export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPanelProps) {
+export function CredentialsLoginPanel({ canResetPassword, challengeError, onClearChallengeError, onChallengeStarted }: CredentialsLoginPanelProps) {
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [remember, setRemember] = useState(false);
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-    const [challenge, setChallenge] = useState<ChallengeState | null>(null);
-    const [challengeError, setChallengeError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!challenge) {
-            return;
-        }
-
-        let cancelled = false;
-        const timer = window.setInterval(async () => {
-            try {
-                const response = await fetch(`/login-challenge/status/${encodeURIComponent(challenge.token)}`, {
-                    credentials: 'same-origin',
-                    headers: { Accept: 'application/json' },
-                });
-                const data = (await response.json().catch(() => ({}))) as { status?: string; redirect?: string };
-
-                if (cancelled) {
-                    return;
-                }
-
-                if (data.status === 'approved') {
-                    toast.success('Sign-in approved. Redirecting...');
-                    window.location.href = data.redirect ?? '/dashboard';
-
-                    return;
-                }
-
-                if (data.status === 'rejected') {
-                    const message = 'Sign-in request was denied or wrong number selected on mobile.';
-                    setChallenge(null);
-                    setChallengeError(message);
-                    toast.error(message);
-
-                    return;
-                }
-
-                if (data.status === 'expired' || data.status === 'invalid' || response.status === 404) {
-                    const message = 'Verification expired. Please sign in again.';
-                    setChallenge(null);
-                    setChallengeError(message);
-                    toast.error(message);
-                }
-            } catch {
-                // Keep polling on transient network errors.
-            }
-        }, 2000);
-
-        return () => {
-            cancelled = true;
-            window.clearInterval(timer);
-        };
-    }, [challenge]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -100,7 +39,7 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
 
         setProcessing(true);
         setErrors({});
-        setChallengeError(null);
+        onClearChallengeError();
 
         try {
             const response = await fetch('/login-challenge', {
@@ -136,7 +75,7 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
 
             if (data.token && typeof data.number === 'number') {
                 setPassword('');
-                setChallenge({
+                onChallengeStarted({
                     token: data.token,
                     number: data.number,
                     expiresAt: data.expires_at ?? '',
@@ -150,41 +89,6 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
         } finally {
             setProcessing(false);
         }
-    }
-
-    if (challenge) {
-        return (
-            <div className="flex flex-col items-center gap-4 py-2 text-center">
-                <EvaStatusPlate tone="warn" label="MOBILE APPROVAL" labelJp="端末承認" live />
-
-                <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--eu-muted)' }}>
-                    <Smartphone className="size-4" style={{ color: 'var(--eu-accent)' }} />
-                    <span>Open the mobile app notification and tap this number:</span>
-                </div>
-
-                <div
-                    className="flex size-24 items-center justify-center text-4xl font-extrabold tracking-wider"
-                    style={{
-                        border: '2px solid var(--eu-accent)',
-                        background: 'var(--eu-surface-2)',
-                        color: 'var(--eu-accent)',
-                        fontFamily: 'var(--eva-mono), monospace',
-                        boxShadow: 'var(--eu-glow)',
-                    }}
-                >
-                    {challenge.number}
-                </div>
-
-                <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--eu-muted)' }}>
-                    <Spinner />
-                    <span>Waiting for approval on your mobile device...</span>
-                </div>
-
-                <EvaButton type="button" variant="monolith" className="mt-2 w-full justify-center" onClick={() => setChallenge(null)}>
-                    Cancel &amp; use another account
-                </EvaButton>
-            </div>
-        );
     }
 
     return (
@@ -211,7 +115,7 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
                     type="email"
                     name="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(event) => setEmail(event.target.value)}
                     required
                     autoFocus
                     tabIndex={1}
@@ -245,7 +149,7 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
                         type={showPassword ? 'text' : 'password'}
                         name="password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(event) => setPassword(event.target.value)}
                         required
                         tabIndex={2}
                         autoComplete="current-password"
@@ -268,7 +172,7 @@ export function CredentialsLoginPanel({ canResetPassword }: CredentialsLoginPane
             </div>
 
             <label htmlFor="remember" className="flex cursor-pointer items-center gap-2.5 text-xs">
-                <EvaCheckbox id="remember" name="remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} tabIndex={3} />
+                <EvaCheckbox id="remember" name="remember" checked={remember} onCheckedChange={(checked) => setRemember(checked === true)} tabIndex={3} />
                 <span className="tracking-wider uppercase" style={{ color: 'var(--eu-muted)', fontFamily: 'var(--eva-telop), sans-serif' }}>
                     Remember session
                 </span>

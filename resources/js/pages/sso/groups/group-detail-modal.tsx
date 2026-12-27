@@ -4,8 +4,8 @@ import { toast } from 'sonner';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { copyToClipboard } from '@/hooks/use-copy';
+import { formatDateTime as formatCreatedAt } from '@/lib/formater';
 import type { SsoGroupRow } from './types';
-import { formatCreatedAt } from './types';
 
 type Props = {
     detailGroup: SsoGroupRow | null;

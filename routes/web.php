@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\ItemShortController;
 use App\Http\Controllers\MasterUrlController;
+use App\Http\Controllers\ObservabilityErrorLogsController;
 use App\Http\Controllers\ObservabilityLogsController;
 use App\Http\Controllers\ObservabilityMetricsController;
 use App\Http\Controllers\ObservabilityTracesController;
@@ -31,6 +32,7 @@ Route::middleware(['guest', 'throttle:60,1'])->group(function () {
     Route::post('qr-login/session', [WebQrLoginController::class, 'create'])->name('qr-login.session');
     Route::get('qr-login/status/{token}', [WebQrLoginController::class, 'status'])->name('qr-login.status');
     Route::post('login-challenge', [WebLoginChallengeController::class, 'create'])->name('login-challenge.create');
+    Route::post('login-challenge/resend', [WebLoginChallengeController::class, 'resend'])->name('login-challenge.resend');
     Route::get('login-challenge/status/{token}', [WebLoginChallengeController::class, 'status'])->name('login-challenge.status');
 });
 Route::get('.well-known/openid-configuration', OidcDiscoveryController::class)->name('oidc.discovery');
@@ -59,6 +61,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('sandbox', [SandboxController::class, 'index'])->name('sandbox');
     Route::get('global-settings', [GlobalSettingController::class, 'index'])->name('global-settings.index');
     Route::patch('global-settings', [GlobalSettingController::class, 'update'])->name('global-settings.update');
+    Route::post('global-settings/toggle-login-portal', [GlobalSettingController::class, 'toggleLoginPortal'])->name('global-settings.toggle-login-portal');
 
     Route::prefix('observability')->name('observability.')->group(function () {
         Route::get('logs', [ObservabilityLogsController::class, 'index'])->name('logs.index');
@@ -70,6 +73,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('traces', [ObservabilityTracesController::class, 'index'])->name('traces.index');
         Route::get('traces/{requestTrace}', [ObservabilityTracesController::class, 'show'])->name('traces.show');
         Route::delete('traces', [ObservabilityTracesController::class, 'clear'])->name('traces.clear');
+
+        Route::get('errors', [ObservabilityErrorLogsController::class, 'index'])->name('errors.index');
+        Route::post('errors/ping', [ObservabilityErrorLogsController::class, 'ping'])->name('errors.ping');
+        Route::post('errors/test', [ObservabilityErrorLogsController::class, 'testError'])->name('errors.test');
+        Route::patch('errors/{errorLog}/resolve', [ObservabilityErrorLogsController::class, 'resolve'])->name('errors.resolve');
+        Route::delete('errors/{errorLog}', [ObservabilityErrorLogsController::class, 'destroy'])->name('errors.destroy');
+
+        Route::inertia('portal-debug', 'auth/portal')->name('portal-debug');
     });
 
     Route::prefix('sso')->name('sso.')->group(function () {

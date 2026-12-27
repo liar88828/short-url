@@ -4,8 +4,10 @@ import { toast } from 'sonner';
 export interface UseCopyOptions {
     /** Custom title / message for success toast. Defaults to 'Berhasil disalin!' */
     successMessage?: string;
-    /** Custom description for toast. Pass string for custom text, false to disable description, true for snippet preview */
-    description?: string;
+    /** Custom description for toast. Pass string for custom text, false to disable description */
+    description?: string | boolean;
+    /** Optional key identifier to track which specific item was copied */
+    key?: string;
     /** Timeout in milliseconds before `copied` boolean resets to false. Defaults to 2000 */
     timeout?: number;
     /** If true, skips showing toast notification */
@@ -76,6 +78,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
  */
 export function useCopy(defaultOptions?: UseCopyOptions) {
     const [copied, setCopied] = useState(false);
+    const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     const copy = useCallback(
         async (text: string, options?: UseCopyOptions): Promise<boolean> => {
@@ -83,10 +86,17 @@ export function useCopy(defaultOptions?: UseCopyOptions) {
 
             const opts = { ...defaultOptions, ...options };
             const success = await copyToClipboard(text);
+            const timeoutMs = opts.timeout ?? 2000;
 
             if (success) {
                 setCopied(true);
-                setTimeout(() => setCopied(false), opts.timeout ?? 2000);
+                window.setTimeout(() => setCopied(false), timeoutMs);
+
+                if (opts.key) {
+                    const activeKey = opts.key;
+                    setCopiedKey(activeKey);
+                    window.setTimeout(() => setCopiedKey((current) => (current === activeKey ? null : current)), timeoutMs);
+                }
 
                 if (!opts.silent) {
                     let desc: string | undefined;
@@ -114,7 +124,7 @@ export function useCopy(defaultOptions?: UseCopyOptions) {
         [defaultOptions],
     );
 
-    return { copy, copied };
+    return { copy, copied, copiedKey };
 }
 
 export default useCopy;

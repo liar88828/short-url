@@ -178,6 +178,32 @@
     }
 }
 
+::view-transition-old(root) {
+    animation: 120ms cubic-bezier(0.4, 0, 1, 1) both eva-vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 200ms cubic-bezier(0, 0, 0.2, 1) 80ms both eva-vt-fade-in;
+}
+
+@keyframes eva-vt-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes eva-vt-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),
     ::view-transition-old(*),

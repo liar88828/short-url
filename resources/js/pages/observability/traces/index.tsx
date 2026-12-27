@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { DatabaseIcon, GlobeIcon, LayersIcon, RefreshCwIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { clear, index } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
+import ObservabilityTracesController, { clear, index } from '@/actions/App/Http/Controllers/ObservabilityTracesController';
 import { CopyButton } from '@/components/copy-button';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
@@ -373,3 +373,10 @@ export default function ObservabilityTraces({ traces, summary, filters }: Props)
         </>
     );
 }
+
+ObservabilityTraces.layout = {
+    breadcrumbs: [
+        { title: 'Observability', href: '#' },
+        { title: 'Traces', href: ObservabilityTracesController.index().url },
+    ],
+};

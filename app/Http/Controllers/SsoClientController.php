@@ -159,7 +159,11 @@ class SsoClientController extends Controller
 
         $this->createInitialRoles((string) $client->getKey(), $request->array('roles'));
 
-        return redirect()->route('sso.clients.index')
+        $redirect = $request->boolean('from_portal')
+            ? redirect()->back()
+            : redirect()->route('sso.clients.index');
+
+        return $redirect
             ->with('success', 'SSO application created successfully.')
             ->with('createdClient', [
                 'id' => (string) $client->getKey(),

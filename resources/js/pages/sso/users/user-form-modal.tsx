@@ -9,6 +9,7 @@ import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { toggleId } from '@/lib/utils';
 import type { RoleOption, RoleOrGroupOption, SsoUserRow } from './types';
 import { UserGroupsModal } from './user-groups-modal';
 import { UserRolesModal } from './user-roles-modal';
@@ -20,10 +21,6 @@ type Props = {
     roles: RoleOption[];
     groups: RoleOrGroupOption[];
 };
-
-function toggleId(list: number[], id: number): number[] {
-    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-}
 
 export function UserFormModal({ open, onOpenChange, editingUser, roles, groups }: Props) {
     const [rolesModalOpen, setRolesModalOpen] = useState(false);

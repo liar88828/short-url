@@ -1,9 +1,9 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { AppWindow, ExternalLink, Info, LayoutGrid, MoreHorizontal, Pencil, Sparkles, Star } from 'lucide-react';
+import { AppWindow, ExternalLink, Info, LayoutGrid, MoreHorizontal, Pencil, Plus, Sparkles, Star } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { regenerateSecret } from '@/actions/App/Http/Controllers/SsoClientController';
-import { index, toggleFavorite } from '@/actions/App/Http/Controllers/SsoPortalController';
+import SsoPortalController, { index, toggleFavorite } from '@/actions/App/Http/Controllers/SsoPortalController';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { EvaInputSearch } from '@/components/evangelion/input';
@@ -11,6 +11,7 @@ import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ApplicationDetailModal } from '@/pages/sso/clients/application-detail-modal';
+import { getInitials } from '@/lib/formater';
 import { ApplicationFormModal } from '@/pages/sso/clients/application-form-modal';
 import type { SsoClientItem } from '@/pages/sso/clients/types';
 
@@ -27,18 +28,6 @@ type Props = {
     };
     baseUrl: string;
 };
-
-function appInitials(name: string): string {
-    return (
-        name
-            .replace(/^@/, '')
-            .split(/[\s_-]+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase() ?? '')
-            .join('') || 'AP'
-    );
-}
 
 function AppPortalCard({
     app,
@@ -75,7 +64,7 @@ function AppPortalCard({
                                     className="rounded-none text-lg font-bold"
                                     style={{ background: 'var(--eu-surface-2)', color: 'var(--eu-accent)', fontFamily: 'var(--eva-mono), monospace' }}
                                 >
-                                    {appInitials(app.name)}
+                                    {getInitials(app.name, 'AP', /[\s_-]+/)}
                                 </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 flex-1">
@@ -161,6 +150,7 @@ function AppPortalCard({
 export default function SsoPortalIndex({ favoriteApps, applications, filters, baseUrl }: Props) {
     const page = usePage<{ flash?: { success?: string | null; error?: string | null } }>();
     const [search, setSearch] = useState(filters.search);
+    const [addModalOpen, setAddModalOpen] = useState(false);
     const [editingApp, setEditingApp] = useState<PortalAppItem | null>(null);
     const [detailApp, setDetailApp] = useState<PortalAppItem | null>(null);
     const [confirmRegenerateClient, setConfirmRegenerateClient] = useState<SsoClientItem | null>(null);
@@ -302,7 +292,13 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                             <LayoutGrid className="size-4" aria-hidden="true" />
                             <span>ALL APPLICATIONS // REGISTRY</span>
                         </h2>
-                        <span className="eu-badge">{applications.length}</span>
+                        <div className="flex items-center gap-2">
+                            <span className="eu-badge">{applications.length}</span>
+                            <EvaButton type="button" variant="primary" size="sm" onClick={() => setAddModalOpen(true)}>
+                                <Plus className="size-3.5" />
+                                Add Website
+                            </EvaButton>
+                        </div>
                     </div>
 
                     {applications.length === 0 ? (
@@ -330,7 +326,16 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
                 </section>
             </div>
 
-            <ApplicationFormModal open={editingApp !== null} client={editingApp} onClose={() => setEditingApp(null)} />
+            <ApplicationFormModal
+                open={addModalOpen || editingApp !== null}
+                client={editingApp}
+                allowBasicMode={editingApp === null}
+                fromPortal
+                onClose={() => {
+                    setAddModalOpen(false);
+                    setEditingApp(null);
+                }}
+            />
 
             <ApplicationDetailModal client={detailApp} baseUrl={baseUrl} onClose={() => setDetailApp(null)} onRegenerateSecret={(client) => setConfirmRegenerateClient(client)} />
 
@@ -353,3 +358,10 @@ export default function SsoPortalIndex({ favoriteApps, applications, filters, ba
         </>
     );
 }
+
+SsoPortalIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'App Portal', href: SsoPortalController.index().url },
+    ],
+};

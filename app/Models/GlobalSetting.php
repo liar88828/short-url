@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Cache;
  * @property int $observability_slow_query_ms
  * @property bool $is_observability_metrics_snapshot_enabled
  * @property int $observability_metrics_snapshot_interval_seconds
+ * @property bool $is_login_portal_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -43,6 +44,7 @@ use Illuminate\Support\Facades\Cache;
     'observability_slow_query_ms',
     'is_observability_metrics_snapshot_enabled',
     'observability_metrics_snapshot_interval_seconds',
+    'is_login_portal_enabled',
 ])]
 class GlobalSetting extends Model
 {
@@ -69,6 +71,7 @@ class GlobalSetting extends Model
             'observability_slow_query_ms' => 'integer',
             'is_observability_metrics_snapshot_enabled' => 'boolean',
             'observability_metrics_snapshot_interval_seconds' => 'integer',
+            'is_login_portal_enabled' => 'boolean',
         ];
     }
 
@@ -99,6 +102,7 @@ class GlobalSetting extends Model
             && array_key_exists('api_v1_block_duration_seconds', $cached)
             && array_key_exists('is_observability_traces_enabled', $cached)
             && array_key_exists('observability_metrics_snapshot_interval_seconds', $cached)
+            && array_key_exists('is_login_portal_enabled', $cached)
         ) {
             return (new self)->newFromBuilder($cached);
         }
@@ -123,6 +127,7 @@ class GlobalSetting extends Model
             'observability_slow_query_ms' => 100,
             'is_observability_metrics_snapshot_enabled' => true,
             'observability_metrics_snapshot_interval_seconds' => 60,
+            'is_login_portal_enabled' => true,
         ]);
 
         Cache::forever(self::CACHE_KEY, $setting->getAttributes());

@@ -6,7 +6,6 @@ import InputError from '@/components/input-error';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaInput } from '@/components/evangelion/input';
 import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
 
@@ -95,8 +94,12 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 Profile.layout = {
     breadcrumbs: [
         {
+            title: 'Settings',
+            href: '#',
+        },
+        {
             title: 'Profile settings',
-            href: edit(),
+            href: ProfileController.edit().url,
         },
     ],
 };

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Form, Head, Link } from '@inertiajs/react';
-import { update } from '@/actions/App/Http/Controllers/ItemShortController';
+import ItemShortController, { update } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaButton } from '@/components/evangelion/button';
@@ -170,10 +170,10 @@ export default function ItemShortEdit({ itemShort, masterUrls }: ItemShortEditPr
     );
 }
 
-ItemShortEdit.layout = {
+ItemShortEdit.layout = ({ itemShort }: { itemShort: ItemShort }) => ({
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master & Short URLs', href: masterIndex().url },
-        { title: 'Edit Short Item', href: '#' },
+        { title: 'Edit Short Item', href: ItemShortController.edit(itemShort.id).url },
     ],
-};
+});

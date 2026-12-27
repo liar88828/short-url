@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3bc8895f70abe8dae554e412e525ccb6",
+    "content-hash": "eaa261082ff6734bae11c248bb9ae515",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -8644,6 +8644,70 @@
                 "source": "https://github.com/tijsverkoyen/CssToInlineStyles/tree/v2.4.0"
             },
             "time": "2025-12-02T11:56:42+00:00"
+        },
+        {
+            "name": "unwahas/error-managements",
+            "version": "v1.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/liar88828/unwahas-error-managements.git",
+                "reference": "1169f4f0114be7ffb3230a72d83ba738bc1e5edb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/liar88828/unwahas-error-managements/zipball/1169f4f0114be7ffb3230a72d83ba738bc1e5edb",
+                "reference": "1169f4f0114be7ffb3230a72d83ba738bc1e5edb",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/routing": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "LogRedirect": "Unwahas\\ErrorRedirect\\Support\\LogRedirect"
+                    },
+                    "providers": [
+                        "Unwahas\\ErrorRedirect\\ErrorRedirectServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Unwahas\\ErrorRedirect\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Brian",
+                    "email": "liar88828@gmail.com"
+                }
+            ],
+            "description": "Error logging and protected error-log API for Laravel applications",
+            "keywords": [
+                "Error logging",
+                "error-managements",
+                "laravel",
+                "unwahas"
+            ],
+            "support": {
+                "issues": "https://github.com/liar88828/unwahas-error-managements/issues",
+                "source": "https://github.com/liar88828/unwahas-error-managements/tree/v1.0.6"
+            },
+            "time": "2026-12-19T06:28:12+00:00",
+            "published-time": "2026-12-19T06:30:42+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

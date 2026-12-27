@@ -30,4 +30,19 @@ class GlobalSettingController extends Controller
 
         return redirect()->back()->with('success', 'Global settings updated.');
     }
+
+    /**
+     * Toggle whether the login portal transition is enabled.
+     */
+    public function toggleLoginPortal(): RedirectResponse
+    {
+        $settings = GlobalSetting::current();
+        $next = ! $settings->is_login_portal_enabled;
+
+        $settings->update([
+            'is_login_portal_enabled' => $next,
+        ]);
+
+        return redirect()->back()->with('success', $next ? 'Login portal transition enabled.' : 'Login portal transition disabled.');
+    }
 }

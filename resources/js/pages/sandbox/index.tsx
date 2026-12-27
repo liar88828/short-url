@@ -3,6 +3,7 @@ import { CheckCircle2Icon, HistoryIcon, RefreshCwIcon, SendIcon, ServerIcon, Shi
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { logs as itemLogs } from '@/actions/App/Http/Controllers/ItemShortController';
+import SandboxController from '@/actions/App/Http/Controllers/SandboxController';
 import { store as storeSchemaPayload } from '@/actions/App/Http/Controllers/SchemaPayloadController';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
@@ -12,10 +13,11 @@ import { EvaInput } from '@/components/evangelion/input';
 import { EvaSelect, EvaSelectContent, EvaSelectItem, EvaSelectTrigger, EvaSelectValue } from '@/components/evangelion/select';
 import { Label } from '@/components/ui/label';
 import { inferJsonSchema } from '@/lib/json-schema';
+import { nowMs } from '@/lib/utils';
 import { SandboxEndpointToolbar } from '@/pages/sandbox/sandbox-endpoint-toolbar';
 import { SandboxRequestTabs } from '@/pages/sandbox/sandbox-request-tabs';
 import { SandboxResponseInspector } from '@/pages/sandbox/sandbox-response-inspector';
-import { dashboard, sandbox } from '@/routes';
+import { dashboard } from '@/routes';
 import { useSandboxStore } from '@/stores/use-sandbox-store';
 import type { HttpMethod } from '@/stores/use-sandbox-store';
 import type { ItemShort } from '@/types';
@@ -23,8 +25,6 @@ import { EndpointCombobox } from './endpoint-combobox';
 import GenerateSchemaModal from './sandbox-generate-schema-modal';
 import { ShortCodeCombobox } from './short-code-combobox';
 import { ShortUrlCombobox } from './short-url-combobox';
-
-const nowMs = (): number => performance.now();
 
 type Props = {
     itemShorts: ItemShort[];
@@ -479,6 +479,6 @@ export default function Sandbox({ itemShorts }: Props) {
 Sandbox.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
-        { title: 'Sandbox', href: sandbox().url },
+        { title: 'Sandbox', href: SandboxController.index().url },
     ],
 };

@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { BookOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { destroy, index } from '@/actions/App/Http/Controllers/SsoApiKeyController';
+import SsoApiKeyController, { destroy, index } from '@/actions/App/Http/Controllers/SsoApiKeyController';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaInputSearch } from '@/components/evangelion/input';
 import { EvaPagination } from '@/components/evangelion/pagination';
@@ -14,8 +14,8 @@ import { EvaTooltip, EvaTooltipContent, EvaTooltipTrigger } from '@/components/e
 import { ApiKeyDetailModal } from './api-key-detail-modal';
 import { ApiKeyDocsModal } from './api-key-docs-modal';
 import { ApiKeyFormModal } from './api-key-form-modal';
+import { formatDateTime } from '@/lib/formater';
 import type { ApiKeyRow, PaginatedApiKeys, ProviderOption } from './types';
-import { formatDateTime } from './types';
 
 type Props = {
     apiKeys: PaginatedApiKeys;
@@ -257,3 +257,10 @@ export default function SsoApiKeysIndex({ apiKeys, filters, providers, baseV1Url
         </>
     );
 }
+
+SsoApiKeysIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'SSO API Keys', href: SsoApiKeyController.index().url },
+    ],
+};

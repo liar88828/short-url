@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { toast } from 'sonner';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
-import { copyToClipboard } from '@/hooks/use-copy';
+import { useCopy } from '@/hooks/use-copy';
+import { formatDateTime } from '@/lib/formater';
 import type { ApiKeyRow } from './types';
-import { formatDateTime } from './types';
 
 type Props = {
     detailKey: ApiKeyRow | null;
@@ -14,18 +12,10 @@ type Props = {
 };
 
 export function ApiKeyDetailModal({ detailKey, onClose, baseV1Url }: Props) {
-    const [copiedField, setCopiedField] = useState<string | null>(null);
+    const { copy, copiedKey: copiedField } = useCopy();
 
-    const copyText = async (value: string, key: string, label: string) => {
-        const ok = await copyToClipboard(value);
-
-        if (ok) {
-            setCopiedField(key);
-            toast.success(`${label} copied.`);
-            window.setTimeout(() => setCopiedField((current) => (current === key ? null : current)), 2000);
-        } else {
-            toast.error('Failed to copy to clipboard.');
-        }
+    const copyText = (value: string, key: string, label: string) => {
+        void copy(value, { key, successMessage: `${label} copied.`, description: false });
     };
 
     return (

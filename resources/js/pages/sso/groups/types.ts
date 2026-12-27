@@ -37,23 +37,3 @@ export type PaginatedGroups = {
     from: number;
     to: number;
 };
-
-export function formatCreatedAt(iso: string | null): string {
-    if (!iso) {
-        return '-';
-    }
-
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
-        return '-';
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    }).format(date);
-}

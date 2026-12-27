@@ -19,16 +19,6 @@ export interface SandboxResponseInspectorProps {
     onOpenGenerateSchema: () => void;
 }
 
-export function getStatusColor(status: number): string {
-    if (status >= 200 && status < 300) return 'bg-emerald-600 text-white';
-
-    if (status >= 400 && status < 500) return 'bg-amber-600 text-white';
-
-    if (status >= 500) return 'bg-rose-600 text-white';
-
-    return 'bg-zinc-600 text-white';
-}
-
 export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxResponseInspectorProps) {
     const { response, savedSchemaInfo, getSelectedItem } = useSandboxStore();
     const selectedItem = getSelectedItem();

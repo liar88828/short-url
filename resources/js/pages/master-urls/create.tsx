@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import { store, index } from '@/actions/App/Http/Controllers/MasterUrlController';
+import MasterUrlController, { store, index } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaInput } from '@/components/evangelion/input';
@@ -99,6 +99,6 @@ MasterUrlCreate.layout = {
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master & Short URLs', href: index().url },
-        { title: 'Tambah Master', href: '#' },
+        { title: 'Tambah Master', href: MasterUrlController.create().url },
     ],
 };

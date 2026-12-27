@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Pencil, Plus, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
-import { index as clientsIndex } from '@/actions/App/Http/Controllers/SsoClientController';
-import { destroy, index, store, update } from '@/actions/App/Http/Controllers/SsoClientRoleController';
+import SsoClientController, { index as clientsIndex } from '@/actions/App/Http/Controllers/SsoClientController';
+import SsoClientRoleController, { destroy, index, store, update } from '@/actions/App/Http/Controllers/SsoClientRoleController';
 import InputError from '@/components/input-error';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaCard, EvaCardContent, EvaCardFooter, EvaCardHeader } from '@/components/evangelion/card';
@@ -346,3 +346,10 @@ export default function SsoClientRoles({ client, roles, availableUsers = [], fil
         </>
     );
 }
+
+SsoClientRoles.layout = ({ client }: Props) => ({
+    breadcrumbs: [
+        { title: 'SSO Applications', href: SsoClientController.index().url },
+        { title: 'Roles', href: SsoClientRoleController.index(client.id).url },
+    ],
+});

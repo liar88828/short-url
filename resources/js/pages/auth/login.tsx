@@ -1,13 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { CredentialsLoginPanel } from '@/components/credentials-login-panel';
+import { CredentialsLoginPanel } from '@/pages/auth/credentials-login-panel';
 import { EvaShell } from '@/components/evangelion/shell';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
 import { EVA_THEMES } from '@/components/evangelion/theme';
 import type { EvaTheme } from '@/components/evangelion/theme';
+import { LoginChallengePanel } from '@/pages/auth/login-challenge-panel';
+import type { LoginChallengeState } from '@/pages/auth/login-challenge-panel';
 import PasskeyVerify from '@/components/passkey-verify';
-import { QrLoginPanel } from '@/components/qr-login-panel';
+import Portal from '@/pages/auth/portal';
+import { QrLoginPanel } from '@/pages/auth/qr-login-panel';
 import { home } from '@/routes';
 
 type Props = {
@@ -18,8 +21,26 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword, apiUrl, serverIp }: Props) {
+    const { loginPortalEnabled = true } = usePage<{ loginPortalEnabled?: boolean }>().props;
     const [evaTheme, setEvaTheme] = useState<EvaTheme>('original');
     const [authMode, setAuthMode] = useState<'credentials' | 'qr'>('credentials');
+    const [challenge, setChallenge] = useState<LoginChallengeState | null>(null);
+    const [challengeError, setChallengeError] = useState<string | null>(null);
+    const [portalRedirect, setPortalRedirect] = useState<string | null>(null);
+
+    function handleLoginSuccess(redirect: string) {
+        if (loginPortalEnabled) {
+            setPortalRedirect(redirect);
+
+            return;
+        }
+
+        router.visit(redirect);
+    }
+
+    if (portalRedirect) {
+        return <Portal autoEnter redirectTo={portalRedirect} />;
+    }
 
     return (
         <>
@@ -72,7 +93,7 @@ export default function Login({ status, canResetPassword, apiUrl, serverIp }: Pr
                     {/* Centered Auth Terminal */}
                     <main className="flex flex-1 items-center justify-center px-6 py-10">
                         <div
-                            className="w-full max-w-md p-6 sm:p-8"
+                            className="w-full max-w-md p-6 sm:p-8 md:max-w-4xl"
                             style={{
                                 border: '1.5px solid var(--eu-border)',
                                 background: 'var(--eu-surface)',
@@ -110,19 +131,64 @@ export default function Login({ status, canResetPassword, apiUrl, serverIp }: Pr
                             )}
 
                             <div className="mb-4">
-                                <PasskeyVerify />
+                                <PasskeyVerify onSuccessRedirect={handleLoginSuccess} />
                             </div>
 
-                            <div className="eu-seg mb-5 grid w-full grid-cols-2" role="group" aria-label="Authentication method">
-                                <button type="button" className="eu-seg-item justify-center" data-selected={authMode === 'credentials' ? '' : undefined} onClick={() => setAuthMode('credentials')}>
-                                    Credentials
-                                </button>
-                                <button type="button" className="eu-seg-item justify-center" data-selected={authMode === 'qr' ? '' : undefined} onClick={() => setAuthMode('qr')}>
-                                    QR Mobile
-                                </button>
+                            <div className="mb-5 md:hidden">
+                                <div className="eu-seg grid w-full grid-cols-2" role="group" aria-label="Authentication method">
+                                    <button type="button" className="eu-seg-item justify-center" data-selected={authMode === 'credentials' ? '' : undefined} onClick={() => setAuthMode('credentials')}>
+                                        Credentials
+                                    </button>
+                                    <button type="button" className="eu-seg-item justify-center" data-selected={authMode === 'qr' ? '' : undefined} onClick={() => setAuthMode('qr')}>
+                                        QR Mobile
+                                    </button>
+                                </div>
                             </div>
 
-                            {authMode === 'qr' ? <QrLoginPanel apiUrl={apiUrl} serverIp={serverIp} /> : <CredentialsLoginPanel canResetPassword={canResetPassword} />}
+                            <div className="md:grid md:grid-cols-2 md:items-stretch md:gap-8 md:border-t md:border-[var(--eu-border-soft)] md:pt-6">
+                                <div className={authMode === 'credentials' ? 'flex flex-col' : 'hidden md:flex md:flex-col'}>
+                                    <div className="mb-4 flex items-center justify-between gap-2">
+                                        <span
+                                            className="flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase"
+                                            style={{ color: 'var(--eu-accent)', fontFamily: 'var(--eva-telop), sans-serif' }}
+                                        >
+                                            <KeyRound className="size-4" />
+                                            Operator Credentials
+                                        </span>
+                                        <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: 'var(--eu-muted)' }}>
+                                            PASS // 01
+                                        </span>
+                                    </div>
+
+                                    <div className={!challenge ? 'block' : 'hidden'}>
+                                        <CredentialsLoginPanel
+                                            canResetPassword={canResetPassword}
+                                            challengeError={challengeError}
+                                            onClearChallengeError={() => setChallengeError(null)}
+                                            onChallengeStarted={(nextChallenge) => setChallenge(nextChallenge)}
+                                        />
+                                    </div>
+                                    {challenge && (
+                                        <LoginChallengePanel
+                                            challenge={challenge}
+                                            onChallengeChange={setChallenge}
+                                            onApproved={handleLoginSuccess}
+                                            onCancel={(errorMessage) => {
+                                                setChallenge(null);
+                                                setChallengeError(errorMessage ?? null);
+                                            }}
+                                        />
+                                    )}
+                                </div>
+
+                                <div
+                                    className={
+                                        authMode === 'qr' ? 'block md:border-l md:border-[var(--eu-border-soft)] md:pl-8' : 'hidden md:block md:border-l md:border-[var(--eu-border-soft)] md:pl-8'
+                                    }
+                                >
+                                    <QrLoginPanel apiUrl={apiUrl} serverIp={serverIp} onApproved={handleLoginSuccess} />
+                                </div>
+                            </div>
                         </div>
                     </main>
                 </div>

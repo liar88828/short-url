@@ -14,6 +14,8 @@ use App\Http\Middleware\VerifyFirebaseAuth;
 use App\Http\Middleware\VerifySsoApiKey;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/ping', fn () => response()->json(['ok' => true]))->name('api.ping');
+
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:10,1')
     ->name('api.login');

@@ -12,6 +12,7 @@ import { CopyButton } from '@/components/copy-button';
 import { inferJsonSchema } from '@/lib/json-schema';
 import { toast } from 'sonner';
 import { CheckCircle2Icon, FileCodeIcon, RefreshCwIcon, Settings2Icon, SparklesIcon } from 'lucide-react';
+import { DEFAULT_SCHEMA_SAMPLE as DEFAULT_SAMPLE } from '@/lib/constant';
 import type { ItemShort, SchemaPayload } from '@/types';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -24,19 +25,6 @@ export interface SchemaPayloadModalProps {
     editingSchema: SchemaPayload | null;
     onSuccess?: () => void;
 }
-
-const DEFAULT_SAMPLE = {
-    status: 'success',
-    data: [
-        {
-            id: '664d3c5d-0049-463b-844c-54af2825bf7a',
-            kode: '55201',
-            nama_program_studi: 'Teknik Informatika',
-            jenjang: 'S1',
-            is_active: 1,
-        },
-    ],
-};
 
 export function SchemaPayloadModal({ open, onOpenChange, onClose, itemShort, editingSchema, onSuccess }: SchemaPayloadModalProps) {
     const handleClose = (isOpen: boolean) => {

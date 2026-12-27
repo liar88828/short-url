@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeftIcon, ClockIcon, GlobeIcon, HistoryIcon, LayersIcon, PencilIcon, RefreshCwIcon, SparklesIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { destroyLog, edit as itemEdit, logs as logsAction, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
+import ItemShortController, { destroyLog, edit as itemEdit, logs as logsAction, schemas as itemSchemas } from '@/actions/App/Http/Controllers/ItemShortController';
 import { index as masterIndex } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { CopyButton } from '@/components/copy-button';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
@@ -386,10 +386,10 @@ export default function ItemShortLogs({ itemShort, logs, filters, stats }: Props
     );
 }
 
-ItemShortLogs.layout = {
+ItemShortLogs.layout = ({ itemShort }: Props) => ({
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master & Short URLs', href: masterIndex().url },
-        { title: 'Log Akses', href: '#' },
+        { title: 'Log Akses', href: ItemShortController.logs(itemShort.id).url },
     ],
-};
+});

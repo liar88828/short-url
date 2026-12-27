@@ -7,6 +7,7 @@ import { EvaButton } from '@/components/evangelion/button';
 import { EvaCheckbox } from '@/components/evangelion/checkbox';
 import { EvaDialog, EvaDialogContent, EvaDialogDescription, EvaDialogFooter, EvaDialogHeader, EvaDialogTitle } from '@/components/evangelion/dialog';
 import { Label } from '@/components/ui/label';
+import { toggleId } from '@/lib/utils';
 import type { GroupItem, RoleItem, UserAccessItem } from './types';
 
 type Props = {
@@ -15,10 +16,6 @@ type Props = {
     roles: RoleItem[];
     groups: GroupItem[];
 };
-
-function toggleId(list: number[], id: number): number[] {
-    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-}
 
 export function AssignUserAccessModal({ assigningUser, onClose, roles, groups }: Props) {
     const form = useForm({

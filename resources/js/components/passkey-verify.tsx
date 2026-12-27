@@ -15,9 +15,10 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    onSuccessRedirect?: (redirect: string) => void;
 };
 
-export default function PasskeyVerify({ routes, label, loadingLabel, separator }: Props = {}) {
+export default function PasskeyVerify({ routes, label, loadingLabel, separator, onSuccessRedirect }: Props = {}) {
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {
@@ -26,7 +27,13 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
             },
         }),
         onSuccess: (response) => {
-            router.visit(response.redirect ?? '/dashboard');
+            const target = response.redirect ?? '/dashboard';
+
+            if (onSuccessRedirect) {
+                onSuccessRedirect(target);
+            } else {
+                router.visit(target);
+            }
         },
     });
 

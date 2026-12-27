@@ -1,5 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { index, update } from '@/actions/App/Http/Controllers/MasterUrlController';
+import MasterUrlController, { index, update } from '@/actions/App/Http/Controllers/MasterUrlController';
 import { dashboard } from '@/routes';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaInput } from '@/components/evangelion/input';
@@ -95,10 +95,10 @@ export default function MasterUrlEdit({ masterUrl }: Props) {
     );
 }
 
-MasterUrlEdit.layout = {
+MasterUrlEdit.layout = ({ masterUrl }: Props) => ({
     breadcrumbs: [
         { title: 'Dashboard', href: dashboard() },
         { title: 'Master & Short URLs', href: index().url },
-        { title: 'Edit Master', href: '#' },
+        { title: 'Edit Master', href: MasterUrlController.edit(masterUrl.id).url },
     ],
-};
+});

@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { CameraIcon, DatabaseIcon, HardDriveIcon, RefreshCwIcon, ServerIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { captureSnapshot, index } from '@/actions/App/Http/Controllers/ObservabilityMetricsController';
+import ObservabilityMetricsController, { captureSnapshot, index } from '@/actions/App/Http/Controllers/ObservabilityMetricsController';
 import { playSfx } from '@/components/evangelion/sfx';
 import { EvaStatTile } from '@/components/evangelion/sync/stat-tile';
 import { EvaStatusPlate } from '@/components/evangelion/sync/status-plate';
@@ -467,3 +467,10 @@ export default function ObservabilityMetrics({ range, system, summary, series, s
         </>
     );
 }
+
+ObservabilityMetrics.layout = {
+    breadcrumbs: [
+        { title: 'Observability', href: '#' },
+        { title: 'Metrics', href: ObservabilityMetricsController.index().url },
+    ],
+};

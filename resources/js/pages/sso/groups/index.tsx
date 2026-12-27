@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { destroy, index } from '@/actions/App/Http/Controllers/SsoGroupController';
+import SsoGroupController, { destroy, index } from '@/actions/App/Http/Controllers/SsoGroupController';
 import { index as ssoUsersIndex } from '@/actions/App/Http/Controllers/SsoUserManagementController';
 import { EvaButton } from '@/components/evangelion/button';
 import { EvaInputSearch } from '@/components/evangelion/input';
@@ -227,3 +227,10 @@ export default function SsoGroupsIndex({ groups, filters, applications }: Props)
         </>
     );
 }
+
+SsoGroupsIndex.layout = {
+    breadcrumbs: [
+        { title: 'SSO', href: '#' },
+        { title: 'SSO Groups', href: SsoGroupController.index().url },
+    ],
+};
