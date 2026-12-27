@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\ShortUrlController;
-use App\Models\ShortUrl;
-use App\Models\User;
+use App\Models\{ShortUrl, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Response;
+use ReflectionMethod;
 use Tests\TestCase;
 
 class ShortUrlControllerTest extends TestCase
@@ -57,7 +57,7 @@ class ShortUrlControllerTest extends TestCase
 
         // Verify the controller method exists and has correct behavior signature
         $this->assertTrue(method_exists($controller, 'store'));
-        $reflection = new \ReflectionMethod($controller, 'store');
+        $reflection = new ReflectionMethod($controller, 'store');
         $this->assertSame('store', $reflection->getName());
     }
 

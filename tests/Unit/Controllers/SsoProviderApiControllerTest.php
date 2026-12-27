@@ -3,11 +3,7 @@
 namespace Tests\Unit\Controllers;
 
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoApiKey;
-use App\Models\User;
+use App\Models\{Group, OAuthClient, Role, SsoApiKey, User};
 use App\Services\SsoApiKeyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

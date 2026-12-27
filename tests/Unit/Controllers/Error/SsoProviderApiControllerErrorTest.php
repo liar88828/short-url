@@ -3,8 +3,7 @@
 namespace Tests\Unit\Controllers\Error;
 
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
-use App\Models\SsoApiKey;
-use App\Models\User;
+use App\Models\{SsoApiKey, User};
 use App\Services\SsoApiKeyService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

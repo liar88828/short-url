@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Data\Validate\StoreMasterUrlData;
-use App\Data\Validate\UpdateMasterUrlData;
+use App\Data\Validate\{StoreMasterUrlData, UpdateMasterUrlData};
 use App\Models\MasterUrl;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;

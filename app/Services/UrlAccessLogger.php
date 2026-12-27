@@ -2,10 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
+use App\Models\{GlobalSetting, ItemShort, SchemaPayload, UrlAccessLog};
 use Illuminate\Http\Request;
 
 class UrlAccessLogger

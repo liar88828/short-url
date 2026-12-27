@@ -2,21 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoLoginLog;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
+use App\Models\{Group, OAuthClient, Role, SsoLoginLog, SsoUserRegistration, User};
+use DateTimeInterface;
+use Illuminate\Http\{RedirectResponse, Request};
+use Illuminate\Support\{Carbon, Str};
+use Illuminate\Support\Facades\{DB, Schema};
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 use Laravel\Passport\Token;
 
 class SsoUserDetailController extends Controller
@@ -107,7 +99,7 @@ class SsoUserDetailController extends Controller
 
                 if ($pivot !== null && isset($pivot->created_at)) {
                     $raw = $pivot->created_at;
-                    $createdAt = $raw instanceof \DateTimeInterface
+                    $createdAt = $raw instanceof DateTimeInterface
                         ? Carbon::instance($raw)->toIso8601String()
                         : Carbon::parse($raw)->toIso8601String();
                 }

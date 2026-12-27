@@ -2,8 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
+use App\Models\{ItemShort, MasterUrl};
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 

@@ -2,16 +2,9 @@
 
 namespace Tests\Unit\Controllers\Error;
 
-use App\Http\Controllers\SsoPopularAppsController;
-use App\Http\Controllers\SsoPortalController;
-use App\Http\Controllers\SsoUserDetailController;
-use App\Http\Controllers\SsoUserManagementController;
-use App\Http\Requests\Sso\StoreSsoUserRequest;
-use App\Http\Requests\Sso\UpdateSsoUserRequest;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Http\Controllers\{SsoPopularAppsController, SsoPortalController, SsoUserDetailController, SsoUserManagementController};
+use App\Http\Requests\Sso\{StoreSsoUserRequest, UpdateSsoUserRequest};
+use App\Models\{Group, OAuthClient, SsoUserRegistration, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;

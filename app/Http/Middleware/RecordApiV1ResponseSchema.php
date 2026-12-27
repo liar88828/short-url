@@ -2,9 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
+use App\Models\{GlobalSetting, ItemShort, MasterUrl};
 use App\Services\SchemaPayloadService;
 use Closure;
 use Illuminate\Http\Request;

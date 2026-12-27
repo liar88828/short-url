@@ -2,11 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Data\Validate\StoreMasterUrlData;
-use App\Data\Validate\UpdateMasterUrlData;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
+use App\Data\Validate\{StoreMasterUrlData, UpdateMasterUrlData};
+use App\Models\{ItemShort, MasterUrl, SchemaPayload};
 use App\Services\MasterUrlService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

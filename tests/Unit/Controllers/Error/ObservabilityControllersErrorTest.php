@@ -2,13 +2,9 @@
 
 namespace Tests\Unit\Controllers\Error;
 
-use App\Http\Controllers\ObservabilityLogsController;
-use App\Http\Controllers\ObservabilityMetricsController;
-use App\Http\Controllers\ObservabilityTracesController;
+use App\Http\Controllers\{ObservabilityLogsController, ObservabilityMetricsController, ObservabilityTracesController};
 use App\Models\RequestTrace;
-use App\Services\ObservabilityLogsService;
-use App\Services\ObservabilityMetricsService;
-use App\Services\ObservabilityTracesService;
+use App\Services\{ObservabilityLogsService, ObservabilityMetricsService, ObservabilityTracesService};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Inertia\Response as InertiaResponse;

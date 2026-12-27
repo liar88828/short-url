@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

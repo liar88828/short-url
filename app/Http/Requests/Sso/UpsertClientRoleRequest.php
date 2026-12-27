@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Sso;
 
-use App\Models\OAuthClient;
-use App\Models\Role;
+use App\Models\{OAuthClient, Role};
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

@@ -5,8 +5,7 @@ namespace App\Http\Controllers;
 use App\Data\Validate\UpdateGlobalSettingData;
 use App\Models\GlobalSetting;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class GlobalSettingController extends Controller
 {

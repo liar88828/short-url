@@ -2,8 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\SsoLoginLog;
-use App\Models\User;
+use App\Models\{SsoLoginLog, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;

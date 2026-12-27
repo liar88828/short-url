@@ -2,23 +2,10 @@
 
 namespace Tests\Unit\Controllers\Error;
 
-use App\Data\Validate\SchemaPayloadData;
-use App\Data\Validate\UpdateGlobalSettingData;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GatewayController;
-use App\Http\Controllers\GlobalSettingController;
-use App\Http\Controllers\SandboxController;
-use App\Http\Controllers\SchemaPayloadController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\User;
-use App\Services\DashboardService;
-use App\Services\GatewayService;
-use App\Services\ItemShortService;
-use App\Services\SandboxService;
-use App\Services\SchemaPayloadService;
-use App\Services\UrlAccessLogger;
+use App\Data\Validate\{SchemaPayloadData, UpdateGlobalSettingData};
+use App\Http\Controllers\{DashboardController, GatewayController, GlobalSettingController, SandboxController, SchemaPayloadController};
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, User};
+use App\Services\{DashboardService, GatewayService, ItemShortService, SandboxService, SchemaPayloadService, UrlAccessLogger};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;

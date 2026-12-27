@@ -3,9 +3,7 @@
 namespace Tests\Unit\Controllers\Error;
 
 use App\Http\Controllers\Api\SsoUserController;
-use App\Http\Controllers\OidcDiscoveryController;
-use App\Http\Controllers\OidcJwksController;
-use App\Http\Controllers\SsoLogoutController;
+use App\Http\Controllers\{OidcDiscoveryController, OidcJwksController, SsoLogoutController};
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

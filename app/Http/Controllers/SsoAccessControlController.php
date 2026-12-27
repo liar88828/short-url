@@ -2,16 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Sso\SyncUserAccessRequest;
-use App\Http\Requests\Sso\UpsertGroupRequest;
-use App\Http\Requests\Sso\UpsertRoleRequest;
-use App\Models\Group;
-use App\Models\Role;
-use App\Models\User;
+use App\Http\Requests\Sso\{SyncUserAccessRequest, UpsertGroupRequest, UpsertRoleRequest};
+use App\Models\{Group, Role, User};
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class SsoAccessControlController extends Controller
 {

@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\OAuthClient;
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Models\{OAuthClient, User};
+use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Auth;
 
 class SsoLogoutController extends Controller

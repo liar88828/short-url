@@ -2,15 +2,8 @@
 
 namespace Tests\Unit\Services;
 
-use App\Models\OAuthClient;
-use App\Models\RequestTrace;
-use App\Models\SsoLoginLog;
-use App\Models\TraceSpan;
-use App\Models\UrlAccessLog;
-use App\Models\User;
-use App\Services\ObservabilityLogsService;
-use App\Services\ObservabilityMetricsService;
-use App\Services\ObservabilityTracesService;
+use App\Models\{OAuthClient, RequestTrace, SsoLoginLog, TraceSpan, UrlAccessLog, User};
+use App\Services\{ObservabilityLogsService, ObservabilityMetricsService, ObservabilityTracesService};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;

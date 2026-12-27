@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
-use App\Models\QrLoginSession;
-use App\Models\User;
+use App\Models\{QrLoginSession, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\{Cache, Http};
 use OpenSSLAsymmetricKey;
 use Tests\TestCase;
 

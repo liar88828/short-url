@@ -2,11 +2,8 @@
 
 namespace Tests\Unit\Services\Error;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\UrlAccessLog;
-use App\Services\ItemShortService;
-use App\Services\MasterUrlService;
+use App\Models\{ItemShort, MasterUrl, UrlAccessLog};
+use App\Services\{ItemShortService, MasterUrlService};
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

@@ -2,9 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\OAuthClient;
-use App\Models\SsoLoginLog;
-use App\Models\User;
+use App\Models\{OAuthClient, SsoLoginLog, User};
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 

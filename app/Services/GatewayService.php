@@ -2,14 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
+use App\Models\{GlobalSetting, ItemShort, MasterUrl};
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\{Cache, Http, Log};
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 

@@ -2,13 +2,8 @@
 
 namespace Tests\Unit;
 
-use App\Data\Validate\StoreItemShortData;
-use App\Data\Validate\UpdateItemShortData;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
-use App\Models\User;
+use App\Data\Validate\{StoreItemShortData, UpdateItemShortData};
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog, User};
 use App\Services\ItemShortService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

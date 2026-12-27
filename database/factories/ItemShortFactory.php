@@ -2,8 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
+use App\Models\{ItemShort, MasterUrl};
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 

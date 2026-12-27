@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Data\Validate\StoreItemShortData;
-use App\Data\Validate\UpdateItemShortData;
-use App\Models\ItemShort;
-use App\Models\UrlAccessLog;
+use App\Data\Validate\{StoreItemShortData, UpdateItemShortData};
+use App\Models\{ItemShort, UrlAccessLog};
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 

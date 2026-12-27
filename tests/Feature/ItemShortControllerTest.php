@@ -2,18 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Data\Validate\StoreItemShortData;
-use App\Data\Validate\UpdateItemShortData;
+use App\Data\Validate\{StoreItemShortData, UpdateItemShortData};
 use App\Http\Controllers\ItemShortController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\{JsonResponse, RedirectResponse, Request};
 use Inertia\Response;
 use Tests\TestCase;
 

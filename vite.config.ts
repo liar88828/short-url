@@ -50,11 +50,12 @@ export default defineConfig(({ mode }) => {
                           name: 'pre-build',
                           apply: 'build' as const,
                           buildStart() {
+                              execSync('php artisan wayfinder:generate --with-form', { stdio: 'inherit' });
                               execSync('php artisan optimize:clear', { stdio: 'inherit' });
-                              execSync('php artisan typescript:transform', { stdio: 'inherit' });
                               execSync('php artisan data:cache-structures', { stdio: 'inherit' });
                               if (debug) {
                                   execSync('composer lint', { stdio: 'inherit' });
+                                  execSync('php artisan typescript:transform', { stdio: 'inherit' });
                               }
                               execSync('npm run types:check', { stdio: 'inherit' });
                               execSync('npm run format', { stdio: 'inherit' });

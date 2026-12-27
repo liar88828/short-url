@@ -2,9 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\Group;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\{Group, Role, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;

@@ -3,13 +3,8 @@
 namespace Tests\Unit\Controllers;
 
 use App\Http\Controllers\Api\SsoUserController;
-use App\Http\Controllers\OidcDiscoveryController;
-use App\Http\Controllers\OidcJwksController;
-use App\Http\Controllers\SsoLogoutController;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\User;
+use App\Http\Controllers\{OidcDiscoveryController, OidcJwksController, SsoLogoutController};
+use App\Models\{Group, OAuthClient, Role, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

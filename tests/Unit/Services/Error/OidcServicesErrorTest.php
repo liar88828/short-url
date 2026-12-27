@@ -2,13 +2,8 @@
 
 namespace Tests\Unit\Services\Error;
 
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\User;
-use App\Services\Oidc\IdTokenResponse;
-use App\Services\Oidc\OidcKeys;
-use App\Services\Oidc\UserClaims;
+use App\Models\{Group, OAuthClient, Role, User};
+use App\Services\Oidc\{IdTokenResponse, OidcKeys, UserClaims};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Passport\Passport;

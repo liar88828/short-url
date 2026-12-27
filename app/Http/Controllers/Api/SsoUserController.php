@@ -5,10 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Oidc\UserClaims;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Laravel\Passport\AccessToken;
-use Laravel\Passport\Token;
+use Illuminate\Http\{JsonResponse, Request};
+use Laravel\Passport\{AccessToken, Token};
 
 class SsoUserController extends Controller
 {

@@ -2,11 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\Group;
-use App\Models\Role;
-use App\Models\SsoLoginLog;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Models\{Group, Role, SsoLoginLog, SsoUserRegistration, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;

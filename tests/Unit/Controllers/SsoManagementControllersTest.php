@@ -2,19 +2,9 @@
 
 namespace Tests\Unit\Controllers;
 
-use App\Http\Controllers\SsoAccessControlController;
-use App\Http\Controllers\SsoClientController;
-use App\Http\Controllers\SsoPopularAppsController;
-use App\Http\Controllers\SsoPortalController;
-use App\Http\Controllers\SsoUserManagementController;
-use App\Http\Requests\Sso\SyncUserAccessRequest;
-use App\Http\Requests\Sso\UpsertGroupRequest;
-use App\Http\Requests\Sso\UpsertRoleRequest;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoLoginLog;
-use App\Models\User;
+use App\Http\Controllers\{SsoAccessControlController, SsoClientController, SsoPopularAppsController, SsoPortalController, SsoUserManagementController};
+use App\Http\Requests\Sso\{SyncUserAccessRequest, UpsertGroupRequest, UpsertRoleRequest};
+use App\Models\{Group, OAuthClient, Role, SsoLoginLog, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;

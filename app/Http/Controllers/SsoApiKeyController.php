@@ -2,16 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Sso\StoreSsoApiKeyRequest;
-use App\Http\Requests\Sso\UpdateSsoApiKeyRequest;
-use App\Models\OAuthClient;
-use App\Models\SsoApiKey;
+use App\Http\Requests\Sso\{StoreSsoApiKeyRequest, UpdateSsoApiKeyRequest};
+use App\Models\{OAuthClient, SsoApiKey};
 use App\Services\SsoApiKeyService;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\{RedirectResponse, Request};
+use Inertia\{Inertia, Response};
 
 class SsoApiKeyController extends Controller
 {

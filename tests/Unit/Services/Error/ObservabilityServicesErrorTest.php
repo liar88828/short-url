@@ -3,10 +3,7 @@
 namespace Tests\Unit\Services\Error;
 
 use App\Models\RequestTrace;
-use App\Services\ObservabilityLogsService;
-use App\Services\ObservabilityMetricsService;
-use App\Services\ObservabilityTracesService;
-use App\Services\TraceCollector;
+use App\Services\{ObservabilityLogsService, ObservabilityMetricsService, ObservabilityTracesService, TraceCollector};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;

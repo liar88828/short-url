@@ -3,15 +3,10 @@
 namespace Tests\Unit\Controllers;
 
 use App\Http\Controllers\SsoUserDetailController;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Models\{Group, OAuthClient, Role, SsoUserRegistration, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\{DB, Schema};
 use Inertia\Response as InertiaResponse;
 use Laravel\Passport\Token;
 use Tests\TestCase;

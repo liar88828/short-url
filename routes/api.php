@@ -1,17 +1,8 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\FirebaseAuthController;
-use App\Http\Controllers\Api\LoginChallengeController;
-use App\Http\Controllers\Api\QrLoginController;
-use App\Http\Controllers\Api\SsoUserController;
+use App\Http\Controllers\Api\{AuthController, FirebaseAuthController, LoginChallengeController, QrLoginController, SsoUserController};
 use App\Http\Controllers\Api\V1\SsoProviderApiController;
-use App\Http\Middleware\BlockApiV1OnErrors;
-use App\Http\Middleware\CacheApiV1Response;
-use App\Http\Middleware\LogApiV1Request;
-use App\Http\Middleware\RecordApiV1ResponseSchema;
-use App\Http\Middleware\VerifyFirebaseAuth;
-use App\Http\Middleware\VerifySsoApiKey;
+use App\Http\Middleware\{BlockApiV1OnErrors, CacheApiV1Response, LogApiV1Request, RecordApiV1ResponseSchema, VerifyFirebaseAuth, VerifySsoApiKey};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ping', fn () => response()->json(['ok' => true]))->name('api.ping');

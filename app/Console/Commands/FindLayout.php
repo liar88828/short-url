@@ -5,8 +5,7 @@ namespace App\Console\Commands;
 use App\Console\Commands\Concerns\WritesCommandResult;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route as RoutingRoute;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\{File, Route};
 
 /**
  * Find Inertia pages without a valid `Page.layout` breadcrumb definition.

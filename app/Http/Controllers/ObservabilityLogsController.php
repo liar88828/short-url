@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\ObservabilityLogsService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\{RedirectResponse, Request};
+use Inertia\{Inertia, Response};
 
 class ObservabilityLogsController extends Controller
 {

@@ -2,11 +2,8 @@
 
 namespace App\Listeners;
 
-use App\Models\OAuthClient;
-use App\Models\SsoLoginLog;
-use App\Models\User;
-use Illuminate\Auth\Events\Failed;
-use Illuminate\Auth\Events\Login;
+use App\Models\{OAuthClient, SsoLoginLog, User};
+use Illuminate\Auth\Events\{Failed, Login};
 use Laravel\Passport\Events\AccessTokenCreated;
 
 class RecordSsoLoginLog

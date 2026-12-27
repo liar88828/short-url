@@ -2,9 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload};
 use App\Services\UrlAccessLogger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

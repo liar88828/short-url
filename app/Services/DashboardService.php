@@ -2,12 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog};
+use Illuminate\Support\{Carbon, Collection};
 
 class DashboardService
 {

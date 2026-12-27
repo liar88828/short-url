@@ -2,12 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\GlobalSetting;
-use App\Models\RequestTrace;
-use App\Models\SystemMetricSnapshot;
+use App\Models\{GlobalSetting, RequestTrace, SystemMetricSnapshot};
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{Cache, DB};
 
 class ObservabilityMetricsService
 {

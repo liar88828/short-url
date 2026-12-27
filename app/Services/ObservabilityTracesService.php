@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\RequestTrace;
-use App\Models\TraceSpan;
+use App\Models\{RequestTrace, TraceSpan};
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ObservabilityTracesService

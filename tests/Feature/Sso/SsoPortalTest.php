@@ -2,8 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Models\{SsoUserRegistration, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Passport\ClientRepository;

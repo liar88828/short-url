@@ -2,21 +2,10 @@
 
 namespace Tests\Unit\Controllers\Error;
 
-use App\Data\Validate\StoreItemShortData;
-use App\Data\Validate\StoreMasterUrlData;
-use App\Data\Validate\StoreShortUrlData;
-use App\Data\Validate\UpdateItemShortData;
-use App\Data\Validate\UpdateMasterUrlData;
-use App\Data\Validate\UpdateShortUrlData;
-use App\Http\Controllers\ItemShortController;
-use App\Http\Controllers\MasterUrlController;
-use App\Http\Controllers\ShortUrlController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\ShortUrl;
-use App\Models\UrlAccessLog;
-use App\Services\ItemShortService;
-use App\Services\MasterUrlService;
+use App\Data\Validate\{StoreItemShortData, StoreMasterUrlData, StoreShortUrlData, UpdateItemShortData, UpdateMasterUrlData, UpdateShortUrlData};
+use App\Http\Controllers\{ItemShortController, MasterUrlController, ShortUrlController};
+use App\Models\{ItemShort, MasterUrl, ShortUrl, UrlAccessLog};
+use App\Services\{ItemShortService, MasterUrlService};
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

@@ -3,13 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\SsoApiKey;
-use App\Models\User;
+use App\Models\{Group, OAuthClient, SsoApiKey, User};
 use App\Services\SsoApiKeyService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\{JsonResponse, Request};
 
 class SsoProviderApiController extends Controller
 {

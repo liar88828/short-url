@@ -2,10 +2,8 @@
 
 namespace Tests\Unit\Services\Error;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Services\GatewayService;
-use App\Services\UrlAccessLogger;
+use App\Models\{ItemShort, MasterUrl};
+use App\Services\{GatewayService, UrlAccessLogger};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;

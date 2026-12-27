@@ -2,8 +2,7 @@
 
 namespace Tests\Unit\Services;
 
-use App\Models\GlobalSetting;
-use App\Models\RequestTrace;
+use App\Models\{GlobalSetting, RequestTrace};
 use App\Services\TraceCollector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

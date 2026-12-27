@@ -2,14 +2,11 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\Group;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\{Group, Role, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
-use Laravel\Passport\ClientRepository;
-use Laravel\Passport\Passport;
+use Laravel\Passport\{ClientRepository, Passport};
 use Tests\TestCase;
 
 class OAuthProviderFlowTest extends TestCase

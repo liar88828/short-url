@@ -2,13 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\GlobalSetting;
-use App\Models\RequestTrace;
-use App\Models\TraceSpan;
+use App\Models\{GlobalSetting, RequestTrace, TraceSpan};
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\{Carbon, Str};
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 

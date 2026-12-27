@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\GatewayController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
+use App\Models\{ItemShort, MasterUrl};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

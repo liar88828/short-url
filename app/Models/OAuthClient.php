@@ -5,8 +5,7 @@ namespace App\Models;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Passport\Client as PassportClient;
-use Laravel\Passport\Scope;
+use Laravel\Passport\{Client as PassportClient, Scope};
 
 /**
  * @property string|null $description

@@ -1,30 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\SsoUserController;
-use App\Http\Controllers\Auth\WebLoginChallengeController;
-use App\Http\Controllers\Auth\WebQrLoginController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GlobalSettingController;
-use App\Http\Controllers\ItemShortController;
-use App\Http\Controllers\MasterUrlController;
-use App\Http\Controllers\ObservabilityErrorLogsController;
-use App\Http\Controllers\ObservabilityLogsController;
-use App\Http\Controllers\ObservabilityMetricsController;
-use App\Http\Controllers\ObservabilityTracesController;
-use App\Http\Controllers\OidcDiscoveryController;
-use App\Http\Controllers\OidcJwksController;
-use App\Http\Controllers\SandboxController;
-use App\Http\Controllers\SchemaPayloadController;
-use App\Http\Controllers\SsoAccessControlController;
-use App\Http\Controllers\SsoApiKeyController;
-use App\Http\Controllers\SsoClientController;
-use App\Http\Controllers\SsoClientRoleController;
-use App\Http\Controllers\SsoGroupController;
-use App\Http\Controllers\SsoLogoutController;
-use App\Http\Controllers\SsoPopularAppsController;
-use App\Http\Controllers\SsoPortalController;
-use App\Http\Controllers\SsoUserDetailController;
-use App\Http\Controllers\SsoUserManagementController;
+use App\Http\Controllers\Auth\{WebLoginChallengeController, WebQrLoginController};
+use App\Http\Controllers\{DashboardController, GlobalSettingController, ItemShortController, MasterUrlController, ObservabilityErrorLogsController, ObservabilityLogsController, ObservabilityMetricsController, ObservabilityTracesController, OidcDiscoveryController, OidcJwksController, SandboxController, SchemaPayloadController, SsoAccessControlController, SsoApiKeyController, SsoClientController, SsoClientRoleController, SsoGroupController, SsoLogoutController, SsoPopularAppsController, SsoPortalController, SsoUserDetailController, SsoUserManagementController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');

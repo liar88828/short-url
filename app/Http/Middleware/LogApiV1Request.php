@@ -2,10 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
+use App\Models\{GlobalSetting, ItemShort, SchemaPayload, UrlAccessLog};
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

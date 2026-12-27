@@ -2,14 +2,7 @@
 
 namespace App\Data\Validate;
 
-use Spatie\LaravelData\Attributes\Validation\ArrayType;
-use Spatie\LaravelData\Attributes\Validation\BooleanType;
-use Spatie\LaravelData\Attributes\Validation\Exists;
-use Spatie\LaravelData\Attributes\Validation\In;
-use Spatie\LaravelData\Attributes\Validation\IntegerType;
-use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\Validation\Nullable;
-use Spatie\LaravelData\Attributes\Validation\StringType;
+use Spatie\LaravelData\Attributes\Validation\{ArrayType, BooleanType, Exists, In, IntegerType, Max, Nullable, StringType};
 use Spatie\LaravelData\Data;
 
 class SchemaPayloadData extends Data

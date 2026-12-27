@@ -2,8 +2,7 @@
 
 namespace Tests\Unit\Services;
 
-use App\Services\Oidc\IdTokenResponse;
-use App\Services\Oidc\OidcKeys;
+use App\Services\Oidc\{IdTokenResponse, OidcKeys};
 use Tests\TestCase;
 
 class OidcServicesTest extends TestCase

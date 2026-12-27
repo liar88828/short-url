@@ -2,12 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Data\Validate\StoreMasterUrlData;
-use App\Data\Validate\UpdateMasterUrlData;
+use App\Data\Validate\{StoreMasterUrlData, UpdateMasterUrlData};
 use App\Http\Controllers\MasterUrlController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response;

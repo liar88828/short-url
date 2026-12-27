@@ -2,18 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\User;
-use App\Services\GatewayService;
-use App\Services\UrlAccessLogger;
+use App\Models\{GlobalSetting, ItemShort, MasterUrl, SchemaPayload, User};
+use App\Services\{GatewayService, UrlAccessLogger};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\{Cache, Http};
 use Inertia\Testing\AssertableInertia;
+use stdClass;
 use Tests\TestCase;
 
 class GlobalSettingTest extends TestCase
@@ -144,7 +139,7 @@ class GlobalSettingTest extends TestCase
         Cache::clearResolvedInstances();
 
         // Seed a corrupt/legacy non-array cache entry (simulating __PHP_Incomplete_Class)
-        Cache::forever(GlobalSetting::CACHE_KEY, new \stdClass);
+        Cache::forever(GlobalSetting::CACHE_KEY, new stdClass);
 
         $setting = GlobalSetting::current();
 

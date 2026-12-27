@@ -3,16 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Sso\UpsertClientRoleRequest;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Models\{OAuthClient, Role, SsoUserRegistration, User};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class SsoClientRoleController extends Controller
 {

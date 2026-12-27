@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\OAuthClient;
-use App\Models\SsoLoginLog;
+use App\Models\{OAuthClient, SsoLoginLog};
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\{Carbon, Collection};
+use Inertia\{Inertia, Response};
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class SsoPopularAppsController extends Controller

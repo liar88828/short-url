@@ -2,10 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;

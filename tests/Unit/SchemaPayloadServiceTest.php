@@ -3,11 +3,7 @@
 namespace Tests\Unit;
 
 use App\Data\Validate\SchemaPayloadData;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog, User};
 use App\Services\SchemaPayloadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

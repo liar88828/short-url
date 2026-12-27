@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Data\Validate\SchemaPayloadData;
-use App\Models\ItemShort;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
+use App\Models\{ItemShort, SchemaPayload, UrlAccessLog};
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class SchemaPayloadService

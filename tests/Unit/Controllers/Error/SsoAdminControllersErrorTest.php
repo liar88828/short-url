@@ -2,24 +2,9 @@
 
 namespace Tests\Unit\Controllers\Error;
 
-use App\Http\Controllers\SsoAccessControlController;
-use App\Http\Controllers\SsoApiKeyController;
-use App\Http\Controllers\SsoClientController;
-use App\Http\Controllers\SsoClientRoleController;
-use App\Http\Controllers\SsoGroupController;
-use App\Http\Requests\Sso\StoreSsoApiKeyRequest;
-use App\Http\Requests\Sso\StoreSsoClientRequest;
-use App\Http\Requests\Sso\SyncUserAccessRequest;
-use App\Http\Requests\Sso\UpdateSsoApiKeyRequest;
-use App\Http\Requests\Sso\UpdateSsoClientRequest;
-use App\Http\Requests\Sso\UpsertClientRoleRequest;
-use App\Http\Requests\Sso\UpsertGroupRequest;
-use App\Http\Requests\Sso\UpsertRoleRequest;
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoApiKey;
-use App\Models\User;
+use App\Http\Controllers\{SsoAccessControlController, SsoApiKeyController, SsoClientController, SsoClientRoleController, SsoGroupController};
+use App\Http\Requests\Sso\{StoreSsoApiKeyRequest, StoreSsoClientRequest, SyncUserAccessRequest, UpdateSsoApiKeyRequest, UpdateSsoClientRequest, UpsertClientRoleRequest, UpsertGroupRequest, UpsertRoleRequest};
+use App\Models\{Group, OAuthClient, Role, SsoApiKey, User};
 use App\Services\SsoApiKeyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

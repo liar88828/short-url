@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Data\Validate\StoreMasterUrlData;
-use App\Data\Validate\UpdateMasterUrlData;
+use App\Data\Validate\{StoreMasterUrlData, UpdateMasterUrlData};
 use App\Models\MasterUrl;
 use App\Services\MasterUrlService;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class MasterUrlController extends Controller
 {

@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\SsoLoginLog;
-use App\Models\UrlAccessLog;
+use App\Models\{SsoLoginLog, UrlAccessLog};
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\{Carbon, Str};
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class ObservabilityLogsService
 {

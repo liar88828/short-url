@@ -2,10 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\GlobalSetting;
-use App\Models\SchemaPayload;
-use App\Models\SsoApiKey;
-use App\Models\UrlAccessLog;
+use App\Models\{GlobalSetting, SchemaPayload, SsoApiKey, UrlAccessLog};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

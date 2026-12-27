@@ -4,13 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Data\Validate\SchemaPayloadData;
 use App\Models\SchemaPayload;
-use App\Services\ItemShortService;
-use App\Services\SchemaPayloadService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Services\{ItemShortService, SchemaPayloadService};
+use Illuminate\Http\{JsonResponse, RedirectResponse, Request};
+use Inertia\{Inertia, Response};
 
 class SchemaPayloadController extends Controller
 {

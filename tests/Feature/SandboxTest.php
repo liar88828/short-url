@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\SandboxController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Response;
 use Tests\TestCase;

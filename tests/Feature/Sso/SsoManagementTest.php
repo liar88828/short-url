@@ -2,10 +2,7 @@
 
 namespace Tests\Feature\Sso;
 
-use App\Models\Group;
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\{Group, OAuthClient, Role, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;

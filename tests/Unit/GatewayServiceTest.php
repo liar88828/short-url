@@ -2,9 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Models\GlobalSetting;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
+use App\Models\{GlobalSetting, ItemShort, MasterUrl};
 use App\Services\GatewayService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

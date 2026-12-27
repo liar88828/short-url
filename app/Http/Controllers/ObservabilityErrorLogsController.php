@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\{JsonResponse, RedirectResponse, Request};
 use Illuminate\Support\Facades\Log;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 use RuntimeException;
 use Unwahas\ErrorRedirect\Models\ErrorLog;
-use Unwahas\ErrorRedirect\Support\ErrorLog as ErrorLogSupport;
-use Unwahas\ErrorRedirect\Support\FirebaseNotifier;
-use Unwahas\ErrorRedirect\Support\LogRedirect;
+use Unwahas\ErrorRedirect\Support\{ErrorLog as ErrorLogSupport, FirebaseNotifier, LogRedirect};
 
 class ObservabilityErrorLogsController extends Controller
 {

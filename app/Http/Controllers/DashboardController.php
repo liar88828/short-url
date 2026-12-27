@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DashboardService;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class DashboardController extends Controller
 {

@@ -2,20 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Sso\StoreSsoClientRequest;
-use App\Http\Requests\Sso\UpdateSsoClientRequest;
-use App\Models\OAuthClient;
-use App\Models\Role;
+use App\Http\Requests\Sso\{StoreSsoClientRequest, UpdateSsoClientRequest};
+use App\Models\{OAuthClient, Role};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\{RedirectResponse, Request};
+use Illuminate\Support\Facades\{DB, Storage};
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
-use Laravel\Passport\ClientRepository;
-use Laravel\Passport\Passport;
+use Inertia\{Inertia, Response};
+use Laravel\Passport\{ClientRepository, Passport};
 
 class SsoClientController extends Controller
 {

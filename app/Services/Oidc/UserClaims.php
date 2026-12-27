@@ -2,8 +2,7 @@
 
 namespace App\Services\Oidc;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Models\{Role, User};
 use Illuminate\Database\Eloquent\Builder;
 
 class UserClaims

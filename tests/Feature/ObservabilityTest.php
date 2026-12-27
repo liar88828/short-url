@@ -2,10 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\GlobalSetting;
-use App\Models\RequestTrace;
-use App\Models\SystemMetricSnapshot;
-use App\Models\User;
+use App\Models\{GlobalSetting, RequestTrace, SystemMetricSnapshot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;

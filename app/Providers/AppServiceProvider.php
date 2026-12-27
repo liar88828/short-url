@@ -3,32 +3,16 @@
 namespace App\Providers;
 
 use App\Models\OAuthClient;
-use App\Services\DashboardService;
-use App\Services\GatewayService;
-use App\Services\ItemShortService;
-use App\Services\MasterUrlService;
-use App\Services\ObservabilityLogsService;
-use App\Services\ObservabilityMetricsService;
-use App\Services\ObservabilityTracesService;
+use App\Services\{DashboardService, GatewayService, ItemShortService, MasterUrlService, ObservabilityLogsService, ObservabilityMetricsService, ObservabilityTracesService, SandboxService, SchemaPayloadService, TraceCollector, UrlAccessLogger};
 use App\Services\Oidc\IdTokenResponse;
-use App\Services\SandboxService;
-use App\Services\SchemaPayloadService;
-use App\Services\TraceCollector;
-use App\Services\UrlAccessLogger;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\Client\Events\ConnectionFailed;
-use Illuminate\Http\Client\Events\RequestSending;
-use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Http\Client\Events\{ConnectionFailed, RequestSending, ResponseReceived};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\{DB, Date, Event};
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
-use Laravel\Passport\Client;
-use Laravel\Passport\Passport;
-use Laravel\Passport\Scope;
+use Laravel\Passport\{Client, Passport, Scope};
 use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider

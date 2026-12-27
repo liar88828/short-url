@@ -9,8 +9,7 @@ use Laravel\Passport\Passport;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
-use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
-use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use League\OAuth2\Server\Entities\{AccessTokenEntityInterface, ScopeEntityInterface};
 use League\OAuth2\Server\ResponseTypes\BearerTokenResponse;
 use SensitiveParameter;
 

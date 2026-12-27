@@ -2,8 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\ItemShort;
-use App\Models\SchemaPayload;
+use App\Models\{ItemShort, SchemaPayload};
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

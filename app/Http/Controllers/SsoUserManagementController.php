@@ -2,18 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Sso\StoreSsoUserRequest;
-use App\Http\Requests\Sso\UpdateSsoUserRequest;
-use App\Models\Group;
-use App\Models\Role;
-use App\Models\User;
+use App\Http\Requests\Sso\{StoreSsoUserRequest, UpdateSsoUserRequest};
+use App\Models\{Group, Role, User};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
+use Inertia\{Inertia, Response};
 
 class SsoUserManagementController extends Controller
 {

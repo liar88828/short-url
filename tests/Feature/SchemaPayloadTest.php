@@ -3,11 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\SchemaPayloadController;
-use App\Models\ItemShort;
-use App\Models\MasterUrl;
-use App\Models\SchemaPayload;
-use App\Models\UrlAccessLog;
-use App\Models\User;
+use App\Models\{ItemShort, MasterUrl, SchemaPayload, UrlAccessLog, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Inertia\Response;

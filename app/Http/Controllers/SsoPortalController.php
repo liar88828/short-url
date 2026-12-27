@@ -2,15 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\OAuthClient;
-use App\Models\Role;
-use App\Models\SsoUserRegistration;
-use App\Models\User;
+use App\Models\{OAuthClient, Role, SsoUserRegistration, User};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\{RedirectResponse, Request};
+use Inertia\{Inertia, Response};
 
 class SsoPortalController extends Controller
 {
