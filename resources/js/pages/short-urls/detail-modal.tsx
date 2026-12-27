@@ -140,11 +140,9 @@ export function DetailModal({ shortUrl, open, onClose }: DetailModalProps) {
                     <EvaButton variant="monolith" size="sm" onClick={onClose}>
                         Tutup
                     </EvaButton>
-                    <EvaButton variant="primary" size="sm" asChild>
-                        <Link href={edit(shortUrl.id).url}>
-                            <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
-                            Edit
-                        </Link>
+                    <EvaButton variant="primary" size="sm" render={<Link href={edit(shortUrl.id).url} />}>
+                        <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
+                        Edit
                     </EvaButton>
                 </div>
             </EvaDialogContent>

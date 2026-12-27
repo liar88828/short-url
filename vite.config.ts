@@ -87,6 +87,28 @@ export default defineConfig(({ mode }) => {
                       }),
                   ]),
         ]),
+        build: {
+            rolldownOptions: {
+                output: {
+                    codeSplitting: {
+                        groups: [
+                            {
+                                name: 'react',
+                                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                            },
+                            {
+                                name: 'base-ui',
+                                test: /node_modules[\\/]@base-ui[\\/]/,
+                            },
+                            {
+                                name: 'inertia',
+                                test: /node_modules[\\/]@inertiajs[\\/]/,
+                            },
+                        ],
+                    },
+                },
+            },
+        },
         lint: {
             plugins: ['oxc', 'typescript', 'unicorn', 'react', 'import'],
             jsPlugins: [

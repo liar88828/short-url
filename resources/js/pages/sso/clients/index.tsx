@@ -299,54 +299,62 @@ export default function SsoClientsIndex({ clients, filters, baseUrl }: Props) {
                                         <EvaTableCell className="pr-6 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => setDetailClient(client)} aria-label={`View details for ${client.name}`}>
-                                                            <Search className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => setDetailClient(client)} aria-label={`View details for ${client.name}`}>
+                                                                <Search className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Application details</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => openEditDialog(client)} aria-label={`Edit ${client.name}`}>
-                                                            <Pencil className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => openEditDialog(client)} aria-label={`Edit ${client.name}`}>
+                                                                <Pencil className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Edit application</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton asChild size="icon" aria-label={`Manage roles for ${client.name}`}>
-                                                            <Link href={clientRolesIndex(client.id).url}>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton render={<Link href={clientRolesIndex(client.id).url} />} size="icon" aria-label={`Manage roles for ${client.name}`}>
                                                                 <UserCog className="size-3.5" />
-                                                            </Link>
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Manage roles ({client.roles_count})</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton
-                                                            size="icon"
-                                                            sfx="alert"
-                                                            onClick={() => handleToggleRevoke(client)}
-                                                            aria-label={client.revoked ? `Restore ${client.name}` : `Revoke ${client.name}`}
-                                                        >
-                                                            <Ban className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton
+                                                                size="icon"
+                                                                sfx="alert"
+                                                                onClick={() => handleToggleRevoke(client)}
+                                                                aria-label={client.revoked ? `Restore ${client.name}` : `Revoke ${client.name}`}
+                                                            >
+                                                                <Ban className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>{client.revoked ? 'Restore application' : 'Revoke application'}</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(client)} aria-label={`Delete ${client.name}`}>
-                                                            <Trash2 className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(client)} aria-label={`Delete ${client.name}`}>
+                                                                <Trash2 className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Delete application</EvaTooltipContent>
                                                 </EvaTooltip>
                                             </div>

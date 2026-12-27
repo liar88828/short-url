@@ -42,11 +42,9 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                         <h1 className="text-2xl font-bold tracking-tight">Short URLs</h1>
                         <p className="mt-1 text-sm text-muted-foreground">Kelola gateway URL untuk Sistem Magang → Sistem Rahasia</p>
                     </div>
-                    <EvaButton variant="primary" asChild>
-                        <Link href={create().url}>
-                            <PlusIcon className="mr-2 h-4 w-4" />
-                            Tambah Short URL
-                        </Link>
+                    <EvaButton variant="primary" render={<Link href={create().url} />}>
+                        <PlusIcon className="mr-2 h-4 w-4" />
+                        Tambah Short URL
                     </EvaButton>
                 </div>
 
@@ -107,10 +105,8 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                                                         <EyeIcon className="h-4 w-4" />
                                                     </EvaButton>
 
-                                                    <EvaButton variant="monolith" size="sm" asChild>
-                                                        <Link href={edit(shortUrl.id).url}>
-                                                            <PencilIcon className="h-4 w-4" />
-                                                        </Link>
+                                                    <EvaButton variant="monolith" size="sm" render={<Link href={edit(shortUrl.id).url} />}>
+                                                        <PencilIcon className="h-4 w-4" />
                                                     </EvaButton>
                                                     <EvaButton variant="emergency" size="sm" onClick={() => handleDelete(shortUrl.id)}>
                                                         <TrashIcon className="h-4 w-4" />
@@ -132,13 +128,13 @@ export default function ShortUrlIndex({ shortUrls }: Props) {
                             </span>
                             <div className="flex gap-2">
                                 {shortUrls.prev_page_url && (
-                                    <EvaButton variant="monolith" size="sm" asChild>
-                                        <Link href={shortUrls.prev_page_url}>← Sebelumnya</Link>
+                                    <EvaButton variant="monolith" size="sm" render={<Link href={shortUrls.prev_page_url} />}>
+                                        ← Sebelumnya
                                     </EvaButton>
                                 )}
                                 {shortUrls.next_page_url && (
-                                    <EvaButton variant="monolith" size="sm" asChild>
-                                        <Link href={shortUrls.next_page_url}>Berikutnya →</Link>
+                                    <EvaButton variant="monolith" size="sm" render={<Link href={shortUrls.next_page_url} />}>
+                                        Berikutnya →
                                     </EvaButton>
                                 )}
                             </div>

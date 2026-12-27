@@ -166,17 +166,13 @@ export function ItemDetailModal({ item, master, open, onClose }: ItemDetailModal
                     <EvaButton variant="monolith" size="sm" onClick={onClose}>
                         Tutup
                     </EvaButton>
-                    <EvaButton variant="monolith" size="sm" asChild>
-                        <Link href={itemLogs(item.id).url}>
-                            <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
-                            Riwayat Log
-                        </Link>
+                    <EvaButton variant="monolith" size="sm" render={<Link href={itemLogs(item.id).url} />}>
+                        <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                        Riwayat Log
                     </EvaButton>
-                    <EvaButton variant="primary" size="sm" asChild>
-                        <Link href={itemEdit(item.id).url}>
-                            <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
-                            Edit Item
-                        </Link>
+                    <EvaButton variant="primary" size="sm" render={<Link href={itemEdit(item.id).url} />}>
+                        <PencilIcon className="mr-1.5 h-3.5 w-3.5" />
+                        Edit Item
                     </EvaButton>
                 </div>
             </EvaDialogContent>

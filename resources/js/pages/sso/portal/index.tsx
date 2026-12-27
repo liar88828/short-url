@@ -98,22 +98,18 @@ function AppPortalCard({
                         </div>
 
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <EvaButton size="icon" className="relative z-10 shrink-0" aria-label={`Actions for ${app.name}`}>
-                                    <MoreHorizontal className="size-4" aria-hidden="true" />
-                                </EvaButton>
+                            <DropdownMenuTrigger render={<EvaButton size="icon" className="relative z-10 shrink-0" aria-label={`Actions for ${app.name}`} />}>
+                                <MoreHorizontal className="size-4" aria-hidden="true" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuGroup>
                                     {app.launch_url ? (
-                                        <DropdownMenuItem asChild>
-                                            <a href={app.launch_url} target="_blank" rel="noopener noreferrer">
-                                                <ExternalLink className="size-4" aria-hidden="true" />
-                                                Go
-                                            </a>
+                                        <DropdownMenuItem render={<a href={app.launch_url} target="_blank" rel="noopener noreferrer" />}>
+                                            <ExternalLink className="size-4" aria-hidden="true" />
+                                            Go
                                         </DropdownMenuItem>
                                     ) : (
-                                        <DropdownMenuItem onSelect={notifyMissingUrl}>
+                                        <DropdownMenuItem onClick={notifyMissingUrl}>
                                             <ExternalLink className="size-4" aria-hidden="true" />
                                             Go
                                         </DropdownMenuItem>

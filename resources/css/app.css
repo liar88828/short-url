@@ -178,12 +178,88 @@
     }
 }
 
+::view-transition-group(app-sidebar),
+::view-transition-group(app-header) {
+    animation: none;
+}
+
+::view-transition-old(app-sidebar),
+::view-transition-old(app-header) {
+    display: none;
+}
+
+::view-transition-new(app-sidebar),
+::view-transition-new(app-header) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(app-content) {
+    animation: 120ms cubic-bezier(0.4, 0, 1, 1) both eva-vt-content-out;
+}
+
+::view-transition-new(app-content) {
+    animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both eva-vt-content-in;
+}
+
+html:active-view-transition-type(brand-nav)::view-transition-old(app-content) {
+    animation: 140ms cubic-bezier(0.4, 0, 1, 1) both eva-vt-brand-out;
+}
+
+html:active-view-transition-type(brand-nav)::view-transition-new(app-content) {
+    animation: 280ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both eva-vt-brand-in;
+}
+
 ::view-transition-old(root) {
     animation: 120ms cubic-bezier(0.4, 0, 1, 1) both eva-vt-fade-out;
 }
 
 ::view-transition-new(root) {
     animation: 200ms cubic-bezier(0, 0, 0.2, 1) 80ms both eva-vt-fade-in;
+}
+
+@keyframes eva-vt-content-in {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes eva-vt-content-out {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+}
+
+@keyframes eva-vt-brand-in {
+    from {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes eva-vt-brand-out {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(18px);
+    }
 }
 
 @keyframes eva-vt-fade-in {

@@ -20,11 +20,9 @@ export default function MasterUrlEdit({ masterUrl }: Props) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 {/* Header */}
                 <div className="flex items-center gap-3">
-                    <EvaButton variant="monolith" size="sm" asChild>
-                        <Link href={index().url}>
-                            <ArrowLeftIcon className="mr-1 h-4 w-4" />
-                            Kembali
-                        </Link>
+                    <EvaButton variant="monolith" size="sm" render={<Link href={index().url} />}>
+                        <ArrowLeftIcon className="mr-1 h-4 w-4" />
+                        Kembali
                     </EvaButton>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Edit Master URL</h1>
@@ -82,8 +80,8 @@ export default function MasterUrlEdit({ masterUrl }: Props) {
                                         <ServerIcon className="mr-2 h-4 w-4" />
                                         {processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                                     </EvaButton>
-                                    <EvaButton variant="monolith" asChild>
-                                        <Link href={index().url}>Batal</Link>
+                                    <EvaButton variant="monolith" render={<Link href={index().url} />}>
+                                        Batal
                                     </EvaButton>
                                 </div>
                             </div>

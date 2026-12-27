@@ -20,8 +20,8 @@ export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[]
                                                 {item.title}
                                             </BreadcrumbPage>
                                         ) : (
-                                            <BreadcrumbLink asChild className="transition-colors hover:text-[var(--eu-ink)]" style={{ color: 'var(--eu-muted)' }}>
-                                                <Link href={item.href}>{item.title}</Link>
+                                            <BreadcrumbLink render={<Link href={item.href} />} className="transition-colors hover:text-[var(--eu-ink)]" style={{ color: 'var(--eu-muted)' }}>
+                                                {item.title}
                                             </BreadcrumbLink>
                                         )}
                                     </BreadcrumbItem>

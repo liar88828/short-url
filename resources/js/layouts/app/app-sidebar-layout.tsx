@@ -14,8 +14,12 @@ export default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayo
             <AppShell variant="sidebar">
                 <AppSidebar />
                 <AppContent variant="sidebar" className="overflow-x-hidden">
-                    <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                    {children}
+                    <div style={{ viewTransitionName: 'app-header' }}>
+                        <AppSidebarHeader breadcrumbs={breadcrumbs} />
+                    </div>
+                    <div className="flex flex-1 flex-col" style={{ viewTransitionName: 'app-content' }}>
+                        {children}
+                    </div>
                 </AppContent>
             </AppShell>
         </EvaShell>

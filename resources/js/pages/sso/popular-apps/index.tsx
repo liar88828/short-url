@@ -166,20 +166,18 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
                 <div className="flex w-full flex-wrap items-center justify-between gap-3 p-3.5" style={{ border: '1px solid var(--eu-border)', background: 'var(--eu-surface)' }}>
                     <div className="flex flex-wrap items-center gap-2.5">
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button type="button" className="eu-btn">
-                                    <Layers className="size-3.5" />
-                                    Pilih Aplikasi
-                                    <span className="eu-badge" data-variant="blue">
-                                        {selectedAppIds.length === 0 ? 'Semua' : selectedAppIds.length}
-                                    </span>
-                                </button>
+                            <DropdownMenuTrigger render={<button type="button" className="eu-btn" />}>
+                                <Layers className="size-3.5" />
+                                Pilih Aplikasi
+                                <span className="eu-badge" data-variant="blue">
+                                    {selectedAppIds.length === 0 ? 'Semua' : selectedAppIds.length}
+                                </span>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start" className="w-60">
                                 <DropdownMenuLabel>Filter Aplikasi SSO</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuGroup>
-                                    <DropdownMenuItem onSelect={selectAllApps}>
+                                    <DropdownMenuItem onClick={selectAllApps}>
                                         <span className="font-medium">Semua Aplikasi</span>
                                     </DropdownMenuItem>
                                 </DropdownMenuGroup>
@@ -238,21 +236,15 @@ export default function SsoPopularAppsIndex({ summary, topApps, apps, availableA
 
                     <div className="flex items-center gap-2">
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button type="button" className="eu-btn" data-variant="nominal">
-                                    <Download className="size-3.5" />
-                                    Unduh Laporan
-                                    <ChevronDown className="size-3.5" />
-                                </button>
+                            <DropdownMenuTrigger render={<button type="button" className="eu-btn" data-variant="nominal" />}>
+                                <Download className="size-3.5" />
+                                Unduh Laporan
+                                <ChevronDown className="size-3.5" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuGroup>
-                                    <DropdownMenuItem asChild>
-                                        <a href={exportHref('csv')}>Unduh CSV (.csv)</a>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <a href={exportHref('json')}>Unduh JSON (.json)</a>
-                                    </DropdownMenuItem>
+                                    <DropdownMenuItem render={<a href={exportHref('csv')} />}>Unduh CSV (.csv)</DropdownMenuItem>
+                                    <DropdownMenuItem render={<a href={exportHref('json')} />}>Unduh JSON (.json)</DropdownMenuItem>
                                 </DropdownMenuGroup>
                             </DropdownMenuContent>
                         </DropdownMenu>

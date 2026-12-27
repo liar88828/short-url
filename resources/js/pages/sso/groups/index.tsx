@@ -184,29 +184,35 @@ export default function SsoGroupsIndex({ groups, filters, applications }: Props)
                                         <EvaTableCell className="pr-6 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => setDetailGroup(group)} aria-label={`View details for ${group.name}`}>
-                                                            <Search className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => setDetailGroup(group)} aria-label={`View details for ${group.name}`}>
+                                                                <Search className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Group details</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => openEditDialog(group)} aria-label={`Edit ${group.name}`}>
-                                                            <Pencil className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => openEditDialog(group)} aria-label={`Edit ${group.name}`}>
+                                                                <Pencil className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Edit group</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(group)} aria-label={`Delete ${group.name}`}>
-                                                            <Trash2 className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(group)} aria-label={`Delete ${group.name}`}>
+                                                                <Trash2 className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Delete group</EvaTooltipContent>
                                                 </EvaTooltip>
                                             </div>

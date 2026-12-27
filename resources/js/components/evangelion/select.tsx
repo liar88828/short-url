@@ -4,12 +4,15 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScro
 import { cn } from '@/lib/utils';
 import './styles';
 
-export function EvaSelect({ onValueChange, ...props }: ComponentProps<typeof Select>) {
+export function EvaSelect({ onValueChange, ...props }: Omit<ComponentProps<typeof Select<string>>, 'onValueChange'> & { onValueChange?: (value: string) => void }) {
     return (
-        <Select
+        <Select<string>
             onValueChange={(value) => {
                 playSfx('select');
-                onValueChange?.(value);
+
+                if (value !== null) {
+                    onValueChange?.(value);
+                }
             }}
             {...props}
         />
@@ -32,7 +35,7 @@ export function EvaSelectTrigger({ className, style, ...props }: ComponentProps<
                 borderColor: 'var(--eu-border, rgba(240, 135, 36, 0.5))',
                 backgroundColor: 'var(--eu-bg, #060405)',
                 color: 'var(--eu-ink, #f4e8dc)',
-                ...style,
+                ...(typeof style === 'object' ? style : {}),
             }}
             {...props}
         />
@@ -58,7 +61,7 @@ export function EvaSelectContent({ className, style, ...props }: ComponentProps<
                     borderColor: 'var(--eu-accent, #f08724)',
                     color: 'var(--eu-ink, #f4e8dc)',
                     boxShadow: 'var(--eu-glow, 0 0 12px rgba(240, 135, 36, 0.42))',
-                    ...style,
+                    ...(typeof style === 'object' ? style : {}),
                 } as CSSProperties
             }
             {...props}
@@ -70,7 +73,7 @@ export function EvaSelectItem({ className, style, ...props }: ComponentProps<typ
     return (
         <SelectItem
             className={cn('cursor-pointer rounded-none text-xs focus:bg-[var(--eu-accent)] focus:text-[var(--eu-accent-ink)]', className)}
-            style={{ fontFamily: 'var(--eva-mono), monospace', ...style }}
+            style={{ fontFamily: 'var(--eva-mono), monospace', ...(typeof style === 'object' ? style : {}) }}
             {...props}
         />
     );

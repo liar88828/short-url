@@ -331,11 +331,9 @@ export function LogDetailModal({ log: initialLog, itemShort, onClose, onOpenGene
                                     Response Payload (Isi Respons)
                                 </span>
                                 <div className="flex items-center gap-2">
-                                    <EvaButton variant="monolith" size="sm" className="h-7 text-xs" asChild>
-                                        <Link href={itemSchemas(itemShort.id).url}>
-                                            <LayersIcon className="mr-1.5 h-3.5 w-3.5" />
-                                            Kelola Schema
-                                        </Link>
+                                    <EvaButton variant="monolith" size="sm" className="h-7 text-xs" render={<Link href={itemSchemas(itemShort.id).url} />}>
+                                        <LayersIcon className="mr-1.5 h-3.5 w-3.5" />
+                                        Kelola Schema
                                     </EvaButton>
                                     {log.response_payload && onOpenGenerateSchemaModal && (
                                         <EvaButton variant="primary" size="sm" className="h-7 text-xs" onClick={() => onOpenGenerateSchemaModal(log)}>

@@ -212,29 +212,35 @@ export default function SsoApiKeysIndex({ apiKeys, filters, providers, baseV1Url
                                         <EvaTableCell className="pr-6 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => setDetailKey(apiKey)} aria-label={`View details for ${apiKey.name}`}>
-                                                            <Search className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => setDetailKey(apiKey)} aria-label={`View details for ${apiKey.name}`}>
+                                                                <Search className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>API key details</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => openEditDialog(apiKey)} aria-label={`Edit ${apiKey.name}`}>
-                                                            <Pencil className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => openEditDialog(apiKey)} aria-label={`Edit ${apiKey.name}`}>
+                                                                <Pencil className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Edit API key</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(apiKey)} aria-label={`Delete ${apiKey.name}`}>
-                                                            <Trash2 className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(apiKey)} aria-label={`Delete ${apiKey.name}`}>
+                                                                <Trash2 className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Delete API key</EvaTooltipContent>
                                                 </EvaTooltip>
                                             </div>

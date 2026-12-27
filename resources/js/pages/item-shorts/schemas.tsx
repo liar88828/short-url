@@ -97,11 +97,9 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                 {/* Top Navigation & Header */}
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
-                        <EvaButton variant="monolith" size="sm" asChild>
-                            <Link href={masterIndex().url}>
-                                <ArrowLeftIcon className="mr-1 h-4 w-4" />
-                                Master URLs
-                            </Link>
+                        <EvaButton variant="monolith" size="sm" render={<Link href={masterIndex().url} />}>
+                            <ArrowLeftIcon className="mr-1 h-4 w-4" />
+                            Master URLs
                         </EvaButton>
                         <div>
                             <div className="flex items-center gap-2">
@@ -117,17 +115,13 @@ export default function ItemShortSchemas({ itemShort: initialItemShort, schemas:
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <EvaButton variant="monolith" size="sm" asChild>
-                            <Link href={itemLogs(itemShort.id).url}>
-                                <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
-                                Riwayat Log
-                            </Link>
+                        <EvaButton variant="monolith" size="sm" render={<Link href={itemLogs(itemShort.id).url} />}>
+                            <HistoryIcon className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                            Riwayat Log
                         </EvaButton>
-                        <EvaButton variant="monolith" size="sm" asChild>
-                            <Link href={sandbox().url}>
-                                <FlaskConicalIcon className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
-                                Sandbox Tester
-                            </Link>
+                        <EvaButton variant="monolith" size="sm" render={<Link href={sandbox().url} />}>
+                            <FlaskConicalIcon className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
+                            Sandbox Tester
                         </EvaButton>
                         <EvaButton variant="primary" size="sm" onClick={openCreateModal} className="gap-1.5">
                             <PlusIcon className="h-4 w-4" />

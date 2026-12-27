@@ -196,11 +196,9 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                     )}
 
                     <div className="flex items-center justify-between border-t pt-3">
-                        <EvaButton variant="monolith" size="sm" asChild className="text-xs">
-                            <Link href={itemSchemas(item.id).url}>
-                                <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
-                                Buka di Halaman Kelola Schema
-                            </Link>
+                        <EvaButton variant="monolith" size="sm" render={<Link href={itemSchemas(item.id).url} />} className="text-xs">
+                            <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
+                            Buka di Halaman Kelola Schema
                         </EvaButton>
                         <EvaButton variant="primary" size="sm" onClick={() => setPreviewSchema(null)}>
                             Tutup
@@ -552,11 +550,9 @@ export function AllowedEndpointsModal({ item, open, onClose }: AllowedEndpointsM
                     )}
 
                     <div className="flex items-center justify-between border-t pt-3">
-                        <EvaButton variant="monolith" size="sm" asChild className="text-xs">
-                            <Link href={itemSchemas(item.id).url}>
-                                <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
-                                Buka Halaman Penuh Schema
-                            </Link>
+                        <EvaButton variant="monolith" size="sm" render={<Link href={itemSchemas(item.id).url} />} className="text-xs">
+                            <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
+                            Buka Halaman Penuh Schema
                         </EvaButton>
                         <EvaButton variant="monolith" size="sm" onClick={onClose}>
                             Tutup

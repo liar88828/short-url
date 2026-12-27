@@ -38,16 +38,13 @@ export function UserMenuContent({ user }: Props) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
-                    <Link className="block w-full cursor-pointer" href={edit()} prefetch onClick={cleanup}>
-                        <Settings className="mr-2" />
-                        Settings
-                    </Link>
+                <DropdownMenuItem render={<Link className="block w-full cursor-pointer" href={edit()} prefetch onClick={cleanup} />}>
+                    <Settings className="mr-2" />
+                    Settings
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     className="cursor-pointer"
-                    onSelect={(e) => {
-                        e.preventDefault();
+                    onClick={() => {
                         updateAppearance(isDark ? 'light' : 'dark');
                     }}
                     data-test="theme-toggle-button"
@@ -59,18 +56,16 @@ export function UserMenuContent({ user }: Props) {
             <DropdownMenuSeparator />
             {auth.impersonating && (
                 <>
-                    <DropdownMenuItem className="cursor-pointer text-amber-600 dark:text-amber-400" onSelect={handleStopImpersonating}>
+                    <DropdownMenuItem className="cursor-pointer text-amber-600 dark:text-amber-400" onClick={handleStopImpersonating}>
                         <Undo2 className="mr-2" />
                         Return to Admin
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                 </>
             )}
-            <DropdownMenuItem asChild>
-                <Link className="block w-full cursor-pointer" href={logout()} as="button" onClick={handleLogout} data-test="logout-button">
-                    <LogOut className="mr-2" />
-                    Log out
-                </Link>
+            <DropdownMenuItem render={<Link className="block w-full cursor-pointer" href={logout()} as="button" onClick={handleLogout} data-test="logout-button" />}>
+                <LogOut className="mr-2" />
+                Log out
             </DropdownMenuItem>
         </>
     );

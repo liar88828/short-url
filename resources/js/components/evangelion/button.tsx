@@ -1,5 +1,5 @@
-import { Slot } from '@radix-ui/react-slot';
-import type { ComponentProps, CSSProperties } from 'react';
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
+import type { CSSProperties } from 'react';
 import { playSfx } from '@/components/evangelion/sfx';
 import { cn } from '@/lib/utils';
 import './styles';
@@ -16,23 +16,22 @@ const SIZE_STYLES: Record<EvaButtonSize, CSSProperties> = {
     icon: { padding: 0, width: '28px', height: '28px' },
 };
 
-export interface EvaButtonProps extends ComponentProps<'button'> {
+export interface EvaButtonProps extends ButtonPrimitive.Props {
     variant?: EvaButtonVariant;
     size?: EvaButtonSize;
-    asChild?: boolean;
     sfx?: SfxKind | false;
 }
 
-export function EvaButton({ variant = 'default', size = 'default', asChild = false, sfx = 'click', className, style, onClick, type = 'button', ...props }: EvaButtonProps) {
-    const Comp = asChild ? Slot : 'button';
-
+export function EvaButton({ variant = 'default', size = 'default', sfx = 'click', className, style, onClick, type = 'button', nativeButton, render, ...props }: EvaButtonProps) {
     return (
-        <Comp
-            type={asChild ? undefined : type}
+        <ButtonPrimitive
+            render={render}
+            nativeButton={nativeButton ?? (render ? false : true)}
+            type={render ? undefined : type}
             data-variant={variant === 'default' ? undefined : variant}
             className={cn('eu-btn', className)}
-            style={{ ...SIZE_STYLES[size], ...style }}
-            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+            style={{ ...SIZE_STYLES[size], ...(typeof style === 'object' ? style : {}) }}
+            onClick={(event) => {
                 if (sfx !== false) {
                     playSfx(sfx);
                 }

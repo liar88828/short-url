@@ -180,10 +180,20 @@ export function AppSidebar() {
             >
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className="rounded-none hover:bg-[var(--eu-accent-soft)]">
-                            <Link href={dashboard()} prefetch viewTransition>
-                                <AppLogo />
-                            </Link>
+                        <SidebarMenuButton
+                            size="lg"
+                            render={
+                                <Link
+                                    href={dashboard()}
+                                    prefetch
+                                    viewTransition={(transition) => {
+                                        transition.types.add('brand-nav');
+                                    }}
+                                />
+                            }
+                            className="rounded-none transition-colors hover:bg-[var(--eu-accent-soft)]"
+                        >
+                            <AppLogo />
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

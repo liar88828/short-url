@@ -259,59 +259,67 @@ export default function SsoUsersIndex({ users, filters, roles, groups }: Props) 
                                         <EvaTableCell className="pr-6 text-right">
                                             <div className="flex items-center justify-end gap-1.5">
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton asChild size="icon" aria-label={`View ${user.name}`}>
-                                                            <Link href={showUser(user.id).url}>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton render={<Link href={showUser(user.id).url} />} size="icon" aria-label={`View ${user.name}`}>
                                                                 <Search className="size-3.5" />
-                                                            </Link>
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>User details &amp; logs</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" onClick={() => openEditDialog(user)} aria-label={`Edit ${user.name}`}>
-                                                            <ListChecks className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" onClick={() => openEditDialog(user)} aria-label={`Edit ${user.name}`}>
+                                                                <ListChecks className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Edit user, roles &amp; groups</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton
-                                                            size="icon"
-                                                            variant={user.is_locked ? 'nominal' : 'default'}
-                                                            onClick={() => handleToggleLock(user)}
-                                                            aria-label={user.is_locked ? `Unlock ${user.name}` : `Lock ${user.name}`}
-                                                        >
-                                                            {user.is_locked ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton
+                                                                size="icon"
+                                                                variant={user.is_locked ? 'nominal' : 'default'}
+                                                                onClick={() => handleToggleLock(user)}
+                                                                aria-label={user.is_locked ? `Unlock ${user.name}` : `Lock ${user.name}`}
+                                                            >
+                                                                {user.is_locked ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>{user.is_locked ? 'Unlock account' : 'Lock account'}</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton
-                                                            size="icon"
-                                                            disabled={auth.user?.id === user.id || user.is_locked}
-                                                            onClick={() => handleImpersonate(user)}
-                                                            aria-label={`Login as ${user.name}`}
-                                                        >
-                                                            <LogIn className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton
+                                                                size="icon"
+                                                                disabled={auth.user?.id === user.id || user.is_locked}
+                                                                onClick={() => handleImpersonate(user)}
+                                                                aria-label={`Login as ${user.name}`}
+                                                            >
+                                                                <LogIn className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Login as {user.name}</EvaTooltipContent>
                                                 </EvaTooltip>
 
                                                 <EvaTooltip>
-                                                    <EvaTooltipTrigger asChild>
-                                                        <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(user)} aria-label={`Delete ${user.name}`}>
-                                                            <Trash2 className="size-3.5" />
-                                                        </EvaButton>
-                                                    </EvaTooltipTrigger>
+                                                    <EvaTooltipTrigger
+                                                        render={
+                                                            <EvaButton size="icon" variant="emergency" sfx="alert" onClick={() => handleDelete(user)} aria-label={`Delete ${user.name}`}>
+                                                                <Trash2 className="size-3.5" />
+                                                            </EvaButton>
+                                                        }
+                                                    />
                                                     <EvaTooltipContent>Delete user</EvaTooltipContent>
                                                 </EvaTooltip>
                                             </div>

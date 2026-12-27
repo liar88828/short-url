@@ -55,11 +55,9 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
                             </EvaBadge>
                         )}
                         {selectedItem && (
-                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-[11px]" asChild>
-                                <Link href={itemLogs(selectedItem.id).url}>
-                                    <HistoryIcon className="mr-1 h-3 w-3 text-primary" />
-                                    Lihat di Log
-                                </Link>
+                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-[11px]" render={<Link href={itemLogs(selectedItem.id).url} />}>
+                                <HistoryIcon className="mr-1 h-3 w-3 text-primary" />
+                                Lihat di Log
                             </EvaButton>
                         )}
                     </div>
@@ -87,11 +85,9 @@ export function SandboxResponseInspector({ onOpenGenerateSchema }: SandboxRespon
                     {selectedItem && (
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
                             <span>Tercatat otomatis di log gateway</span>
-                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-xs" asChild>
-                                <Link href={itemLogs(selectedItem.id).url}>
-                                    <HistoryIcon className="mr-1 h-3.5 w-3.5" />
-                                    Buka Log /{selectedItem.short_url} &rarr;
-                                </Link>
+                            <EvaButton variant="monolith" size="sm" className="h-6 px-2 text-xs" render={<Link href={itemLogs(selectedItem.id).url} />}>
+                                <HistoryIcon className="mr-1 h-3.5 w-3.5" />
+                                Buka Log /{selectedItem.short_url} &rarr;
                             </EvaButton>
                         </div>
                     )}

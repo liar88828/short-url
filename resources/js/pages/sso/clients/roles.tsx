@@ -146,10 +146,8 @@ export default function SsoClientRoles({ client, roles, availableUsers = [], fil
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                        <EvaButton type="button" size="icon" variant="monolith" asChild>
-                            <Link href={clientsIndex().url} aria-label="Back to Applications">
-                                <ArrowLeft />
-                            </Link>
+                        <EvaButton type="button" size="icon" variant="monolith" render={<Link href={clientsIndex().url} aria-label="Back to Applications" />}>
+                            <ArrowLeft />
                         </EvaButton>
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-6 text-primary" />
@@ -241,20 +239,24 @@ export default function SsoClientRoles({ client, roles, availableUsers = [], fil
                                             <EvaTableCell className="pr-6 text-right">
                                                 <div className="flex items-center justify-end gap-1">
                                                     <EvaTooltip>
-                                                        <EvaTooltipTrigger asChild>
-                                                            <EvaButton type="button" size="icon" variant="monolith" onClick={() => openEditDialog(role)} aria-label={`Edit ${role.name}`}>
-                                                                <Pencil />
-                                                            </EvaButton>
-                                                        </EvaTooltipTrigger>
+                                                        <EvaTooltipTrigger
+                                                            render={
+                                                                <EvaButton type="button" size="icon" variant="monolith" onClick={() => openEditDialog(role)} aria-label={`Edit ${role.name}`}>
+                                                                    <Pencil />
+                                                                </EvaButton>
+                                                            }
+                                                        />
                                                         <EvaTooltipContent>Edit role</EvaTooltipContent>
                                                     </EvaTooltip>
 
                                                     <EvaTooltip>
-                                                        <EvaTooltipTrigger asChild>
-                                                            <EvaButton type="button" size="icon" variant="emergency" onClick={() => handleDelete(role)} aria-label={`Delete ${role.name}`}>
-                                                                <Trash2 />
-                                                            </EvaButton>
-                                                        </EvaTooltipTrigger>
+                                                        <EvaTooltipTrigger
+                                                            render={
+                                                                <EvaButton type="button" size="icon" variant="emergency" onClick={() => handleDelete(role)} aria-label={`Delete ${role.name}`}>
+                                                                    <Trash2 />
+                                                                </EvaButton>
+                                                            }
+                                                        />
                                                         <EvaTooltipContent>Delete role</EvaTooltipContent>
                                                     </EvaTooltip>
                                                 </div>

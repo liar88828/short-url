@@ -145,11 +145,9 @@ export function ApplicationDetailModal({ client, baseUrl, onClose, onRegenerateS
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <EvaButton type="button" size="sm" variant="default" asChild>
-                                        <Link href={clientRolesIndex(client.id).url}>
-                                            <UserCog data-icon="inline-start" />
-                                            Manage Roles ({client.roles_count})
-                                        </Link>
+                                    <EvaButton type="button" size="sm" variant="default" render={<Link href={clientRolesIndex(client.id).url} />}>
+                                        <UserCog data-icon="inline-start" />
+                                        Manage Roles ({client.roles_count})
                                     </EvaButton>
                                     <EvaButton type="button" size="sm" variant="primary" onClick={handleCloseDetail}>
                                         Close

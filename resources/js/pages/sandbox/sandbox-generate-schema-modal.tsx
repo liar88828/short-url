@@ -409,11 +409,9 @@ export default function GenerateSchemaModal({
                     ) : (
                         <>
                             {itemShort ? (
-                                <EvaButton variant="monolith" size="sm" asChild className="text-xs">
-                                    <Link href={itemSchemas(itemShort.id).url}>
-                                        <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
-                                        Buka Halaman Kelola Schema
-                                    </Link>
+                                <EvaButton variant="monolith" size="sm" render={<Link href={itemSchemas(itemShort.id).url} />} className="text-xs">
+                                    <ExternalLinkIcon className="mr-1.5 h-3.5 w-3.5" />
+                                    Buka Halaman Kelola Schema
                                 </EvaButton>
                             ) : (
                                 <div />

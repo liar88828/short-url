@@ -557,20 +557,14 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                                                                             >
                                                                                 <ShieldCheckIcon className="size-4" />
                                                                             </EvaButton>
-                                                                            <EvaButton variant="monolith" size="sm" asChild title="Kelola Schema API">
-                                                                                <Link href={itemSchemas(item.id).url}>
-                                                                                    <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
-                                                                                </Link>
+                                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemSchemas(item.id).url} />} title="Kelola Schema API">
+                                                                                <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
                                                                             </EvaButton>
-                                                                            <EvaButton variant="monolith" size="sm" asChild title="Riwayat log & payload">
-                                                                                <Link href={itemLogs(item.id).url}>
-                                                                                    <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
-                                                                                </Link>
+                                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemLogs(item.id).url} />} title="Riwayat log & payload">
+                                                                                <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
                                                                             </EvaButton>
-                                                                            <EvaButton variant="monolith" size="sm" asChild title="Edit item">
-                                                                                <Link href={itemEdit(item.id).url}>
-                                                                                    <PencilIcon className="size-4" />
-                                                                                </Link>
+                                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemEdit(item.id).url} />} title="Edit item">
+                                                                                <PencilIcon className="size-4" />
                                                                             </EvaButton>
                                                                             <EvaButton variant="emergency" size="sm" title="Hapus item" onClick={() => handleDeleteItem(item.id)}>
                                                                                 <TrashIcon className="size-4" />
@@ -711,20 +705,14 @@ export default function MasterUrlIndex({ masterUrls }: Props) {
                                                             >
                                                                 <ShieldCheckIcon className="size-4" />
                                                             </EvaButton>
-                                                            <EvaButton variant="monolith" size="sm" asChild title="Kelola Schema API">
-                                                                <Link href={itemSchemas(item.id).url}>
-                                                                    <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
-                                                                </Link>
+                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemSchemas(item.id).url} />} title="Kelola Schema API">
+                                                                <FileCodeIcon className="size-4" style={{ color: 'var(--eu-blue)' }} />
                                                             </EvaButton>
-                                                            <EvaButton variant="monolith" size="sm" asChild title="Riwayat log & payload">
-                                                                <Link href={itemLogs(item.id).url}>
-                                                                    <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
-                                                                </Link>
+                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemLogs(item.id).url} />} title="Riwayat log & payload">
+                                                                <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
                                                             </EvaButton>
-                                                            <EvaButton variant="monolith" size="sm" asChild title="Edit item">
-                                                                <Link href={itemEdit(item.id).url}>
-                                                                    <PencilIcon className="size-4" />
-                                                                </Link>
+                                                            <EvaButton variant="monolith" size="sm" render={<Link href={itemEdit(item.id).url} />} title="Edit item">
+                                                                <PencilIcon className="size-4" />
                                                             </EvaButton>
                                                             <EvaButton variant="emergency" size="sm" title="Hapus item" onClick={() => handleDeleteItem(item.id)}>
                                                                 <TrashIcon className="size-4" />

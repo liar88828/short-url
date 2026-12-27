@@ -117,7 +117,7 @@ export default function Dashboard({ stats, trafficDays, recentLogs, topItemShort
                 </section>
 
                 {/* Stat Metric Cards Grid */}
-                <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+                <section className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
                     <EvaStatTile
                         border
                         className="min-w-0"

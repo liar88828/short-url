@@ -31,7 +31,7 @@ export function EvaDialogContent({ className, style, ...props }: ComponentProps<
                     borderColor: 'var(--eu-accent, #f08724)',
                     color: 'var(--eu-ink, #f4e8dc)',
                     boxShadow: 'var(--eu-glow, 0 0 24px rgba(240, 135, 36, 0.2))',
-                    ...style,
+                    ...(typeof style === 'object' ? style : {}),
                 } as CSSProperties
             }
             {...props}
@@ -47,7 +47,7 @@ export function EvaDialogTitle({ className, style, ...props }: ComponentProps<ty
     return (
         <DialogTitle
             className={cn('text-lg font-bold tracking-wide uppercase', className)}
-            style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent, #f08724)', ...style }}
+            style={{ fontFamily: 'var(--eva-telop), sans-serif', color: 'var(--eu-accent, #f08724)', ...(typeof style === 'object' ? style : {}) }}
             {...props}
         />
     );
@@ -57,7 +57,7 @@ export function EvaDialogDescription({ className, style, ...props }: ComponentPr
     return (
         <DialogDescription
             className={cn('text-xs leading-relaxed', className)}
-            style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted, rgba(244, 232, 220, 0.62))', ...style }}
+            style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted, rgba(244, 232, 220, 0.62))', ...(typeof style === 'object' ? style : {}) }}
             {...props}
         />
     );

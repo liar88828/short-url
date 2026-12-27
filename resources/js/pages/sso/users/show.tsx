@@ -354,11 +354,9 @@ export default function SsoUserShow({ user, sessions, loginLogs, logFilters, reg
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6" style={{ background: 'var(--eu-bg)', color: 'var(--eu-ink)' }}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <EvaButton size="sm" asChild>
-                        <Link href={usersIndex().url}>
-                            <ArrowLeft className="size-3.5" />
-                            Back to Users
-                        </Link>
+                    <EvaButton size="sm" render={<Link href={usersIndex().url} />}>
+                        <ArrowLeft className="size-3.5" />
+                        Back to Users
                     </EvaButton>
                     <p className="text-xs" style={{ fontFamily: 'var(--eva-mono), monospace', color: 'var(--eu-muted)' }}>
                         <Link href={usersIndex().url} className="hover:underline">
@@ -662,25 +660,29 @@ export default function SsoUserShow({ user, sessions, loginLogs, logFilters, reg
                                                     <EvaTableCell className="pr-6 text-right">
                                                         <div className="flex items-center justify-end gap-1.5">
                                                             <EvaTooltip>
-                                                                <EvaTooltipTrigger asChild>
-                                                                    <EvaButton size="icon" onClick={() => openEditRegistration(reg)} aria-label={`Edit registration ${reg.application_name}`}>
-                                                                        <Pencil className="size-3.5" />
-                                                                    </EvaButton>
-                                                                </EvaTooltipTrigger>
+                                                                <EvaTooltipTrigger
+                                                                    render={
+                                                                        <EvaButton size="icon" onClick={() => openEditRegistration(reg)} aria-label={`Edit registration ${reg.application_name}`}>
+                                                                            <Pencil className="size-3.5" />
+                                                                        </EvaButton>
+                                                                    }
+                                                                />
                                                                 <EvaTooltipContent>Edit roles</EvaTooltipContent>
                                                             </EvaTooltip>
                                                             <EvaTooltip>
-                                                                <EvaTooltipTrigger asChild>
-                                                                    <EvaButton
-                                                                        size="icon"
-                                                                        variant="emergency"
-                                                                        sfx="alert"
-                                                                        onClick={() => handleDeleteRegistration(reg)}
-                                                                        aria-label={`Delete registration ${reg.application_name}`}
-                                                                    >
-                                                                        <Trash2 className="size-3.5" />
-                                                                    </EvaButton>
-                                                                </EvaTooltipTrigger>
+                                                                <EvaTooltipTrigger
+                                                                    render={
+                                                                        <EvaButton
+                                                                            size="icon"
+                                                                            variant="emergency"
+                                                                            sfx="alert"
+                                                                            onClick={() => handleDeleteRegistration(reg)}
+                                                                            aria-label={`Delete registration ${reg.application_name}`}
+                                                                        >
+                                                                            <Trash2 className="size-3.5" />
+                                                                        </EvaButton>
+                                                                    }
+                                                                />
                                                                 <EvaTooltipContent>Remove registration</EvaTooltipContent>
                                                             </EvaTooltip>
                                                         </div>

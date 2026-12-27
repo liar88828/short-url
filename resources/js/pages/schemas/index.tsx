@@ -347,10 +347,18 @@ export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Pr
                                             <EvaTableCell className="px-4 py-3 text-right whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     {parentShort && (
-                                                        <EvaButton variant="monolith" size="sm" className="h-7 px-2 text-xs" asChild title="Test di Sandbox API">
-                                                            <Link href={`${sandbox().url}?short_id=${parentShort.id}&sub_path=${encodeURIComponent(schema.sub_path)}&method=${schema.http_method}`}>
-                                                                <FlaskConicalIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
-                                                            </Link>
+                                                        <EvaButton
+                                                            variant="monolith"
+                                                            size="sm"
+                                                            className="h-7 px-2 text-xs"
+                                                            render={
+                                                                <Link
+                                                                    href={`${sandbox().url}?short_id=${parentShort.id}&sub_path=${encodeURIComponent(schema.sub_path)}&method=${schema.http_method}`}
+                                                                />
+                                                            }
+                                                            title="Test di Sandbox API"
+                                                        >
+                                                            <FlaskConicalIcon className="size-3.5" style={{ color: 'var(--eu-accent)' }} />
                                                         </EvaButton>
                                                     )}
 
@@ -359,17 +367,19 @@ export default function SchemasIndex({ schemas, itemShorts, filters, stats }: Pr
                                                     </EvaButton>
 
                                                     {parentShort && (
-                                                        <EvaButton variant="monolith" size="sm" className="h-7 px-2 text-xs" asChild title="Buka Halaman Schema Gateway">
-                                                            <Link href={itemSchemas(parentShort.id).url}>
-                                                                <ExternalLinkIcon className="size-3.5" style={{ color: 'var(--eu-muted)' }} />
-                                                            </Link>
+                                                        <EvaButton
+                                                            variant="monolith"
+                                                            size="sm"
+                                                            className="h-7 px-2 text-xs"
+                                                            render={<Link href={itemSchemas(parentShort.id).url} />}
+                                                            title="Buka Halaman Schema Gateway"
+                                                        >
+                                                            <ExternalLinkIcon className="size-3.5" style={{ color: 'var(--eu-muted)' }} />
                                                         </EvaButton>
                                                     )}
 
-                                                    <EvaButton variant="monolith" size="sm" asChild title="Riwayat log & payload">
-                                                        <Link href={itemLogs(schema.item_short_id).url}>
-                                                            <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
-                                                        </Link>
+                                                    <EvaButton variant="monolith" size="sm" render={<Link href={itemLogs(schema.item_short_id).url} />} title="Riwayat log & payload">
+                                                        <HistoryIcon className="size-4" style={{ color: 'var(--eu-accent)' }} />
                                                     </EvaButton>
 
                                                     <EvaButton
